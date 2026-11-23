@@ -57,6 +57,8 @@ The next stage is to reconstruct small shared helpers, establish C++ types and c
 
 ## Contribute with an agent
 
+For ongoing reconstruction in an existing checkout, use the [native-decompilation continuation prompt](docs/prompts/continue-decomp.md). It covers source work, necessary matcher extensions, full integration and an honest handoff.
+
 > Read https://elderlich.github.io/Duel-Links-Decomp/agents.md and set yourself up to contribute to Duel Links Decomp.
 
 The [agent guide](site/agents.md) describes the actual local build and GitHub PR workflow. There is no hosted claim or authentication service. See [CONTRIBUTING.md](CONTRIBUTING.md) for source, checker and website changes.
