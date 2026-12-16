@@ -23,6 +23,8 @@ The `selection-condition-x64-v1` rule covers [five selection checks](SelectionCo
 
 The `activation-context-x64-v1` rule covers [six activation checks](ActivationContexts.md). Verify both descriptor arguments, 29 relocated owners and all 31 paths. Preserve the address comparison and the independent endpoints of the adjacent functions.
 
+The `selection-key-x64-v1` rule covers [two selection key comparisons](SelectionKeys.md). Verify four primary rows, three visits and the full lifetime of the sixth argument. A new wrapper or a different argument contract needs separate evidence.
+
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.

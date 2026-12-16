@@ -13,7 +13,7 @@ The [six functions](../Source/steam_27397970/activation_contexts.cpp) share a tw
 
 ## What to reproduce
 
-Use all nine [local recipes](../Tools/Matching/README.md). The fixed `activation-context-x64-v1` rule binds these 118 bytes to the declared source, header and pinned compiler. Check all 29 relocated slots through their actual parents. They include nested dispatch, the first arm of an alternative and an option behind a resolver. Two pairs of parent rows reuse slots, giving 31 paths. Verify forwarding in RCX and RDX and preserve the separate comparison with the address of `positionTwo`.
+Use all ten [local recipes](../Tools/Matching/README.md). The fixed `activation-context-x64-v1` rule binds these 118 bytes to the declared source, header and pinned compiler. Check all 29 relocated slots through their actual parents. They include nested dispatch, the first arm of an alternative and an option behind a resolver. Two pairs of parent rows reuse slots, giving 31 paths. Verify forwarding in RCX and RDX and preserve the separate comparison with the address of `positionTwo`.
 
 The two 16-byte bodies end immediately before independently identified entries at 0xDDD350 and 0xDF56F0. Check each next entry, both object boundaries and the actual linked neighbors. Neither adjacency authorizes a general rule for unpadded functions.
 
