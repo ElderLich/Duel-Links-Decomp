@@ -198,6 +198,8 @@ class IntegrationTests(unittest.TestCase):
                                     cwd=self.root, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
         git("init")
+        # Private integration receipts can exceed Git for Windows’ default path limit.
+        git("config", "core.longpaths", "true")
         git("add", ".")
         git("commit", "-m", "Accepted fixture baseline")
         self.fixture.scope["units"].pop()
