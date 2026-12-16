@@ -14,6 +14,8 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     commands = [
+        ["-m", "unittest", "discover", "-s", "Tools", "-p", "test_check_source.py", "-v"],
+        ["Tools/check_source.py"],
         ["-m", "unittest", "discover", "-s", "Tools/Matching", "-p", "test_*.py", "-v"],
         ["-m", "unittest", "discover", "-s", "Tools", "-p", "test_export*.py", "-v"],
     ]
