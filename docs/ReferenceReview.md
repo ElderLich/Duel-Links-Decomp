@@ -1,34 +1,34 @@
-# F3 / FNV workflow review
+# Workflow references and matching rules
 
-Reviewed on 2026-11-17. This implementation is independent; no FNV source or checker code is incorporated.
+The Duel Links workflow follows Momus Digital’s [Fallout 3 reconstruction method](https://f3decomp.com/how) and the earlier [New Vegas project](https://www.fnvdecomp.com/). We wrote the Duel Links tools independently. Each match requires a successful compile, a byte comparison and a rebuild of the entire enrolled scope.
 
-## Sources actually inspected
+## November 17, 2026 review
 
-- [F3 method](https://f3decomp.com/how): reconstruct C++, compile, compare, preserve failed attempts, then rebuild accepted work together.
-- [F3 contributor guide](https://f3decomp.com/join) and [agent protocol](https://f3decomp.com/agents.md): version checks, bounded work packets, local compilation, separate host verification, attribution, and explicit failure reasons.
-- [FNV repository at 402ce2c8e41cd587d79376ab0e497d330ce94e61](https://github.com/momusdigital/fnv_decomp/tree/402ce2c8e41cd587d79376ab0e497d330ce94e61): README, `tools/build_and_match.py`, `tools/compare.py`, `tools/compare_builds.py`, `tools/function_spans.py`, `.github/workflows/match.yml`, and LICENSE.
+Fallout 3 was still accepting contributions. Its contributor and agent guides described version checks, bounded tasks, local compilation, host verification and attribution. The [New Vegas repository at 402ce2c](https://github.com/momusdigital/fnv_decomp/tree/402ce2c8e41cd587d79376ab0e497d330ce94e61) provided a public implementation to inspect. The review covered its README, build and comparison tools, function boundaries, CI workflow and license.
 
-F3's HOW page says its reconstruction source remains private until completion. The public FNV repository is the implementation reference available for this review. Its license grants no license to reuse the contributors' code; the local tools below were written independently.
+The New Vegas comparator checks where supported COFF relocations point. Its pull request checks also cover dependent translation units and exception-handling references. Those checks target x86. General reference resolution remains open for our Steam AMD64 and CN ARM64 builds.
 
-## Findings and application
+In November the Duel Links matcher accepted only complete, address-independent constant returns. The Steam 26718015 [revision and buffer queries](BufferSizeFunctions.md) matched three functions totaling 18 bytes.
+
+## December 16, 2026 update
+
+The [Fallout 3 report](https://f3decomp.com/how) records the close of contributions on November 21 and links to the [published source](https://github.com/momusdigital/f3_decomp). The [Fallout 4 checklist](https://f4decomp.com/standards) also informed our [source standards](https://elderlich.github.io/Duel-Links-Decomp/standards/).
+
+On Steam 27397970 the pinned MSVC 14.44.35229 toolchain matched three constant queries and [15 activation callbacks](ActivationPredicates.md). The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **18 functions and 422 bytes**. The November build remains a separate regression check.
 
 | Observed mechanism | Duel Links implementation |
 | --- | --- |
-| Exact compiler output, not a model's verdict | The native gate compiles declared source with pinned tools and compares original and rebuilt bytes. |
+| Compiler verification | The native gate compiles declared source with pinned tools and compares original and rebuilt bytes. |
 | Canonical function extents | Scope records identify target, entry, boundary and size. Uncertain boundaries do not earn progress. |
-| Relocation targets resolved to original symbols | General linked-image comparisons are refused. Currently only a complete, address-independent return-u32 leaf grammar can earn a match. |
+| Reference checks | The [matching policy](MatchingPolicy.md) allows complete constant returns and the reviewed activation manifest. The latter checks each table pointer and relocation, then compares the original, object and linked bodies. |
 | Header changes rebuild dependent units | Full integration rebuilds every enrolled unit, including shared-header consumers. No incremental shortcut is needed at the current scale. |
-| Accepted work is checked again after integration | Public progress comes from a successful full integration, not from searching a folder for files claiming `matched`. |
-| Original-version identity | Every target is pinned by SHA-256, size, architecture and format; CN and Steam remain separate. |
-| Contributor/model statistics | Aggregate accepted units once. Missing historical attribution stays unknown. There are no invented model names, token totals, costs or visits. |
-| Agent instructions and contribution packets | The public `agents.md` describes the real local CLI and GitHub PR process. There is no hosted claim/authentication service yet. |
+| Integration | A successful full build supplies the published results. Each accepted target range counts once. |
+| Build identity | SHA-256, size, architecture and format identify each original file. Each build requires its own comparison. |
+| Credits | The [contribution ledger](../config/contributions.json) links contributor and tool credits to original enrollment receipts. The two views describe the same work. |
+| Contribution workflow | The [agent guide](../site/agents.md) explains the local commands and GitHub pull request process. |
 
-The FNV comparator does not simply ignore relocation bytes. It first resolves each supported COFF relocation and checks its destination against the original image. Its PR checker also considers dependent translation units and exception-handling references. Those x86-specific mechanisms cannot be transplanted unchanged into AMD64 Steam or ARM64 CN binaries.
+## What remains open
 
-## Remaining differences
+The original compiler and link settings remain unresolved. General COFF relocation handling, data-object equivalence, exception tables, function fragments, original section layout and whole-image reproduction still need validation.
 
-The exact original Duel Links compiler and link recipe are unresolved. Installed MSVC 14.44.35207 reproduces three complete constant-return bodies totaling 18 bytes, which is evidence for those bodies only. General COFF relocation handling, data-object equivalence, exception tables, function fragments, original section layout and whole-image reproduction still require implementation and validation.
-
-GitHub's public checks validate the committed source/evidence relationships without a game binary. The original-binary integration runs locally. A committed receipt is an auditable maintainer claim, not a cryptographic attestation from an independent build host. The dashboard labels these two forms of verification separately.
-
-We do not connect contributors to F3's service, copy its progress, adopt its compiler, or infer a full-engine denominator from its design.
+The maintainer compares the original binaries locally. GitHub CI checks that the committed code and evidence agree. It cannot independently repeat the native comparison without the private inputs.
