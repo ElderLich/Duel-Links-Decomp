@@ -15,7 +15,8 @@ SYMBOL = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}\Z")
 RVA = re.compile(r"0x[0-9a-fA-F]{1,16}\Z")
 REPO = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 LABELS = {
-    "steam-current": ("Steam / current", "steam", "MSVC 14.44 bootstrap; original compiler flags unresolved."),
+    "steam-27397970": ("Steam / 27397970", "steam", "Pinned MSVC 14.44. The original build settings remain unconfirmed."),
+    "steam-current": ("Steam / 26718015", "steam", "MSVC 14.44 bootstrap; original compiler flags unresolved."),
     "steam-previous": ("Steam / previous", "steam", "Historical target. Addresses and matches are version-specific."),
     "cn-arm64-10.10.1032": ("CN / 10.10.1032", "cn", "Android ARM64. Exact compiler and link recipe unresolved."),
 }

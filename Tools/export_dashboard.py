@@ -14,7 +14,8 @@ integration = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(integration)
 
 PROJECT = {"name": "Duel Links Native Decompilation", "repo_url": "https://github.com/ElderLich/Duel-Links-Decomp", "branch": "main"}
-LABELS = {"steam-current": ("Steam / current", "steam"), "steam-previous": ("Steam / previous", "steam"),
+LABELS = {"steam-27397970": ("Steam / 27397970", "steam"),
+    "steam-current": ("Steam / 26718015", "steam"), "steam-previous": ("Steam / previous", "steam"),
           "cn-arm64-10.10.1032": ("CN / 10.10.1032", "cn")}
 
 

@@ -24,6 +24,14 @@
       "format": "pe",
       "architecture": "amd64",
       "toolchainStatus": "Separate historical target; never reuse current RVAs without boundary and hash verification."
+    },
+    "steam-27397970": {
+      "path": "Compare/DuelLinksSteam/Binaries/steam-27397970/duel.dll",
+      "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "bytes": 22576640,
+      "format": "pe",
+      "architecture": "amd64",
+      "toolchainStatus": "Steam build 27397970. The pinned MSVC 14.44 compiler reproduces the constant queries. Original flags remain unconfirmed."
     }
   }
 }
