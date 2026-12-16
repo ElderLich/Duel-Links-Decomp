@@ -1,39 +1,23 @@
 <!-- fragment:hero -->
-<section class="hero section-shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="status-light"></span> An independent reverse-engineering project</div>
-        <h1 id="hero-title">DUEL LINKS<span>Native<br>Decompilation<span class="title-period">.</span></span></h1>
-        <p class="hero-intro">Rebuilding the engine.<br><strong>One verified function at a time.</strong></p>
-        <p class="hero-description">From native code to readable C++, with every match tied to an exact build. Follow the evidence, the tools, and the work still ahead.</p>
-        <div class="hero-actions"><a class="button button-gold" href="{{ROOT}}progress/">Explore the progress <span aria-hidden="true">↓</span></a><a class="text-link repo-link" href="https://github.com/ElderLich/Duel-Links-Decomp">View the source <span aria-hidden="true">↗</span></a></div>
-        <div class="hero-footnote"><span class="tiny-cross" aria-hidden="true">✦</span> Function matches measured. Whole-engine completion unknown.</div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="coordinate coordinate-a">NATIVE / RECONSTRUCTION</div><div class="coordinate coordinate-b">PROOF BEFORE PROGRESS</div>
-        <div class="duel-card">
-          <div class="card-top"><span>VERIFIED UNIT</span><span class="card-diamond">◆</span></div>
-          <div class="card-title">DLL_GetRevision</div>
-          <div class="card-stars">✦ ✦ ✦ ✦ ✦ ✦</div>
-          <div class="card-illustration">
-            <svg viewBox="0 0 300 300" role="presentation"><defs><linearGradient id="sigil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d995"/><stop offset=".5" stop-color="#8feaff"/><stop offset="1" stop-color="#b59bff"/></linearGradient></defs><g fill="none" stroke="url(#sigil)"><path opacity=".22" d="M20 150 150 20l130 130-130 130zM50 150 150 50l100 100-100 100z"/><circle cx="150" cy="150" r="97" opacity=".35"/><circle cx="150" cy="150" r="75" stroke-dasharray="3 9"/><path d="m150 65 74 128H76z" stroke-width="2"/><path d="m150 235-74-128h148z" stroke-width="2"/><path d="M75 150q75-72 150 0-75 72-150 0Z" stroke-width="2"/><path d="m150 120 30 30-30 30-30-30Z" stroke-width="2"/><circle cx="150" cy="150" r="9" fill="url(#sigil)"/><path d="M150 30v25m0 190v25M30 150h25m190 0h25M65 65l18 18m134 134 18 18M65 235l18-18M217 83l18-18" stroke-width="2"/></g></svg>
-            <span class="scan-line"></span>
-          </div>
-          <div class="card-type">[ NATIVE / C++ / EXACT MATCH ]</div>
-          <div class="card-description">Source compiled.<br>Complete boundary checked.<br>Function body matched.</div>
-          <div class="card-bottom"><span>STEAM · AMD64</span><strong>6 <small>BYTES</small></strong></div>
-        </div>
-        <div class="art-label"><span class="status-light"></span><span>FIRST MATCH ESTABLISHED</span><b>01</b></div>
-      </div>
-    </section>
+<section class="summon section-shell" aria-labelledby="hero-title">
+  <div class="summon-copy">
+    <div class="eyebrow"><span class="status-light"></span> Yu-Gi-Oh! · Native reconstruction</div>
+    <h1 id="hero-title">Duel Links <span>Decomp</span></h1>
+    <p>We're rebuilding the Duel Links engine in C++. Each verified function compiles to the exact bytes in the original game.</p>
+    <div class="summon-links"><a class="button button-gold" href="{{ROOT}}progress/">View progress <span aria-hidden="true">→</span></a><a href="{{ROOT}}join/">Contribute <span aria-hidden="true">→</span></a></div>
+  </div>
+  <div class="artifact" aria-hidden="true">
+    <img width="640" height="560" alt="" src="{{ROOT}}relic.svg?v={{RELIC_HASH}}">
+  </div>
+</section>
 
 <!-- fragment:stats -->
-<section id="stats" class="stat-strip section-shell" aria-label="Verified project progress">
-      <div><span class="stat-number" id="function-count">—</span><span>verified function<span id="function-plural">s</span></span><small>Exact body matches</small></div>
-      <div><span class="stat-number" id="byte-count">—</span><span>matched bytes</span><small>Across verified function bodies</small></div>
-      <div><span class="stat-number" id="target-count">—</span><span>pinned targets</span><small>Steam &amp; CN builds</small></div>
-      <div class="stat-note"><span class="eyebrow">The honest denominator</span><p>The engine’s full scope is still being mapped.</p><small>No completion percentage is claimed.</small></div>
-    </section>
+<section id="stats" class="section-shell counters" aria-label="Verified project progress">
+  <a href="{{ROOT}}progress/matches/"><span id="function-count">—</span><div>Verified function<span id="function-plural">s</span><small>Explore matches ↗</small></div></a>
+  <a href="{{ROOT}}progress/history/"><span id="byte-count">—</span><div>Matched bytes<small>View history ↗</small></div></a>
+  <a href="{{ROOT}}progress/scope/"><span id="target-count">—</span><div>Pinned builds<small>Steam &amp; CN ↗</small></div></a>
+  <div class="run"><small>Last full build · UTC</small><time id="run-date"></time></div>
+</section>
 
 <!-- fragment:trend -->
 <section id="trend" class="section-shell content-section report-section" aria-labelledby="trend-title">
@@ -77,14 +61,14 @@
 
 <!-- fragment:ledger -->
 <section id="ledger" class="section-shell content-section ledger-section">
-      <div class="section-heading"><div><span class="eyebrow">The research report / Match ledger</span><h2>Verified matches</h2></div><p>Each entry names its target, source, boundary and receipt. A function match says exactly that—and no more.</p></div>
+      <div class="section-heading"><div><span class="eyebrow">The research report / Match ledger</span><h2>Verified matches</h2></div><p>Each entry names its target, source, boundary and receipt. Open the proof for its fingerprints.</p></div>
       <div class="ledger-toolbar"><div class="platform-tabs" role="tablist" aria-label="Choose a platform"><button id="steam-tab" class="active" role="tab" aria-selected="true" aria-controls="platform-panel" data-platform="steam">Steam <span>x64</span></button><button id="cn-tab" role="tab" aria-selected="false" aria-controls="platform-panel" tabindex="-1" data-platform="cn">China <span>ARM64</span></button></div><label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">Search verified functions</span><input id="unit-search" type="search" placeholder="Find a function…" autocomplete="off"></label></div>
       <div id="platform-panel" role="tabpanel" aria-labelledby="steam-tab">
         <div class="platform-context"><span id="platform-title">Steam / AMD64</span><span id="platform-status">Loading verified units</span></div>
         <div id="unit-list" class="unit-list" aria-live="polite"></div>
         <div id="target-list" class="target-list"></div>
       </div>
-      <p class="ledger-note">Three constant-return function bodies validate the reconstruction workflow. It is not a full DLL rebuild, original-source recovery, or runtime certification.</p>
+      <p class="ledger-note">The ledger covers individual functions. The full size of the engine remains unknown.</p>
     </section>
 
 <!-- fragment:bridge -->

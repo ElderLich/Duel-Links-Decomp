@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 560" fill="none">
+  <title>Golden eye suspended inside a blue summoning circle</title>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#6ceaff"/><stop offset=".46" stop-color="#0084ff" stop-opacity=".55"/><stop offset="1" stop-color="#002cce" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".95" y2=".38">
+      <stop stop-color="#ffe4a0"/><stop offset=".19" stop-color="#c57820"/><stop offset=".37" stop-color="#ffd765"/><stop offset=".53" stop-color="#fff2b0"/><stop offset=".65" stop-color="#ffbf3b"/><stop offset="1" stop-color="#a04715"/>
+    </linearGradient>
+    <linearGradient id="bronze" x2=".4" y2="1">
+      <stop stop-color="#5a220b"/><stop offset=".3" stop-color="#d58223"/><stop offset=".75" stop-color="#824111"/><stop offset="1" stop-color="#ffd76a"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".65" y2=".95"><stop stop-color="#fff5c3"/><stop offset=".56" stop-color="#ffd449"/><stop offset="1" stop-color="#a6590c"/></linearGradient>
+    <linearGradient id="stone" x2=".8" y2="1"><stop stop-color="#175399"/><stop offset=".38" stop-color="#05142f"/><stop offset=".72" stop-color="#0e2d5a"/><stop offset="1" stop-color="#02091a"/></linearGradient>
+    <filter id="glow" x="-.6" y="-.6" width="2.2" height="2.2"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <path id="ray" d="M320 16v26m-8-12h16m-8 9 8 9-8 8-8-8zM301 58h38m-19 2v18M156 105l-37-22H42l-12-9H4"/>
+    <g id="quarter"><use xlink:href="#ray"/><use xlink:href="#ray" transform="rotate(30 320 280)"/><use xlink:href="#ray" transform="rotate(60 320 280)"/></g>
+    <g id="glyphs" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M307 88h15l-7 12zm7 7h15m-4-7v14M345 90l-2 12m-5-7 11 2m4 0 9 1-3 7-6-8M371 96l-3 12 13-9-3 13m7-8 9 4-5 7zM406 108l-7 13m2-12 8 6m5 1-4 9 10-1-2-5 7 4M439 132l-11 5m8-9-6 10m13-3-7 7 12-1m4 3-10 5 5 6z"/>
+    </g>
+    <g id="writing"><use xlink:href="#glyphs"/><use xlink:href="#glyphs" transform="rotate(45 320 280)"/></g>
+    <g id="star"><path d="M-19 0-3-2 0-19 3-2 19 0 3 2 0 19-3 2Z" fill="#fff"/><circle r="3" fill="white"/></g>
+    <g id="spark" fill="#6efaff"><circle cx="92" cy="158" r="2"/><circle cx="145" cy="98" r="1"/><circle cx="83" cy="222" r="1.5"/><path d="m97 210-5 4 2-7zm23-91 4 5-9 12zm110-34-12-15 5 12zm8-42-9 7 6-14z"/></g>
+  </defs>
+  <circle cx="320" cy="280" r="280" fill="url(#halo)"/>
+  <g stroke="#409dff" opacity=".65">
+    <circle cx="320" cy="280" r="244" stroke-dasharray="160 13 3 8"/>
+    <circle cx="320" cy="280" r="235" stroke-width="7" stroke-dasharray="1 9.25"/>
+    <path d="M320 48 521 396H119ZM119 164H521L320 512ZM86 280 320 46 554 280 320 514Z"/>
+    <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90 320 280)"/><use xlink:href="#quarter" transform="rotate(180 320 280)"/><use xlink:href="#quarter" transform="rotate(270 320 280)"/>
+  </g>
+  <g stroke="#62e9ff" filter="url(#glow)">
+    <circle cx="320" cy="280" r="213" stroke-width="2" stroke-dasharray="94 5 6 6"/>
+    <circle cx="320" cy="280" r="199" stroke-width="3" stroke-dasharray="37 37 2 7"/>
+    <circle cx="320" cy="280" r="169"/>
+    <use xlink:href="#writing"/><use xlink:href="#writing" transform="rotate(90 320 280)"/><use xlink:href="#writing" transform="rotate(180 320 280)"/><use xlink:href="#writing" transform="rotate(270 320 280)"/>
+    <use xlink:href="#spark"/><use xlink:href="#spark" transform="rotate(90 320 280)"/><use xlink:href="#spark" transform="rotate(180 320 280)"/><use xlink:href="#spark" transform="rotate(270 320 280)"/>
+  </g>
+  <g transform="rotate(-7 320 270)" stroke-linejoin="round">
+    <path d="M124 170 182 128H518L320 475Z" fill="#2b170a" stroke="#ffe182" stroke-width="3"/>
+    <path d="M124 170 182 128 518 128 477 170Z" fill="url(#edge)"/>
+    <path d="M477 170 518 128 320 475Z" fill="url(#bronze)" stroke="#ffcd5a" stroke-width="3"/>
+    <path d="M124 170H477L320 475Z" fill="url(#gold)" stroke="#ffe590" stroke-width="3"/>
+    <path d="m155 184 297 0-134 260Z" fill="url(#bronze)" stroke="#603209" stroke-width="2"/>
+    <path d="M168 194H438L318 424Z" fill="url(#gold)" stroke="#ffdf94" stroke-width="3"/>
+    <path d="M124 170h85l22-22h-35l25-20m256 42h-80l20-21h32l19-21m-218 0-44 42 21 32h-35l-11 13m175-87-21 20h40l-27 22 17 26h-45l-13-26h-29m-65 139 20-26-14-26h-48m233 40-30 3-16 29 18 10M265 356h25l16 24-13 12M365 371h-24l10 18h-35l-7 23m149-196 14-1 18-34m-57 108 14-2" stroke="#613007" stroke-width="4"/>
+    <path d="M124 168H477L518 128m-41 42L320 475" stroke="#fff5c6" stroke-width="3"/>
+    <path d="M205 212H406L315 380Z" fill="url(#stone)" stroke="#75470e" stroke-width="5"/>
+    <path d="M205 212H406L315 380Z" stroke="#ffe489" stroke-width="3"/>
+    <path d="M185 243Q238 244 264 226Q310 202 359 228L436 226 396 251Q382 269 351 284L341 314Q371 337 383 311Q386 297 371 301Q383 283 398 301C416 335 358 369 317 323L311 349 291 285Q250 272 235 255Z" fill="#071127" stroke="#9a520a" stroke-width="8"/>
+    <path d="M185 243Q238 244 264 226Q310 202 359 228L436 226 396 251Q382 269 351 284L341 314Q371 337 383 311Q386 297 371 301Q383 283 398 301C416 335 358 369 317 323L311 349 291 285Q250 272 235 255Z" fill="#071127" stroke="url(#edge)" stroke-width="5"/>
+    <path d="M237 248Q288 205 371 249Q305 305 237 248Z" fill="#c6faff" stroke="url(#gold)" stroke-width="4"/>
+    <circle cx="305" cy="251" r="28" fill="#03215b" stroke="#ffc85c" stroke-width="5"/>
+    <circle cx="305" cy="251" r="21" fill="url(#halo)" stroke="#3ffbff" stroke-width="3" filter="url(#glow)"/>
+    <path d="m305 232 7 19-7 19-7-19z" fill="#071538"/>
+    <circle cx="296" cy="243" r="5" fill="#fff"/>
+    <path d="M178 157h283M151 176h120" stroke="#fff9c7" stroke-width="2"/>
+    <g filter="url(#glow)"><use xlink:href="#star" x="478" y="169"/><use xlink:href="#star" x="319" y="473"/><use xlink:href="#star" x="214" y="241"/></g>
+  </g>
+</svg>

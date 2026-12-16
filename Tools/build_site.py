@@ -253,6 +253,7 @@ def prerender(fragment, progress, dashboard):
     percent = scope["integrated_body_bytes"] / scope["enrolled_body_bytes"] * 100 if scope["enrolled_body_bytes"] else None
     steam = [unit for unit in progress["units"] if unit["target"].startswith("steam-")]
     values = {
+        "run-date": esc(dashboard["integration"]["completed_at"][:10]),
         "function-count": count(summary["verified_functions"]), "function-plural": "" if summary["verified_functions"] == 1 else "s",
         "byte-count": count(summary["matched_body_bytes"]), "target-count": count(len(progress["targets"])),
         "binding-count": count(refs["host_bindings"]), "contract-count": count(refs["verified_export_contracts"]), "export-count": count(refs["shared_exports"]),
@@ -310,6 +311,22 @@ def directory(prefix, keys, heading=None):
     return f'<section class="section-shell directory-section">{title}<div class="page-directory">' + ''.join(cards) + '</div></section>'
 
 
+def recent_matches(progress, dashboard, prefix):
+    """Show the most recent acceptance dates, independent of rebuild time."""
+    units = sorted((u for u in dashboard["units"] if u["status"] == "integrated"),
+                   key=lambda u: u["first_accepted_date"] or "", reverse=True)
+    links = []
+    for unit in units[:5]:
+        source = source_link(progress, unit["source"], unit["name"] + " ↗")
+        links.append(f'<li>{source}<span>{esc(unit["target"])}</span>'
+                     f'<span>{count(unit["body_bytes"])} B</span><time>{esc(unit["first_accepted_date"] or "Unknown")}</time></li>')
+    rows = '<ul>' + ''.join(links) + '</ul>' if links else '<p>Awaiting the first verified match.</p>'
+    return (f'<section class="section-shell latest"><div><h2>Verified matches</h2>'
+            f'<a class="text-link" href="{prefix}progress/matches/">Full ledger →</a></div>'
+            '<p>Open a function to read its source. Dates show first acceptance. '
+            'The full engine size is still unknown.</p>' + rows + '</section>')
+
+
 def progress_overview(dashboard):
     scope = dashboard["scope"]
     rows = (
@@ -341,14 +358,15 @@ def render_pages(root=ROOT):
     fragments = dict(re.findall(r'<!-- fragment:([a-z-]+) -->\s*(.*?)(?=<!-- fragment:|\Z)', raw, re.S))
     layout = (site / "templates/layout.html").read_text(encoding="utf-8")
     common = {"CSS_HASH": asset_hash(site / "style.css"), "JS_HASH": asset_hash(site / "app.js"), "MARK_HASH": asset_hash(site / "mark.svg"),
+              "RELIC_HASH": asset_hash(site / "relic.svg"),
               "UPDATED": esc(progress["updated"]), "PROGRESS_JSON": json.dumps(progress, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c'),
               "DASHBOARD_JSON": json.dumps(dashboard, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')}
     rendered = {}
     for page in PAGES:
         prefix = '../' * page["route"].count('/') or './'
-        content = '\n'.join(prerender(fragments[key], progress, dashboard) for key in page["sections"])
+        content = '\n'.join(prerender(fragments[key].replace("{{RELIC_HASH}}", common["RELIC_HASH"]), progress, dashboard) for key in page["sections"])
         if page["key"] == "home":
-            content += directory(prefix, ("progress","how","research","join"), "Choose your next move.")
+            content += recent_matches(progress, dashboard, prefix)
         elif page["key"] == "progress":
             content = '<section class="section-shell page-intro"><span class="eyebrow">The research report</span><h1>Decompilation progress</h1><p>Explore each part of the report. Enrolled scope is measurable; whole-engine completion remains unknown.</p></section>'
             content += progress_overview(dashboard)
