@@ -23,6 +23,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Check native source and review fixtures
+        run: |
+          python3 -m unittest discover -s Tools -p 'test_check_source.py' -v
+          python3 Tools/check_source.py
       - name: Test the matching gate without game files
         run: python3 -m unittest discover -s Tools/Matching -p 'test_*.py' -v
       - name: Test public evidence export
