@@ -131,6 +131,7 @@ MATCH_FAMILIES = {
     "selection-key-x64-v1": "Selection key",
     "chain-id-x64-v1": "Chain ID check",
     "position-column-x64-v1": "Column check",
+    "field-id-x64-v1": "Field ID check",
     "activation-context-x64-v1": "Two-context check",
 }
 
