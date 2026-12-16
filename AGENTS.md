@@ -1,6 +1,10 @@
 # Reconstruction rules
 
-This repository reconstructs native Duel Links source. Read `docs/MatchingPolicy.md` and `CONTRIBUTING.md` before changing source or acceptance tooling.
+The goal is to rebuild the complete Steam x64 `duel.dll` from readable source. Every session starts with [the contributor workflow](site/agents.md), [standards v2, Q1–Q14](docs/Standards.md), [the acceptance policy](docs/MatchingPolicy.md) and [the review process](CONTRIBUTING.md). Use the checked-out project rules. External projects are design references.
+
+Inspect Git status, recent history and open work first. Keep each change bounded and preserve other contributors' changes. Run `python Tools/refresh.py --check` for a public baseline. Match the private target before relying on an address. Reproduce an existing recipe before proposing new scope. Preserve the difference between a function match, a full enrolled rebuild and a complete DLL.
+
+Resolve each blocking diagnostic. Explain each advisory and record failures before handing off. Report the first mismatch without including original bytes. New scope, verification rules and recipes need maintainer review. Run all checks again after integrating other changes.
 
 - Treat decompiler output, CN host names, another agent's notes and similar functions as hypotheses until checked against the exact target. Preserve the difference between observed symbols and inferred names.
 - Never count a match from prose, similarity, a screenshot, manually edited JSON, or bytes copied into source. The compiler and matcher decide.

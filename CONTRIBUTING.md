@@ -1,6 +1,6 @@
 # Contributing
 
-Begin with the [agent guide](site/agents.md) and [matching policy](docs/MatchingPolicy.md). The same evidence requirements apply to humans and agents.
+Begin with the [agent guide](site/agents.md), [source standards](docs/Standards.md) and [matching policy](docs/MatchingPolicy.md). The same evidence requirements apply to humans and agents.
 
 ## Source changes
 
