@@ -17,13 +17,15 @@ def main():
         ["-m", "unittest", "discover", "-s", "Tools", "-p", "test_check_source.py", "-v"],
         ["Tools/check_source.py"],
         ["-m", "unittest", "discover", "-s", "Tools/Matching", "-p", "test_*.py", "-v"],
-        ["-m", "unittest", "discover", "-s", "Tools", "-p", "test_export*.py", "-v"],
     ]
     if not args.check:
         integration = ["Tools/Matching/integrate.py"]
         if args.targets:
             integration += ["--targets", str(args.targets.resolve())]
         commands += [["Tools/export_progress.py", "--prepare-references"], integration, ["Tools/export_progress.py"], ["Tools/export_dashboard.py"], ["Tools/build_site.py"]]
+    # Work status compares the local scope to the exported snapshot. During a
+    # full rebuild, test that invariant against the newly integrated scope.
+    commands.append(["-m", "unittest", "discover", "-s", "Tools", "-p", "test_export*.py", "-v"])
     commands += [["Tools/export_progress.py", "--check"], ["Tools/export_dashboard.py", "--check"], ["Tools/build_site.py", "--check"], ["-m", "unittest", "discover", "-s", "Tools", "-p", "test_build_site.py", "-v"]]
     for command in commands:
         print("\n> python " + " ".join(command), flush=True)
