@@ -25,6 +25,24 @@ class DashboardTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
+    def test_later_credit_requires_the_original_receipt_and_cannot_double_count(self):
+        unit = self.snapshot["units"][0]
+        record = dict(contributor="Owner", tool="Tool", basis="Confirmed by maintainer",
+                      receipt_sha256=unit["acceptance_evidence"]["receipt_sha256"], units=[unit["id"]])
+        path = self.root / "config/contributions.json"
+        def publish(records):
+            dashboard.integration.write(path, dict(schema_version=1, records=records))
+            return dashboard.build_dashboard(self.root, self.snapshot)
+
+        data = publish([record])
+        self.assertEqual("Owner", data["contributors"][0]["label"])
+        self.assertEqual(6, data["models"][0]["body_bytes"])
+        self.assertIsNone(unit["contributor"])
+        for invalid in ([record, record], [dict(record, receipt_sha256="changed")],
+                        [dict(record, units=["missing"])]):
+            with self.assertRaises(dashboard.integration.IntegrationError):
+                publish(invalid)
+
     def test_real_counts_unknown_attribution_and_single_day_not_fake_history(self):
         data = dashboard.build_dashboard(self.root, self.snapshot)
         self.assertEqual(1, data["scope"]["integrated_units"])

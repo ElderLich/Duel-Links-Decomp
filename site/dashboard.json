@@ -6,12 +6,12 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T113520Z-4377fd61a1774bc0a1d503a573726dc3",
-    "completed_at": "2026-12-16T11:35:24.858296Z",
+    "id": "20261216T114146Z-c5fcf47591ce429bbc48ff4afb79174f",
+    "completed_at": "2026-12-16T11:41:50.321573Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "66989151af48976673ce0ade2ec8fa9fc6444710238fd7ee39f95cb613b11ac4"
+    "snapshot_sha256": "a7c2edb80226515c3495a9bee52dfa3daa2f2ce90e580d6c121ee21f957e83d0"
   },
   "scope": {
     "inventory_complete": false,
@@ -61,8 +61,8 @@
       "body_bytes": 6,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:DLL_DuelGetBackupSize",
@@ -73,8 +73,8 @@
       "body_bytes": 6,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:DLL_GetRevision",
@@ -85,8 +85,8 @@
       "body_bytes": 6,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:choiceFlagSet",
@@ -97,8 +97,8 @@
       "body_bytes": 49,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:clearEventData",
@@ -109,8 +109,8 @@
       "body_bytes": 13,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:differentPosition",
@@ -121,8 +121,8 @@
       "body_bytes": 39,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event18FlagClear",
@@ -133,8 +133,8 @@
       "body_bytes": 22,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event24",
@@ -145,8 +145,8 @@
       "body_bytes": 11,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event26",
@@ -157,8 +157,8 @@
       "body_bytes": 11,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event28SamePlayer",
@@ -169,8 +169,8 @@
       "body_bytes": 31,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event36Or38",
@@ -181,8 +181,8 @@
       "body_bytes": 26,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event41Card8139",
@@ -193,8 +193,8 @@
       "body_bytes": 72,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:event8",
@@ -205,8 +205,8 @@
       "body_bytes": 11,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:eventDataBitOne",
@@ -217,8 +217,8 @@
       "body_bytes": 9,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:noOtherContext",
@@ -229,8 +229,8 @@
       "body_bytes": 9,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:opponentMonsterSlot",
@@ -241,8 +241,8 @@
       "body_bytes": 38,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:opposingEvent7To9",
@@ -253,8 +253,8 @@
       "body_bytes": 52,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     },
     {
       "id": "steam-27397970:positionAboveFour",
@@ -265,8 +265,8 @@
       "body_bytes": 11,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "Codex"
     }
   ],
   "daily_trend": [
@@ -426,16 +426,16 @@
   ],
   "contributors": [
     {
-      "id": "unknown",
-      "label": "Unknown / unrecorded",
+      "id": "3f9cbaa1f3aaaddc",
+      "label": "ElderLich",
       "units": 18,
       "body_bytes": 422
     }
   ],
   "models": [
     {
-      "id": "unknown",
-      "label": "Unknown / unrecorded",
+      "id": "616efbe96852d8c9",
+      "label": "Codex",
       "units": 18,
       "body_bytes": 422
     }

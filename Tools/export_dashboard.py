@@ -31,6 +31,35 @@ def attribution(units, field):
     return [groups[key] for key in sorted(groups)]
 
 
+def apply_credits(root, snapshot, units):
+    """Apply later project credit without rewriting immutable acceptance records."""
+    path = root / "config/contributions.json"
+    if not path.is_file():
+        return
+    ledger = integration.read(path)
+    if set(ledger) != {"schema_version", "records"} or ledger["schema_version"] != 1:
+        raise integration.IntegrationError("Unsupported contribution ledger")
+    accepted = {u["id"]: u["acceptance_evidence"]["receipt_sha256"] for u in snapshot["units"]}
+    credits = {}
+    for record in ledger["records"]:
+        if (set(record) != {"contributor", "tool", "basis", "receipt_sha256", "units"}
+                or not record["units"] or not record["basis"].strip()
+                or not all(isinstance(record[k], str) and 0 < len(record[k].strip()) <= 100
+                           for k in ("contributor", "tool"))):
+            raise integration.IntegrationError("Invalid contribution record")
+        for key in record["units"]:
+            if key in credits or key not in accepted or accepted[key] != record["receipt_sha256"]:
+                raise integration.IntegrationError("Contribution has a repeated or unverified unit")
+            credits[key] = record
+    for unit in units:
+        record = credits.get(unit["id"])
+        if record:
+            for field, key in (("contributor", "contributor"), ("model", "tool")):
+                if unit[field] not in (None, record[key]):
+                    raise integration.IntegrationError("Contribution conflicts with original credit")
+                unit[field] = record[key]
+
+
 def build_dashboard(root, snapshot):
     integration.validate_snapshot(root, snapshot)
     config = integration.read(root / "config/targets.json")["targets"]
@@ -40,6 +69,7 @@ def build_dashboard(root, snapshot):
               "original_rva": u["original_rva"], "body_bytes": u["body_bytes"], "status": "integrated",
               "first_accepted_date": u["first_recorded_date"], "contributor": u["contributor"], "model": u["model"]}
              for u in snapshot["units"] if u["target"] in active]
+    apply_credits(root, snapshot, units)
     total_bytes = sum(u["body_bytes"] for u in units)
     targets = []
     for name in sorted(active):

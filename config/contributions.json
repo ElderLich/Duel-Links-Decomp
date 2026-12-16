@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "contributor": "ElderLich",
+      "tool": "Codex",
+      "basis": "Maintainer-confirmed contribution with Codex assistance, December 16, 2026.",
+      "receipt_sha256": "0309f019ee5a8e8fed9cb5c1b8362f5c0cb182f5ee4dced678550f0714d6d285",
+      "units": [
+        "steam-27397970:DLL_GetRevision"
+      ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "Codex",
+      "basis": "Maintainer-confirmed contribution with Codex assistance, December 16, 2026.",
+      "receipt_sha256": "35386a5f68ed9f014a33c675a1aa66887a1c362ff8fd0ccc749da86517aefc0b",
+      "units": [
+        "steam-27397970:DLL_CardRareGetBufferSize",
+        "steam-27397970:DLL_DuelGetBackupSize"
+      ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "Codex",
+      "basis": "Maintainer-confirmed contribution with Codex assistance, December 16, 2026.",
+      "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+      "units": [
+        "steam-27397970:choiceFlagSet",
+        "steam-27397970:clearEventData",
+        "steam-27397970:differentPosition",
+        "steam-27397970:event18FlagClear",
+        "steam-27397970:event24",
+        "steam-27397970:event26",
+        "steam-27397970:event28SamePlayer",
+        "steam-27397970:event36Or38",
+        "steam-27397970:event41Card8139",
+        "steam-27397970:event8",
+        "steam-27397970:eventDataBitOne",
+        "steam-27397970:noOtherContext",
+        "steam-27397970:opponentMonsterSlot",
+        "steam-27397970:opposingEvent7To9",
+        "steam-27397970:positionAboveFour"
+      ]
+    }
+  ]
+}
