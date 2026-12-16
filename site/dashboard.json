@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T163915Z-a20ac43c1fe5436c8876572387cda340",
-    "completed_at": "2026-12-16T16:39:46.395341Z",
+    "id": "20261216T165206Z-9fca71b9a10147ca8834f56bdd973305",
+    "completed_at": "2026-12-16T16:52:25.691775Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "94e80031970c5262c4889764833ec9738b590790810dfec584e77b913a6908cc"
+    "snapshot_sha256": "4cc6367a6fe02643b00db5c26a20230ae469bb6b58133dcd62ed45786e1c4b4f"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 41,
-    "enrolled_body_bytes": 1014,
-    "integrated_units": 41,
-    "integrated_body_bytes": 1014,
+    "enrolled_units": 43,
+    "enrolled_body_bytes": 1051,
+    "integrated_units": 43,
+    "integrated_body_bytes": 1051,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 41,
-      "enrolled_body_bytes": 1014,
-      "integrated_units": 41,
-      "integrated_body_bytes": 1014,
+      "enrolled_units": 43,
+      "enrolled_body_bytes": 1051,
+      "integrated_units": 43,
+      "integrated_body_bytes": 1051,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -125,11 +125,35 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:either5094Or5097",
+      "name": "either5094Or5097",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/field_ids.cpp",
+      "original_rva": "0x1e4100",
+      "body_bytes": 25,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
       "id": "steam-27397970:equals6210",
       "name": "equals6210",
       "target": "steam-27397970",
       "source": "Source/steam_27397970/chain_id.cpp",
       "original_rva": "0x724f80",
+      "body_bytes": 12,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
+      "id": "steam-27397970:equals7581",
+      "name": "equals7581",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/field_ids.cpp",
+      "original_rva": "0x215960",
       "body_bytes": 12,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
@@ -548,10 +572,10 @@
   "daily_trend": [
     {
       "date": "2026-12-16",
-      "accepted_units": 41,
-      "accepted_body_bytes": 1014,
-      "cumulative_units": 41,
-      "cumulative_body_bytes": 1014
+      "accepted_units": 43,
+      "accepted_body_bytes": 1051,
+      "cumulative_units": 43,
+      "cumulative_body_bytes": 1051
     }
   ],
   "size_map": [
@@ -604,10 +628,26 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:either5094Or5097",
+      "name": "either5094Or5097",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/field_ids.cpp",
+      "body_bytes": 25,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:equals6210",
       "name": "equals6210",
       "target": "steam-27397970",
       "source": "Source/steam_27397970/chain_id.cpp",
+      "body_bytes": 12,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:equals7581",
+      "name": "equals7581",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/field_ids.cpp",
       "body_bytes": 12,
       "status": "integrated"
     },
@@ -888,16 +928,16 @@
     {
       "id": "3f9cbaa1f3aaaddc",
       "label": "ElderLich",
-      "units": 41,
-      "body_bytes": 1014
+      "units": 43,
+      "body_bytes": 1051
     }
   ],
   "models": [
     {
       "id": "1463e8c00b6ea60d",
       "label": "OpenAI Codex · 6.3 Astra",
-      "units": 41,
-      "body_bytes": 1014
+      "units": 43,
+      "body_bytes": 1051
     }
   ],
   "milestones": [
@@ -905,8 +945,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-16",
       "label": "All current Steam matches verified",
-      "units": 41,
-      "body_bytes": 1014
+      "units": 43,
+      "body_bytes": 1051
     }
   ],
   "limitations": [
