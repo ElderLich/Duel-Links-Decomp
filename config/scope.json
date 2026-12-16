@@ -584,6 +584,106 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:sameSelectionPlayer",
+      "name": "sameSelectionPlayer",
+      "target": "steam-27397970",
+      "original_rva": "0x74a550",
+      "body_bytes": 20,
+      "body_sha256": "10147fec99bb84c38cec7e5b9743f05ef55800de17bb82ae96c614da1ec22001",
+      "boundary": "selection-condition-x64-v1",
+      "source": "Source/steam_27397970/selection.cpp",
+      "recipe": "config/recipes/steam_27397970_selection.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "413e14fcd44081b748ad582740417481e42ca8ea1755bffdd992457f6189525d",
+        "recorded_at": "2026-12-16T14:31:50.272052Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:selectionBitTwo",
+      "name": "selectionBitTwo",
+      "target": "steam-27397970",
+      "original_rva": "0x74b390",
+      "body_bytes": 27,
+      "body_sha256": "af30e25b6b9cc6463a4f4bb3955c8d3714180208af1e3dfb294fb4f2e827f363",
+      "boundary": "selection-condition-x64-v1",
+      "source": "Source/steam_27397970/selection.cpp",
+      "recipe": "config/recipes/steam_27397970_selection.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "413e14fcd44081b748ad582740417481e42ca8ea1755bffdd992457f6189525d",
+        "recorded_at": "2026-12-16T14:31:50.272052Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:selectionBitThree",
+      "name": "selectionBitThree",
+      "target": "steam-27397970",
+      "original_rva": "0x74b770",
+      "body_bytes": 27,
+      "body_sha256": "f8b24770657547e629ef551ced9498c2b613820927c701c7e979f09928c702cf",
+      "boundary": "selection-condition-x64-v1",
+      "source": "Source/steam_27397970/selection.cpp",
+      "recipe": "config/recipes/steam_27397970_selection.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "413e14fcd44081b748ad582740417481e42ca8ea1755bffdd992457f6189525d",
+        "recorded_at": "2026-12-16T14:31:50.272052Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:selectionBitFour",
+      "name": "selectionBitFour",
+      "target": "steam-27397970",
+      "original_rva": "0x78c5e0",
+      "body_bytes": 34,
+      "body_sha256": "3ff807df691d82dac49bd4378aaaaee9ca38373e6d2ec75d2784c9c0bead0cca",
+      "boundary": "selection-condition-x64-v1",
+      "source": "Source/steam_27397970/selection.cpp",
+      "recipe": "config/recipes/steam_27397970_selection.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "413e14fcd44081b748ad582740417481e42ca8ea1755bffdd992457f6189525d",
+        "recorded_at": "2026-12-16T14:31:50.272052Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:rawSelectionBitTwo",
+      "name": "rawSelectionBitTwo",
+      "target": "steam-27397970",
+      "original_rva": "0x756330",
+      "body_bytes": 16,
+      "body_sha256": "451607e83d8cf8f46dd0bd5a42339c7414b807689e897eb32e211265d61797a5",
+      "boundary": "selection-condition-x64-v1",
+      "source": "Source/steam_27397970/selection.cpp",
+      "recipe": "config/recipes/steam_27397970_selection.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "413e14fcd44081b748ad582740417481e42ca8ea1755bffdd992457f6189525d",
+        "recorded_at": "2026-12-16T14:31:50.272052Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

@@ -3,7 +3,7 @@
 
 No byte masking, binary execution, copied-byte source generation, or inferred sizes.
 Python standard library only. PE32+/AMD64 and ELF64/AArch64 can be inspected.
-Acceptance supports the complete leaf-return-u32 grammar and two fixed sets
+Acceptance supports the complete leaf-return-u32 grammar and fixed sets
 of Steam 27397970 table callbacks. General PC-relative code is unsupported.
 The closed build adapter currently supports MSVC x64 only. Source rejection rules
 are deliberately conservative heuristics, not proof of original source or a
@@ -344,6 +344,12 @@ def recipe_policy(recipe: dict) -> str:
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
+    if SELECTION_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != selection_manifest()
+                or recipe.get("inputs") != SELECTION_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete reviewed selection manifest for Steam 27397970")
+        return SELECTION_POLICY
     if REGISTRY_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != registry_manifest()
                 or recipe.get("inputs") != REGISTRY_INPUTS
@@ -480,7 +486,7 @@ def check_activation_image(image):
     require(bool(pdata) == bool(size) and size == len(image.unwind) * 12, "Unwind directory")
 
 
-def read_activation_slot(image, start, size, *, original, flow=check_activation_flow):
+def read_activation_slot(image, start, size, *, original, flow=check_activation_flow, preceding=None):
     require(start % 16 == 0, "Unaligned entry")
     end = start + size
     sections = [s for s in image.sections if s["exec"] and s["va"] <= start < s["va"] + s["file_size"]]
@@ -494,7 +500,15 @@ def read_activation_slot(image, start, size, *, original, flow=check_activation_
     require(not any(a < limit and start < a + w for a, w in image.relocations), "Relocation overlap")
     entries = [v for v in image.exports.values() if start <= v < limit]
     require(entries == ([] if original else [start]), "Competing entry")
-    if original or start != section["va"]:
+    if preceding is not None:
+        # Only the checked selection export whose 16-byte body ends at this
+        # exact address may replace a preceding padding byte in a linked DLL.
+        require(not original and flow is check_selection_flow and preceding in SELECTION_CHECKS
+                and SELECTION_CHECKS[preceding][1] == 16 and image.exports.get(preceding) == start - 16
+                and start in image.exports.values(), "Invalid adjacent selection export")
+        prior = image.offset(start - 16, 16, executable=True)
+        flow(image.span(prior, 16))
+    elif original or start != section["va"]:
         before = image.offset(start - 1, 1, executable=True)
         require(image.span(before, 1) == bytes([0xCC]), "Missing preceding padding")
     offset = image.offset(start, limit - start, executable=True)
@@ -968,6 +982,190 @@ def compare_registry(originals: dict, output: Image, obj: bytes) -> list[dict]:
     return results
 
 
+SELECTION_POLICY = "selection-condition-x64-v1"
+SELECTION_SOURCE = "Source/steam_27397970/selection.cpp"
+SELECTION_INPUTS = [SELECTION_SOURCE, "include/duel_selection.h"]
+SELECTION_TABLE = (0x11EF3C0, 13139, "7d779868ee793157638181325b0fe641c06bcb58c2e4ba97748941fb2997f17a")
+# Name -> (entry RVA, complete size, (row index, primary wrapper RVA) pairs).
+SELECTION_CHECKS = {
+    "sameSelectionPlayer": (0x74A550, 20, ((90, 0x744EC0),)),
+    "selectionBitTwo": (0x74B390, 27, (
+        (137, 0x745050), (141, 0x745050), (142, 0x745050), (144, 0x745050),
+        (1185, 0x744710), (1728, 0x744710), (3573, 0x744710), (7995, 0x744710))),
+    "selectionBitThree": (0x74B770, 27, ((143, 0x745050),)),
+    "selectionBitFour": (0x78C5E0, 34, ((5246, 0x744710),)),
+    "rawSelectionBitTwo": (0x756330, 16, ((569, 0x744710), (867, 0x74F810))),
+}
+# A primary loads its callback from row +24 into R9. Its direct call at +80
+# passes a pointer to a local 32-bit key as argument 5 of the consumer.
+SELECTION_WRAPPERS = {
+    0x744EC0: (0x73EB40, "38dcf58565fa59810286445018f6db7597392f5575464bcaae6ca9699fc43be1"),
+    0x745050: (0x740BC0, "810286648542c80de5e015712c3c221792aee6c617b5bb7f43187c061d42a5cf"),
+    0x744710: (0x740BC0, "e3d3f98352167e97f8845daa039287fe6a56901e93dc0277b70ccb6913cf1de4"),
+    0x74F810: (0x740BC0, "b156473a6e7fdeaa34850bc73374459b3c6807713a797e3fbc410c6463c01d36"),
+}
+# Pin the entire two consumer bodies, including the callback calls at
+# 0x73F1F3 and 0x741200, their frame setup and the argument 5/6 stores.
+SELECTION_CONSUMERS = {
+    0x73EB40: (1924, "36557beae421df606ebd356dcc91a020c4d6e8a2439abd6f2df2142a1108b2d0"),
+    0x740BC0: (1814, "2f4aff7841a1dd806d5be0c5a4101bce3f04d059e95ac30a54f8a2c328fc1d5a"),
+}
+# The unpadded 16-byte entry ends at a separate, relocated unwind entry.
+SELECTION_NEXT = (0x756340, 161, 0x11F3B28, "d3e7bdcae324e4df1c4fe914fc45d1da11b9ae281334bf5b453cef7fbd6e7cd4")
+
+
+def selection_manifest() -> list[dict]:
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": SELECTION_POLICY},
+         "rebuilt": {"export": name, "boundary": SELECTION_POLICY}}
+        for name, (rva, size, _) in SELECTION_CHECKS.items()
+    ]
+
+
+def selection_callers(image: Image, sites: set[int]):
+    def checked(rva, size, expected):
+        start = image.base + rva
+        require(image.unwind.get(start) == size, "Selection caller extent")
+        raw = image.span(image.offset(start, size, executable=True), size)
+        require(sha(raw) == expected, "Selection caller or stack setup changed")
+        return raw
+
+    for rva, (size, expected) in SELECTION_CONSUMERS.items():
+        checked(rva, size, expected)
+    require({dest for dest, _ in SELECTION_WRAPPERS.values()} == set(SELECTION_CONSUMERS),
+            "Wrong selection consumer set")
+    for rva, (dest, expected) in SELECTION_WRAPPERS.items():
+        raw = checked(rva, 103, expected)
+        op, delta = struct.unpack_from("<Bi", raw, 80)
+        require(op == 0xE8 and rva + 85 + delta == dest, "Wrong selection wrapper destination")
+    rva, size, owner, expected = SELECTION_NEXT
+    checked(rva, size, expected)
+    site = image.base + owner
+    require(site in sites and image.unpack("Q", image.offset(site, 8))[0] == image.base + rva,
+            "Missing independent entry after selection predicate")
+
+
+def selection_entries(image: Image):
+    """Check all paired +8/+24 row owners, including repeated uses of one predicate."""
+    rva, count, expected = SELECTION_TABLE
+    table = image.base + rva
+    offset = image.offset(table, count * 32)
+    require(not any(s["exec"] and s["va"] <= table < s["va"] + s["file_size"]
+                    for s in image.sections), "Executable selection table")
+    data = image.span(offset, count * 32)
+    require(sha(data) == expected, "Selection table identity")
+    keys = [row[0] for row in struct.iter_unpack("<H30x", data)]
+    require(keys == sorted(keys) and keys[-1] == 65535, "Selection order or sentinel")
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    selection_callers(image, sites)
+    occupied, owners, wrappers = set(), {}, set()
+    for rva, size, rows in SELECTION_CHECKS.values():
+        start = image.base + rva
+        require(rows and rva % 16 == 0 and size > 0, "Invalid selection entry")
+        if size % 16 == 0:
+            require(rva + size == SELECTION_NEXT[0], "Unknown unpadded selection boundary")
+        for block in range(start, start + size, 16):
+            require(block not in occupied, "Overlapping selection predicates")
+            occupied.add(block)
+        for index, primary in rows:
+            require(0 <= index < count - 1 and primary in SELECTION_WRAPPERS, "Invalid selection row")
+            row = table + 32 * index
+            require(row + 24 not in owners, "Repeated selection owner")
+            require(row + 8 in sites and image.unpack("Q", offset + 32 * index + 8)[0] == image.base + primary,
+                    "Wrong selection wrapper or relocation")
+            owners[row + 24] = start
+            wrappers.add(primary)
+    require(wrappers == set(SELECTION_WRAPPERS), "Unused selection wrapper")
+    found = {}
+    for site in sites:
+        pointer, = image.unpack("Q", image.offset(site, 8))
+        if (pointer & ~15) in occupied:
+            require(owners.get(site) == pointer, "Aliased or interior selection reference")
+            found[site] = pointer
+    require(found == owners, "Missing +24 selection owner")
+
+
+def check_selection_flow(code: bytes):
+    """Only arg5 -> word at +2 and the reviewed register/short-branch forms."""
+    require(9 < len(code) <= 34, "Selection length")
+    rex, op, modrm, sib, disp = struct.unpack_from("<5B", code)
+    require((rex, op, modrm, sib, disp) == (0x48, 0x8B, 0x44, 0x24, 40), "Expected argument five")
+    op, reg, disp = struct.unpack_from("<HBB", code, 5)
+    require(op == 0xB70F and reg in (0x40, 0x48, 0x50) and disp == 2, "Expected selection flags")
+    edges = {0: (5,), 5: (9,)}
+    pos = 9
+    while pos < len(code):
+        start, op = pos, code[pos]
+        pos += 1
+        if op == 0xC3:
+            edges[start] = ()
+            continue
+        require(pos < len(code), "Short selection instruction")
+        arg = code[pos]
+        pos += 1
+        if op in (0x74, 0x75):
+            require(0 < arg < 128, "Invalid selection branch")
+            edges[start] = (pos, pos + arg)
+            continue
+        if op == 0x0F:
+            require(pos < len(code) and (arg, code[pos]) in ((0xB7, 0xC1), (0x94, 0xC0), (0x95, 0xC0)),
+                    "Unsupported selection register operation")
+            pos += 1
+        elif op == 0xB8:
+            require(code[start + 1:start + 5] == bytes(4), "Expected zero result initialization")
+            pos = start + 5
+        elif (op, arg) in ((0xF6, 0xC1), (0xC1, 0xE8), (0x83, 0xE0), (0x83, 0xE2)):
+            require(pos < len(code), "Missing selection immediate")
+            if op == 0xC1:
+                require(0 < code[pos] < 16, "Invalid selection shift")
+            pos += 1
+        else:
+            require((op, arg) in ((0x33, 0xC0), (0x3B, 0xD1)), "Unsupported selection instruction")
+        edges[start] = (pos,)
+    check_leaf_edges(edges)
+
+
+def selection_body(image, start, size, *, original, preceding=None):
+    raw = read_activation_slot(image, start, size, original=original,
+                               flow=check_selection_flow, preceding=preceding)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": SELECTION_POLICY,
+            "entryAnchor": "pe-selection-condition" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def selection_originals(image: Image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    selection_entries(image)
+    return {name: selection_body(image, image.base + rva, size, original=True)
+            for name, (rva, size, _) in SELECTION_CHECKS.items()}
+
+
+def compare_selection(originals: dict, output: Image, obj: bytes) -> list[dict]:
+    check_linked_predicates(output)
+    require(set(output.exports) == set(SELECTION_CHECKS), "Wrong selection export set")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Expected one linked selection code section")
+    bodies = read_predicate_object(obj, SELECTION_CHECKS)
+    cursor = text[0]["va"]
+    linked = {}
+    previous = None
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Unexpected linked selection layout")
+        size = SELECTION_CHECKS[name][1]
+        right = selection_body(output, start, size, original=False, preceding=previous)
+        require(bodies[name].hex() == right["hex"], f"Object and linked bytes disagree for {name}")
+        linked[name] = right
+        cursor = start + size
+        previous = name if size == 16 else None
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected selection extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in SELECTION_CHECKS]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -1254,6 +1452,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         ACTIVATION_POLICY: (activation_originals, compare_activation),
         POSITION_POLICY: (position_originals, compare_positions),
         REGISTRY_POLICY: (registry_originals, compare_registry),
+        SELECTION_POLICY: (selection_originals, compare_selection),
     }
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
