@@ -361,12 +361,6 @@
 
   function renderDashboard() {
     const scope = dashboard.scope;
-    for (const [id,value] of Object.entries({"integrated-unit-count":scope.integrated_units,"enrolled-unit-count":scope.enrolled_units,"pending-unit-count":scope.pending_units,"integrated-byte-count":scope.integrated_body_bytes,"enrolled-byte-count":scope.enrolled_body_bytes,"pending-byte-count":scope.pending_body_bytes})) setText(id,count(value));
-    for (const [name,done,total] of [["functions",scope.integrated_units,scope.enrolled_units],["bytes",scope.integrated_body_bytes,scope.enrolled_body_bytes]]) {
-      const ratio=total?done/total*100:0;
-      if($(name+"-scope-fill"))$(name+"-scope-fill").style.width=`${ratio}%`;
-      setText(name+"-scope-label",total?`${count(done)} / ${count(total)} · ${new Intl.NumberFormat("en",{maximumFractionDigits:1}).format(ratio)}%`:"No enrolled scope");
-    }
     setText("enrolled-bytes", count(scope.enrolled_body_bytes));
     setText("enrolled-functions", count(scope.enrolled_units));
     setText("enrolled-function-label", scope.enrolled_units === 1 ? "function with an enrolled boundary" : "functions with enrolled boundaries");
@@ -493,7 +487,7 @@
   const initialProgress = initialData("initial-progress");
   if (initialProgress) load(initialProgress);
   load();
-  if (["integrated-unit-count", "enrolled-bytes", "trend-chart", "trend-bytes-chart", "scope-map", "contributor-list", "roadmap"].some((id) => $(id))) {
+  if (["enrolled-bytes", "trend-chart", "trend-bytes-chart", "scope-map", "contributor-list", "roadmap"].some((id) => $(id))) {
     const initialDashboard = initialData("initial-dashboard");
     if (initialDashboard) loadDashboard(initialDashboard);
     loadDashboard();

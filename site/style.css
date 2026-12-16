@@ -343,3 +343,53 @@ body:before {
   .page-main .join-steps li { gap:12px }
   .page-main #copy-agent-prompt { width:100%; justify-content:center }
 }
+
+/* Full DLL inventory, separated by target. Percentages use the actual value, even below one pixel. */
+.page-main .page-intro p { font:400 1.125rem/1.6 var(--sans); color:#c0d3eb; max-width:76ch }
+.coverage { display:grid; gap:24px; padding-top:20px }
+.build-coverage { padding:clamp(20px,3vw,34px); border:1px solid #335478; border-top:3px solid #6380a3; background:linear-gradient(112deg,#0c1e37,#0a1527) }
+.build-coverage:first-child { border-top-color:var(--gold); background:linear-gradient(112deg,#103661,#0a1c36) }
+.coverage-heading,.coverage-row { display:flex; align-items:center; gap:16px }
+.coverage-heading { justify-content:space-between; margin-bottom:22px; flex-wrap:wrap }
+.coverage-heading h2 { font:750 clamp(1.45rem,2.4vw,2rem)/1.2 var(--sans); letter-spacing:-.025em; color:white; margin:0 }
+.coverage-heading .eyebrow { color:#bcd3ec }
+.build-coverage:first-child .eyebrow { color:var(--gold) }
+.coverage-row { --accent:var(--cyan); display:grid; grid-template-columns:1fr 1.3fr 1fr 1.3fr; gap:14px 22px; padding:22px 0; border-top:1px solid #365573; font-variant-numeric:tabular-nums }
+.coverage-row.bytes { --accent:var(--gold) }
+.coverage-row h3 { margin:0; color:#f0f6ff; font:650 1.125rem/1.4 var(--sans) }
+.coverage-count { color:#c5d6e8; font:500 1.125rem/1.3 var(--mono) }
+.coverage-count strong,.coverage-pct { color:var(--accent); font:700 clamp(1.375rem,2.1vw,1.875rem)/1.3 var(--sans); font-variant-numeric:tabular-nums }
+.coverage-pct,.coverage-row p { text-align:right }
+.coverage-row p,.build-coverage details p,.coverage-note { margin:0; font:400 1rem/1.6 var(--sans); color:#c3d6ec }
+.coverage-row progress { grid-column:1/-1; grid-row:2; appearance:none; width:100%; height:12px; background:#29425e; color:var(--accent); border:none; border-radius:2px; overflow:hidden }
+.coverage-row progress::-webkit-progress-bar { background:#29425e }
+.coverage-row progress::-webkit-progress-value { background:var(--accent) }
+.coverage-row progress::-moz-progress-bar { background:var(--accent) }
+.build-coverage summary { cursor:pointer; padding:12px 0 0; color:#b6defb; font:600 1rem/1.4 var(--sans) }
+.build-coverage details p { margin-top:14px; max-width:80ch }
+.coverage a,.page-main .latest a { color:var(--cyan); text-decoration:underline; text-underline-offset:3px }
+.coverage-note strong { color:white }
+.page-main .page-directory { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.page-main .directory-card h3 { font:700 1.375rem/1.4 var(--sans) }
+.page-main .directory-card p { color:#c1d6ed; font:400 1rem/1.6 var(--sans) }
+@media(max-width:850px) {
+  .coverage-row { grid-template-columns:1fr auto; gap:10px; align-items:baseline }
+  .coverage-pct { grid-area:1/2 }
+  .coverage-row progress { grid-row:3 }
+  .coverage-row p { font-size:.9375rem }
+}
+@media(max-width:640px) {
+  .coverage-heading { gap:8px; margin-bottom:16px }
+  .page-main .page-directory { grid-template-columns:1fr }
+  .coverage-row { grid-template-columns:1fr; gap:7px; padding:18px 0 }
+  .coverage-row h3 { font-size:1rem }
+  .coverage-count { font-size:1rem }
+  .coverage-pct { grid-area:1/2; font-size:1.125rem }
+  .coverage-row p,.coverage-count { grid-column:1/-1; text-align:left }
+  .coverage-row p { grid-row:4 }
+}
+@media(max-width:375px) {
+  .coverage-pct { grid-area:auto; text-align:left }
+  .coverage-row progress { grid-row:4 }
+  .coverage-row p { grid-row:5 }
+}

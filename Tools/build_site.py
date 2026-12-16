@@ -326,22 +326,49 @@ def recent_matches(progress, dashboard, prefix):
     return (f'<section class="section-shell latest"><div><h2>Verified matches</h2>'
             f'<a class="text-link" href="{prefix}progress/matches/">Full ledger →</a></div>'
             '<p>Open a function to read its source. Dates show first acceptance. '
-            'The full engine size is still unknown.</p>' + rows + '</section>')
+            f'<a href="{prefix}progress/">See coverage for each Steam DLL →</a></p>' + rows + '</section>')
 
 
-def progress_overview(dashboard):
-    scope = dashboard["scope"]
-    rows = (
-        f'<div class="report-stat"><span>Functions matched</span><strong id="integrated-unit-count">{count(scope["integrated_units"])}</strong><small>of <span id="enrolled-unit-count">{count(scope["enrolled_units"])}</span> enrolled functions</small></div>'
-        f'<div class="report-stat"><span>Body bytes matched</span><strong id="integrated-byte-count">{count(scope["integrated_body_bytes"])}</strong><small>of <span id="enrolled-byte-count">{count(scope["enrolled_body_bytes"])}</span> enrolled body bytes</small></div>'
-        f'<div class="report-stat"><span>Still to do in enrolled scope</span><strong id="pending-unit-count">{count(scope["pending_units"])}</strong><small>functions · <span id="pending-byte-count">{count(scope["pending_body_bytes"])}</span> body bytes</small></div>'
-    )
-    bars = []
-    for name, matched, total in (("functions",scope["integrated_units"],scope["enrolled_units"]),("bytes",scope["integrated_body_bytes"],scope["enrolled_body_bytes"])):
-        percent = matched / total * 100 if total else 0
-        label = f'{count(matched)} / {count(total)} · {percent:g}%' if total else f'No enrolled {name}'
-        bars.append(f'<div class="scope-progress-row"><span>{name.capitalize()}</span><div class="segmented-track" aria-hidden="true"><div class="segmented-fill" id="{name}-scope-fill" style="width:{percent:g}%"></div></div><strong id="{name}-scope-label">{label}</strong></div>')
-    return '<section class="section-shell progress-overview"><div class="report-stat-grid">' + rows + '</div><div class="scope-progress-bars" aria-label="Matched proportions of the enrolled scope"><span class="eyebrow">Matched within the enrolled scope</span>' + ''.join(bars) + '</div><div class="unknown-engine"><span aria-hidden="true">◇</span><div><strong>Whole-engine completion: unknown</strong><p>Remaining means enrolled work still open. Unenrolled engine code has not been counted, so these scope bars do not describe the complete engine.</p></div></div></section>'
+def progress_overview(progress, site):
+    targets = {t["id"]: t for t in progress["targets"]}
+    cards = []
+    for key, label in (("steam-27397970", "Latest Steam build"), ("steam-current", "November baseline")):
+        inventory = read_json(site / (key + "-inventory.json"))
+        target = targets[key]
+        functions, size, code = (inventory[k] for k in ("functions", "body_bytes", "executable_bytes"))
+        if (inventory["target"] != key or inventory["target_sha256"] != target["sha256"]
+                or not re.fullmatch(r"[a-f0-9]{64}", inventory["inventory_sha256"])
+                or not re.fullmatch(r"\d+\.\d+", inventory["ida_version"])
+                or not all(type(v) is int for v in (functions, size, code))
+                or not 0 < functions <= size <= code <= target["image_bytes"]):
+            raise ValueError("Invalid or stale function inventory")
+        units = [u for u in progress["units"] if u["target"] == key and u["status"] == "matched"]
+        rows = []
+        for field, title, done, total in (("functions", "Functions", len(units), functions),
+                                          ("bytes", "Function bytes", sum(u["body_bytes"] for u in units), size)):
+            if not 0 <= done <= total:
+                raise ValueError("Matched total exceeds the inventory")
+            ratio = done * 100 / total
+            percentage = f"{ratio:.5f}".rstrip("0").rstrip(".") + "%"
+            if done and percentage == "0%":
+                percentage = "&lt;0.00001%"
+            rows.append(f'''<div class="coverage-row {field}">
+              <h3>{title}</h3><div class="coverage-count"><strong>{count(done)}</strong> / {count(total)}</div>
+              <span class="coverage-pct">{percentage}</span>
+              <progress max="{total}" value="{done}" aria-label="{title} matched on {esc(target['label'])}">{percentage}</progress>
+              <p>{count(total-done)} remaining</p></div>''')
+        cards.append(f'''<article class="build-coverage"><div class="coverage-heading">
+          <h2>{esc(target["label"])}</h2><span class="eyebrow">{label}</span></div>
+          {''.join(rows)}
+          <details><summary>How we measured this DLL</summary>
+          <p>IDA {esc(inventory["ida_version"])} found {count(functions)} function starts. Their combined ranges cover
+          {count(size)} of {count(code)} executable bytes. Shared ranges count once. Unassigned bytes and padding outside functions stay out of the denominator.</p>
+          <p>Only byte-exact matches for this build count above. New analysis can split or merge functions.
+          <a href="../{key}-inventory.json">View the inventory record ↗</a></p></details></article>''')
+    s = progress["summary"]
+    return ('<section class="section-shell coverage" aria-label="Steam DLL coverage">' + ''.join(cards)
+            + f'<p class="coverage-note">The <a href="matches/">match ledger</a> records <strong>{count(s["verified_functions"])} matches</strong> and '
+            + f'<strong>{count(s["matched_body_bytes"])} bytes</strong> across both builds. A function matched in both versions has a separate entry for each.</p></section>')
 
 
 def render_pages(root=ROOT):
@@ -371,8 +398,8 @@ def render_pages(root=ROOT):
         if page["key"] == "home":
             content += recent_matches(progress, dashboard, prefix)
         elif page["key"] == "progress":
-            content = '<section class="section-shell page-intro"><span class="eyebrow">The research report</span><h1>Decompilation progress</h1><p>Explore each part of the report. Enrolled scope is measurable; whole-engine completion remains unknown.</p></section>'
-            content += progress_overview(dashboard)
+            content = '<section class="section-shell page-intro"><span class="eyebrow">The research report</span><h1>Decompilation progress</h1><p>Byte-exact C++ matches against every function identified in each Steam DLL. The totals are estimates from full-file analysis.</p></section>'
+            content += progress_overview(progress, site)
             content += directory(prefix, ("matches","history","scope","contributors"))
         else:
             content = re.sub(r'<h2(\s[^>]*)?>', lambda m: '<h1' + (m.group(1) or '') + '>', content, count=1)

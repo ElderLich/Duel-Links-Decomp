@@ -7,8 +7,8 @@
   <meta name="description" content="Explore the verified match ledger, recorded history, enrolled scope and contribution evidence.">
   <title>Progress · Duel Links Native Decompilation</title>
   <link rel="icon" href="../mark.svg?v=9a384636836e" type="image/svg+xml">
-  <link rel="stylesheet" href="../style.css?v=419a3b56d4ff">
-  <script src="../app.js?v=cb98fdc72734" defer></script>
+  <link rel="stylesheet" href="../style.css?v=ce293892d832">
+  <script src="../app.js?v=e275867f6a6b" defer></script>
 </head>
 <body class="page-progress">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -18,7 +18,37 @@
   </header>
   <main id="main" class="page-main">
     <nav class="breadcrumbs section-shell" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><span aria-current="page">Progress</span></nav>
-    <section class="section-shell page-intro"><span class="eyebrow">The research report</span><h1>Decompilation progress</h1><p>Explore each part of the report. Enrolled scope is measurable; whole-engine completion remains unknown.</p></section><section class="section-shell progress-overview"><div class="report-stat-grid"><div class="report-stat"><span>Functions matched</span><strong id="integrated-unit-count">21</strong><small>of <span id="enrolled-unit-count">21</span> enrolled functions</small></div><div class="report-stat"><span>Body bytes matched</span><strong id="integrated-byte-count">440</strong><small>of <span id="enrolled-byte-count">440</span> enrolled body bytes</small></div><div class="report-stat"><span>Still to do in enrolled scope</span><strong id="pending-unit-count">0</strong><small>functions · <span id="pending-byte-count">0</span> body bytes</small></div></div><div class="scope-progress-bars" aria-label="Matched proportions of the enrolled scope"><span class="eyebrow">Matched within the enrolled scope</span><div class="scope-progress-row"><span>Functions</span><div class="segmented-track" aria-hidden="true"><div class="segmented-fill" id="functions-scope-fill" style="width:100%"></div></div><strong id="functions-scope-label">21 / 21 · 100%</strong></div><div class="scope-progress-row"><span>Bytes</span><div class="segmented-track" aria-hidden="true"><div class="segmented-fill" id="bytes-scope-fill" style="width:100%"></div></div><strong id="bytes-scope-label">440 / 440 · 100%</strong></div></div><div class="unknown-engine"><span aria-hidden="true">◇</span><div><strong>Whole-engine completion: unknown</strong><p>Remaining means enrolled work still open. Unenrolled engine code has not been counted, so these scope bars do not describe the complete engine.</p></div></div></section><section class="section-shell directory-section"><div class="page-directory"><a class="directory-card" href="../progress/matches/"><span class="eyebrow">01 / Match ledger</span><h3>Match ledger <span aria-hidden="true">↗</span></h3><p>Target-pinned native function matches with source links, proven boundaries and evidence hashes.</p></a><a class="directory-card" href="../progress/history/"><span class="eyebrow">02 / History</span><h3>History <span aria-hidden="true">↗</span></h3><p>Recorded publication dates and cumulative verified function bytes, with no invented growth estimates.</p></a><a class="directory-card" href="../progress/scope/"><span class="eyebrow">03 / Enrolled scope</span><h3>Enrolled scope <span aria-hidden="true">↗</span></h3><p>The measured enrolled function inventory, distinct from the unknown size of the complete native engine.</p></a><a class="directory-card" href="../progress/contributors/"><span class="eyebrow">04 / Leaderboard</span><h3>Leaderboard <span aria-hidden="true">↗</span></h3><p>Recorded contribution and model attribution, including explicitly unrecorded authorship.</p></a></div></section>
+    <section class="section-shell page-intro"><span class="eyebrow">The research report</span><h1>Decompilation progress</h1><p>Byte-exact C++ matches against every function identified in each Steam DLL. The totals are estimates from full-file analysis.</p></section><section class="section-shell coverage" aria-label="Steam DLL coverage"><article class="build-coverage"><div class="coverage-heading">
+          <h2>Steam / 27397970</h2><span class="eyebrow">Latest Steam build</span></div>
+          <div class="coverage-row functions">
+              <h3>Functions</h3><div class="coverage-count"><strong>18</strong> / 22,062</div>
+              <span class="coverage-pct">0.08159%</span>
+              <progress max="22062" value="18" aria-label="Functions matched on Steam / 27397970">0.08159%</progress>
+              <p>22,044 remaining</p></div><div class="coverage-row bytes">
+              <h3>Function bytes</h3><div class="coverage-count"><strong>422</strong> / 17,971,683</div>
+              <span class="coverage-pct">0.00235%</span>
+              <progress max="17971683" value="422" aria-label="Function bytes matched on Steam / 27397970">0.00235%</progress>
+              <p>17,971,261 remaining</p></div>
+          <details><summary>How we measured this DLL</summary>
+          <p>IDA 9.2 found 22,062 function starts. Their combined ranges cover
+          17,971,683 of 18,142,128 executable bytes. Shared ranges count once. Unassigned bytes and padding outside functions stay out of the denominator.</p>
+          <p>Only byte-exact matches for this build count above. New analysis can split or merge functions.
+          <a href="../steam-27397970-inventory.json">View the inventory record ↗</a></p></details></article><article class="build-coverage"><div class="coverage-heading">
+          <h2>Steam / 26718015</h2><span class="eyebrow">November baseline</span></div>
+          <div class="coverage-row functions">
+              <h3>Functions</h3><div class="coverage-count"><strong>3</strong> / 21,944</div>
+              <span class="coverage-pct">0.01367%</span>
+              <progress max="21944" value="3" aria-label="Functions matched on Steam / 26718015">0.01367%</progress>
+              <p>21,941 remaining</p></div><div class="coverage-row bytes">
+              <h3>Function bytes</h3><div class="coverage-count"><strong>18</strong> / 17,831,778</div>
+              <span class="coverage-pct">0.0001%</span>
+              <progress max="17831778" value="18" aria-label="Function bytes matched on Steam / 26718015">0.0001%</progress>
+              <p>17,831,760 remaining</p></div>
+          <details><summary>How we measured this DLL</summary>
+          <p>IDA 9.2 found 21,944 function starts. Their combined ranges cover
+          17,831,778 of 18,000,960 executable bytes. Shared ranges count once. Unassigned bytes and padding outside functions stay out of the denominator.</p>
+          <p>Only byte-exact matches for this build count above. New analysis can split or merge functions.
+          <a href="../steam-current-inventory.json">View the inventory record ↗</a></p></details></article><p class="coverage-note">The <a href="matches/">match ledger</a> records <strong>21 matches</strong> and <strong>440 bytes</strong> across both builds. A function matched in both versions has a separate entry for each.</p></section><section class="section-shell directory-section"><div class="page-directory"><a class="directory-card" href="../progress/matches/"><span class="eyebrow">01 / Match ledger</span><h3>Match ledger <span aria-hidden="true">↗</span></h3><p>Target-pinned native function matches with source links, proven boundaries and evidence hashes.</p></a><a class="directory-card" href="../progress/history/"><span class="eyebrow">02 / History</span><h3>History <span aria-hidden="true">↗</span></h3><p>Recorded publication dates and cumulative verified function bytes, with no invented growth estimates.</p></a><a class="directory-card" href="../progress/scope/"><span class="eyebrow">03 / Enrolled scope</span><h3>Enrolled scope <span aria-hidden="true">↗</span></h3><p>The measured enrolled function inventory, distinct from the unknown size of the complete native engine.</p></a><a class="directory-card" href="../progress/contributors/"><span class="eyebrow">04 / Leaderboard</span><h3>Leaderboard <span aria-hidden="true">↗</span></h3><p>Recorded contribution and model attribution, including explicitly unrecorded authorship.</p></a></div></section>
     <noscript><p class="section-shell static-data-note">This page includes the published snapshot. Enable JavaScript for filters and interactive charts, or inspect the <a href="../progress.json">match data</a> and <a href="../dashboard.json">dashboard data</a>.</p></noscript>
   </main>
   <footer class="site-footer section-shell">

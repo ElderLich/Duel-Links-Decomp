@@ -173,7 +173,6 @@ class SiteTests(unittest.TestCase):
     def test_page_widgets_and_accessible_references_are_complete(self):
         groups = {
             "progress/matches/": {"unit-search", "platform-panel", "platform-title", "platform-status", "unit-list", "target-list", "steam-tab", "cn-tab"},
-            "progress/": {"integrated-unit-count", "enrolled-unit-count", "pending-unit-count", "integrated-byte-count", "enrolled-byte-count", "pending-byte-count", "functions-scope-fill", "bytes-scope-fill"},
             "progress/history/": {"trend-bytes-chart", "trend-functions-chart", "daily-model-chart", "trend-note", "history-table"},
             "progress/scope/": {"scope-target", "scope-map", "scope-map-note", "scope-table"},
             "progress/contributors/": {"contributor-list", "model-list", "attribution-note"},
@@ -225,6 +224,23 @@ class SiteTests(unittest.TestCase):
             with self.subTest(path=path):
                 for damaged in ("\u00c2\u00b7", "\u00e2\u0153\u201c", "\u00e2\u2020", "\ufffd"):
                     self.assertNotIn(damaged, source, "UTF-8 text was decoded and encoded again incorrectly")
+
+    def test_progress_uses_separate_full_dll_inventories(self):
+        page = self.rendered["site/progress/index.html"]
+        data = json.loads((ROOT / "site/progress.json").read_bytes())
+        for key in ("steam-27397970", "steam-current"):
+            inv = json.loads((ROOT / "site" / (key + "-inventory.json")).read_bytes())
+            units = [u for u in data["units"] if u["target"] == key and u["status"] == "matched"]
+            for field, done in (("functions", len(units)), ("body_bytes", sum(u["body_bytes"] for u in units))):
+                self.assertIn(f'<progress max="{inv[field]}" value="{done}"', page)
+                self.assertIn(f'{inv[field]-done:,} remaining', page)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            shutil.copytree(ROOT / "site", path / "site")
+            inv["target_sha256"] = "0"*64
+            (path / "site/steam-current-inventory.json").write_text(json.dumps(inv))
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                self.builder.render_pages(path)
 
     def test_generated_pages_are_current_and_deterministic(self):
         self.assertEqual(self.rendered, self.builder.render_pages(ROOT))
@@ -286,13 +302,11 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual([], outcome["failures"])
                     self.assertTrue(outcome["requests"], "Runtime never requested current public evidence")
                     self.assertEqual("snapshot" if failed else "ready", outcome["state"].get("progress"))
-                    if any(identity in page.ids for identity in ("integrated-unit-count", "enrolled-bytes", "trend-bytes-chart", "scope-map", "contributor-list", "roadmap")):
+                    if any(identity in page.ids for identity in ("enrolled-bytes", "trend-bytes-chart", "scope-map", "contributor-list", "roadmap")):
                         self.assertEqual("snapshot" if failed else "ready", outcome["state"].get("dashboard"))
                     for identity, value in (("function-count", data["progress.json"]["summary"]["verified_functions"]),
                                             ("byte-count", data["progress.json"]["summary"]["matched_body_bytes"]),
-                                            ("enrolled-bytes", data["dashboard.json"]["scope"]["enrolled_body_bytes"]),
-                                            ("integrated-unit-count", data["dashboard.json"]["scope"]["integrated_units"]),
-                                            ("integrated-byte-count", data["dashboard.json"]["scope"]["integrated_body_bytes"])):
+                                            ("enrolled-bytes", data["dashboard.json"]["scope"]["enrolled_body_bytes"])):
                         if identity in outcome["visible"]:
                             self.assertEqual(f"{value:,}", outcome["visible"][identity]["text"])
                     for identity in ("load-status", "dashboard-status", "updated-at"):
