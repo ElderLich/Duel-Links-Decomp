@@ -12,6 +12,7 @@ from typing import NamedTuple
 
 
 ROOT = Path(__file__).resolve().parents[1]
+STANDARDS_VERSION = 2
 SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".inc", ".inl"}
 ASSEMBLY = {".asm", ".s", ".s64"}
 
@@ -38,7 +39,25 @@ PRIVATE_PATH = re.compile(
     r"(?<![\w:])(?:[A-Za-z]:[\\/]+[\w.]|/(?:home|Users)/[\w.-]+/|/mnt/[A-Za-z]/[\w.]"
     r"|\\{2,4}[\w.-]+\\{1,2}(?:Users|[A-Za-z]\$)[\\/])", re.I)
 STEERING = r"(?:(?:GCC|clang)\s+)?(?:optimize|intrinsic|function|auto_inline|inline_depth|inline_recursion)"
+# Scan physical source too. Old preprocessors interpret trigraphs and splice
+# lines before deciding whether text is part of a comment or literal.
+TRIGRAPH = re.compile(r"\?\?[=/()'<>!-]")
+CONTACT = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
+TOOL_CREDIT = re.compile(
+    r"\b(?:ChatGPT|OpenAI Codex|GPT[- ]?\d+(?:\.\d+)?|Claude (?:Opus|Sonnet|Haiku)"
+    r"|(?:generated|written|produced) by (?:Codex|Copilot|Claude|Gemini)"
+    r"|(?:model|harness|pipeline)\s*[:=]\s*\S+)\b", re.I)
 CODE_RULES = [
+    ("block", "Q1", rf"\b__pragma\b(?!\s*\(\s*{STEERING}\b)",
+     "Remove the inline pragma and document the intended declaration."),
+    ("block", "Q11", r"(?im)^[ \t]*#\s*pragma\s+(?:warning\s*\(\s*(?:disable|suppress|push\s*,)|(?:clang|GCC)\s+diagnostic\s+ignored)",
+     "Remove the diagnostic override and fix the warning."),
+    ("block", "Q11", r"\b__pragma\s*\(\s*warning\s*\(\s*(?:disable|suppress|push\s*,)",
+     "Remove the inline warning override."),
+    ("block", "Q2", r"(?im)^[ \t]*#\s*(?:line\s+\d+|pragma\s+(?:comment\s*\(\s*linker|code_seg\b))",
+     "Keep locations and section placement under the reviewed build recipe."),
+    ("block", "Q3", r"\b(?:LOBYTE|HIBYTE|LOWORD|HIWORD|LODWORD|HIDWORD|BYTE[1-9]\d*|__PAIR(?:16|32|64)__|__CFADD__|__OFSUB__|__ROL[1248]__|__ROR[1248]__)\s*\(",
+     "Use typed operations and check signedness against the callers."),
     ("block", "Q1", rf"(?im)(?:^[ \t]*#\s*pragma\s+|\b__pragma\s*\(\s*){STEERING}\b",
      "Remove the optimization or inlining pragma."),
     ("block", "Q1", r"\b_(?:ReadWrite|Read|Write)Barrier\b",
@@ -68,13 +87,16 @@ def lint_text(path: str, source: str) -> list[Finding]:
     offsets = []
     parts = []
     length = 0
-    for line in lines:
+    found = []
+    for number, line in enumerate(lines, 1):
+        if TRIGRAPH.search(line) or re.search(r"\\\r?\n\Z", line):
+            found.append(Finding("block", "Q1", path, number,
+                                 "Remove the trigraph or continued line before review."))
         offsets.append(length)
         part = re.sub(r"\\\r?\n\Z", "", line)
         parts.append(part)
         length += len(part)
     text = "".join(parts)
-    found = []
 
     def report(level, rule, index, message):
         found.append(Finding(level, rule, path, bisect_right(offsets, index), message))
@@ -85,6 +107,11 @@ def lint_text(path: str, source: str) -> list[Finding]:
 
     def mask(match):
         if match["comment"]:
+            for pattern, message in (
+                    (CONTACT, "Keep private contact information out of source comments."),
+                    (TOOL_CREDIT, "Record model and tooling credit in the contribution record.")):
+                for leak in pattern.finditer(match[0]):
+                    report("block", "Q10", match.start() + leak.start(), message)
             for note in re.finditer(r"\bQ14\s*:", match[0]):
                 report("review", "Q14", match.start() + note.start(), "Review the declared shaping choice.")
         elif match[0][0].isdigit():
@@ -98,6 +125,8 @@ def lint_text(path: str, source: str) -> list[Finding]:
         for match in re.finditer(pattern, code):
             report(level, rule, match.start(), message)
     for pragma in re.finditer(r"\b_Pragma\s*\(", code):
+        if re.match(r'\s*"\s*(?:warning\s*\(\s*(?:disable|suppress|push\s*,)|(?:clang|GCC)\s+diagnostic\s+ignored)', text[pragma.end():], re.I):
+            report("block", "Q11", pragma.start(), "Remove the diagnostic override.")
         if re.match(rf'\s*"\s*{STEERING}\b', text[pragma.end():], re.I):
             report("block", "Q1", pragma.start(), "Remove the optimization or inlining pragma.")
     return found
@@ -119,6 +148,7 @@ def check(root: Path) -> list[Finding]:
 
 
 def main(root=ROOT):
+    print(f"Duel Links source standards v{STANDARDS_VERSION}")
     findings = check(root)
     for item in findings:
         print(f"{item.path}:{item.line} [{item.level} {item.rule}] {item.message}")
