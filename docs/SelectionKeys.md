@@ -17,6 +17,6 @@ The second visit can stop before scanning if the first consumed the search limit
 
 ## Scope of verification
 
-The fixed `selection-key-x64-v1` manifest and [recipe](../config/recipes/steam_27397970_selection_keys.example.json) cover only these two complete functions. Verify the pinned caller ranges, stack arguments, record layout, pointer lifetime and all four rows. Compare the original with each COFF symbol and linked body. Rebuild all ten [local recipes](../Tools/Matching/README.md).
+The fixed `selection-key-x64-v1` manifest and [recipe](../config/recipes/steam_27397970_selection_keys.example.json) cover only these two complete functions. Verify the pinned caller ranges, stack arguments, record layout, pointer lifetime and all four rows. Compare the original with each COFF symbol and linked body. Rebuild all [local recipes](../Tools/Matching/README.md).
 
 The decoded comparisons were checked across every possible 16-bit operand, each with a matching key and five other keys. Two edited builds disagreed on both bodies. A different record access changed the body length and failed verification. These results confer no coverage on the wrappers, the search routine or callbacks with other callers.

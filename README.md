@@ -4,7 +4,7 @@ We’re reconstructing the native Yu-Gi-Oh! Duel Links engine in readable C++, o
 
 **[Progress dashboard](https://elderlich.github.io/Duel-Links-Decomp/) · [Verified functions](https://elderlich.github.io/Duel-Links-Decomp/progress/matches/) · [Contribute](CONTRIBUTING.md)**
 
-Steam 27397970 has **39 matches covering 935 bytes** across three exported queries, [15 activation checks](docs/ActivationPredicates.md), [three position checks](docs/PositionPredicates.md), [five registry conditions](docs/RegistryConditions.md), [five selection checks](docs/SelectionConditions.md), [six checks with a second descriptor](docs/ActivationContexts.md) and [two selection key comparisons](docs/SelectionKeys.md). [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
+Steam 27397970 has **43 matches covering 1,051 bytes** across three exported queries, [15 activation checks](docs/ActivationPredicates.md), [three position checks](docs/PositionPredicates.md), [five registry conditions](docs/RegistryConditions.md), [five selection checks](docs/SelectionConditions.md), [six checks with a second descriptor](docs/ActivationContexts.md), [two selection key comparisons](docs/SelectionKeys.md) and [four scalar predicates](docs/VisitorPredicates.md). [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
 
 ## Getting started
 

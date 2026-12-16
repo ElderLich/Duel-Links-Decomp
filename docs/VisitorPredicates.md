@@ -1,0 +1,27 @@
+# Four scalar predicates on Steam 27397970
+
+These three separately reviewed rules accept only the following complete functions. Each recipe uses the pinned x64 tools and has a single C++ input. The names describe the observed operations.
+
+| Rule and recipe | Source | Entry RVA | Bytes | First unequal byte in two altered builds |
+| --- | --- | --- | ---: | --- |
+| [chain-id-x64-v1](../config/recipes/steam_27397970_chain_id.example.json) | [equals6210](../Source/steam_27397970/chain_id.cpp) | 0x724F80 | 12 | 4, 9 |
+| [position-column-x64-v1](../config/recipes/steam_27397970_position_column.example.json) | [sameColumn](../Source/steam_27397970/position_column.cpp) | 0x2A8920 | 67 | 46, 4 |
+| [field-id-x64-v1](../config/recipes/steam_27397970_field_ids.example.json) | [either5094Or5097](../Source/steam_27397970/field_ids.cpp) | 0x1E4100 | 25 | 2, 10 |
+| [field-id-x64-v1](../config/recipes/steam_27397970_field_ids.example.json) | [equals7581](../Source/steam_27397970/field_ids.cpp) | 0x215960 | 12 | 4, 9 |
+
+## Distinguish the three argument contracts
+
+**Chain.** Of two adjacent 48-byte registrations, only index 353 owns the wrapper at +24. At 0x724F98 the wrapper supplies the predicate in R8. The visitor at 0x239550 keeps it in RBP and compares a zero-extended word from +0x5C through ECX. The callback returns an integer. The wrapper tests the resulting count for zero. The low bit selects a player, the position must be below seven and the visitor stops after at most 256 links. Controlled walks checked skipped links, disabled entries and cycles.
+
+**Column.** Slot 52 in the 59-entry table has a single relocated owner at 0x11780E0. The dispatch sites at 0x2ACB5A, 0x2ACD3A, 0x2ACF94, 0x2B0E68, 0x2B1164 and 0x2B2EE1 select through R9. All six were followed from their entries with selectors 51, 52, 53 and 308. Only the low selector byte matters. EDX is signed. Values through four retain their value, five and six give one and three, seven through eleven subtract seven, and higher positions give minus one. A nonzero ECX reflects the result about column two. Using unsigned subtraction preserves 32-bit wrap even at the signed minimum. The comparison uses all of R8D. The separate 83-byte upstream calculation earns no credit.
+
+**Field.** The 2,201 rows beginning at 0x115C2E0 contain 4,320 relocated non-null pointers. Index 413 at +24 reaches 0x215970 through six event dispatch sites. Index 423 at +0 reaches 0x1E4120 through the tail at 0xCF2A. A second possible route through 0xCF40 excludes 423 at 0xCBB0. Both wrappers pass their predicates to 0x2B2670. All eleven replacement comparisons in 0x2474E0 miss. Each of the seven positions therefore uses R15 to call the supplied predicate. The 32-bit lookup result in ECX can include a sign-extended substitute. Narrowing it to a printed ID would change the contract. The two wrappers distinguish positive and nonzero counts respectively.
+
+## Review and reproduction
+
+- **Q1–Q5.** The source uses ordinary integer operations. No hand-emitted instructions or invented structure layouts are needed. Caller reads and owners are independently checked in the verifier.
+- **Q6–Q9.** IDA starts, complete return paths, linked exports and COFF symbols agree. Alignment is excluded. These groupings reflect observed contracts. Original translation units and original symbol names remain unknown. The two field comparisons must be enrolled together.
+- **Q10–Q12.** Comments explain the non-obvious width and wrapping rules. The source checks, separate compiler `/W3 /WX` and linker `/WX` trials and normal builds passed. The repository contains independently written source and sanitized metadata.
+- **Q13–Q14.** The same operations were checked in both older Steam inputs. Only the current build gains these matches. The disjunction has no side effects. The signed subtraction is bounded, and the reflection uses unsigned arithmetic. No equivalent rewrite justifies changing the pinned source without another review.
+
+Run `python Tools/refresh.py` with the private inputs to repeat all thirteen recipes. The verifier binds the original image, caller ranges, source, recipe and generated artifacts. It checks full boundaries and compares every byte without normalizing references. The tests also reject changes to the branch destinations, widths, owners, substitution path, compiler inputs and scope. Longer or shorter code failed separately, including a 70-byte column variant diverging at 16 and a 20-byte field variant diverging at zero. The wrong revision diverged at byte one. None of the dispatchers, visitors or lookup routines earns verified bytes.
