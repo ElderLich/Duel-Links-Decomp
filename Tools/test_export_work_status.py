@@ -55,5 +55,11 @@ class WorkStatusTests(unittest.TestCase):
     def test_standards_version_and_rule_coverage(self):
         rules = (ROOT / "docs/Standards.md").read_text(encoding="utf-8")
         self.assertIn(f"standards · v{STANDARDS_VERSION}", rules)
+        for relative in ("site/agents.md", "AGENTS.md", "CONTRIBUTING.md"):
+            self.assertIn("docs/Standards.md", (ROOT / relative).read_text(encoding="utf-8"))
+        guide = (ROOT / "site/agents.md").read_text(encoding="utf-8")
+        self.assertIn(f"standards v{STANDARDS_VERSION}", guide)
+        self.assertIn("Tools/export_work_status.py", guide)
+        self.assertIn(f"Version {STANDARDS_VERSION}", (ROOT / "site/standards/index.html").read_text(encoding="utf-8"))
         for number in range(1, 15):
             self.assertEqual(1, rules.count(f"### Q{number} ·"))
