@@ -11,7 +11,9 @@ A model may suggest incorrect code. It cannot award itself a match. A candidate 
 
 ## Current acceptance envelope
 
-The certified acceptance envelope is the complete address-independent `leaf-return-u32` grammar. It establishes the constant-return bodies of Steam's `DLL_GetRevision`, `DLL_DuelGetBackupSize` and `DLL_CardRareGetBufferSize`. General PE unwind ranges and ELF symbol sizes remain useful inventory evidence, but are not sufficient acceptance proofs.
+The `leaf-return-u32` rule accepts complete address-independent constant returns. It establishes the constant-return bodies of Steam's `DLL_GetRevision`, `DLL_DuelGetBackupSize` and `DLL_CardRareGetBufferSize`. General PE unwind ranges and ELF symbol sizes remain useful inventory evidence, but are not sufficient acceptance proofs.
+
+A second rule, `activation-pair-x64-v1`, covers exactly [15 internal callbacks](ActivationPredicates.md) on Steam 27397970. Each entry must have its reviewed card ID, pointer field, relocation and complete size. The matcher checks reachable instructions, returns, local branches, padding and competing entries. It compares all bytes of the original, a single compiler object and the linked exports. Unknown instructions, external references, partial lists and mixed recipes fail. Names are inferred.
 
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 

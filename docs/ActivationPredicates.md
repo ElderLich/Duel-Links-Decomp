@@ -1,7 +1,7 @@
 # Steam 27397970 activation callbacks
 
-These [15 C++ proposals](../Source/proposals/steam_27397970/activation_predicates.cpp)
-are internal callbacks. They earn **no acceptance credit**. The C linkage and
+These [15 C++ functions](../Source/steam_27397970/activation_predicates.cpp)
+are internal callbacks verified under `activation-pair-x64-v1`. The C linkage and
 exports give the comparison build stable labels. The original DLL has no named
 exports for these functions.
 
@@ -13,8 +13,8 @@ The dispatcher at `0x6ccc70` requests row zero, calls the pointer at +8
 and tests its 32-bit result. On success it forwards the same two pointers
 to the callback at +16. One row can refer to a function used by other cards.
 
-The [inspection script](../Tools/Matching/probe_activation.py) lists the exact
-entry RVA, size, card ID and pointer field for each proposal. It checks each
+The [matching gate](../Tools/Matching/build_and_match.py) lists the exact
+entry RVA, size, card ID and pointer field for each callback. It checks each
 pointer against an eight-byte PE relocation and rejects competing references
 inside a body. For example, CID 13238 selects `event8` at +8 and CID 22919
 selects `event28SamePlayer` at +16. CIDs 11481 and 11482 reference
@@ -33,13 +33,13 @@ remain inferred. The prefix is unsuitable for allocating game objects.
 
 ## Repeat the diagnostic locally
 
-Use the x64 MSVC 14.44.35229 tools from the [Steam recipe](../config/recipes/steam_27397970_revision.example.json).
+Use the x64 MSVC 14.44.35229 tools from the [Steam recipe](../config/recipes/steam_27397970_activation.example.json).
 From the repository root, set `$original` to a private 27397970 DLL and run
 the following in a fresh output directory under `Work`.
 
 ```powershell
 New-Item -ItemType Directory Work/activation
-cl.exe /nologo /O2 /GS- /GR- /EHsc /Zl /c /Iinclude /FoWork/activation/check.obj Source/proposals/steam_27397970/activation_predicates.cpp
+cl.exe /nologo /O2 /GS- /GR- /EHsc /Zl /c /Iinclude /FoWork/activation/check.obj Source/steam_27397970/activation_predicates.cpp
 link.exe /NOLOGO /DLL /NOENTRY /NODEFAULTLIB /MACHINE:X64 /OPT:REF /OUT:Work/activation/check.dll Work/activation/check.obj
 python Tools/Matching/probe_activation.py $original Work/activation/check.dll Work/activation/check.obj
 python -m unittest discover -s Tools/Matching -p 'test_probe_activation.py'
@@ -50,5 +50,6 @@ the independent COFF sections and the linked DLL. Changing the first event
 test from 8 to 9 caused the comparison to fail at byte offset 6 of `event8`.
 The probe checks complete reachable instructions, internal branches, padding,
 fixups and unwind overlaps. It cannot certify source or toolchain provenance.
-The [acceptance policy](MatchingPolicy.md) still requires a reviewed boundary
-rule and full integration before these functions could count.
+For a verified build, configure the local activation recipe and run `python Tools/refresh.py`.
+The [acceptance policy](MatchingPolicy.md) requires all 15 callbacks to match together
+and every other enrolled function to pass in the same integration.

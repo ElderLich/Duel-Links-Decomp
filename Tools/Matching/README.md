@@ -8,15 +8,15 @@ python Tools/Matching/build_and_match.py run config/recipes/steam_revision.local
 python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 ```
 
-`verify-targets` checks the exact SHA-256, byte count, architecture and format of CN ARM64, current Steam and previous Steam. `inspect <binary>` prints PE linker/Rich-header clues or ELF compiler strings. `run` builds declared C/C++ source inputs with an explicit recipe, then compares exact executable bytes. Exit 0 means every requested range matched; mismatch, build failure or an unproven input exits 1 and writes the reason.
+`verify-targets` checks the exact SHA-256, byte count, architecture and format of CN ARM64 and the three pinned Steam images. `inspect <binary>` prints PE linker/Rich-header clues or ELF compiler strings. `run` builds declared C/C++ source inputs with an explicit recipe, then compares exact executable bytes. Exit 0 means every requested range matched; mismatch, build failure or an unproven input exits 1 and writes the reason.
 
 ## Current result
 
-`Source/revision.cpp` is a real C++ reconstruction of current Steam's exported `DLL_GetRevision`, which returns `0x1456b`. Installed MSVC 14.44.35207 compiles it to the same six-byte body as current Steam RVA `0x2060`. The original entry is an exported `mov eax,imm32; ret` leaf followed by alignment padding; the gate independently validates this complete instruction grammar. Padding is outside the compared body.
+`Source/revision.cpp` is a real C++ reconstruction of Steam 26718015’s exported `DLL_GetRevision`, which returns `0x1456b`. Installed MSVC 14.44.35207 compiles it to the same six-byte body as Steam 26718015 RVA `0x2060`. The original entry is an exported `mov eax,imm32; ret` leaf followed by alignment padding; the gate independently validates this complete instruction grammar. Padding is outside the compared body.
 
 `Source/buffer_sizes.cpp` adds `DLL_DuelGetBackupSize` and `DLL_CardRareGetBufferSize`, returning 3,520,264 and 4,096 bytes respectively. Each is another complete six-byte export body. Their signed/unsigned signatures are supported by recovered client declarations; internal buffer layouts remain unknown.
 
-Private receipts record source/header hashes, pinned compiler/linker/backend identities, commands, generated output, original and rebuilt addresses, sizes and exact bytes. Full integration accepts three functions totaling 18 body bytes. Reconstructed DLLs have their own layout and exports; they are not replacements for the game DLL, a whole-image match, or a measurement of engine completion. No game runtime test has been performed.
+Private receipts record source/header hashes, pinned compiler/linker/backend identities, commands, generated output, original and rebuilt addresses, sizes and exact bytes. Steam 27397970 adds its own revision, the same two buffer queries and [15 activation callbacks](../../docs/ActivationPredicates.md). Full integration covers 21 target-specific matches and 440 bytes. Reconstructed DLLs have their own layout and exports; they are not replacements for the game DLL, a whole-image match, or a measurement of engine completion. No game runtime test has been performed.
 
 ## Recipes and limits
 
@@ -32,9 +32,9 @@ Each recipe declares:
 - `output`: a newly generated PE/AMD64 DLL inside that attempt's build directory.
 - `functions`: each has a name and separate original/rebuilt selectors. A selector uses `export`, PE `rva`, or explicit `va`, plus a supported boundary rule. Optional `size` must agree with the independently derived range.
 
-Only complete supported return-u32 leaf grammars can earn acceptance. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection; there is no certified ARM64 compile profile yet.
+The matcher supports constant queries and the fixed Steam 27397970 activation manifest. Configure all five example recipes as matching `.local.json` files to reproduce the full build. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection; there is no certified ARM64 compile profile yet.
 
-A leaf must start at an independently identified entry: a PE export or runtime-function entry, or an ELF function symbol with a nonzero size. An arbitrary RVA containing return instructions is insufficient. Starting inside another known function range is rejected, even if the selected suffix looks like a complete leaf.
+A constant query requires an independently identified entry such as a PE export or runtime-function entry, or an ELF function symbol with a nonzero size. An arbitrary RVA containing return instructions is insufficient. Starting inside another known function range is rejected, even if the selected suffix looks like a complete leaf.
 
 Any overlapping dynamic/base relocation rejects the range; unsupported relocation kinds reject the image. Equal raw bytes are insufficient for address-sensitive instructions: the same relative displacement at a different address can reference a different object. The leaf grammar excludes those instructions. There are no wildcard, relocation-masking, percentage-similarity, padding-filling or forced-match modes. General relocation-aware comparison requires new verified tooling.
 
