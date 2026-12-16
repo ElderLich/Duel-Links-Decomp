@@ -12,13 +12,13 @@ python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 
 ## December 16, 2026 integration
 
-The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **31 functions and 763 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
+The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **37 functions and 881 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
 
 | Steam build | Target key | Revision at RVA `0x2060` | Matched functions | Body bytes |
 | --- | --- | --- | ---: | ---: |
-| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 31 | 763 |
+| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 37 | 881 |
 | November 26718015 | `steam-current` (historical key) | [`0x1456b`](../../Source/revision.cpp) | 3 | 18 |
-| Full regression and current build | | | 34 | 781 |
+| Full regression and current build | | | 40 | 899 |
 
 Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes, [three position predicates](../../docs/PositionPredicates.md) totaling 30 bytes, [five registry conditions](../../docs/RegistryConditions.md) totaling 187 bytes and [five selection checks](../../docs/SelectionConditions.md) totaling 124 bytes.
 
@@ -26,7 +26,7 @@ Private receipts record the source and header hashes, tool identities, commands,
 
 ## Recipes and limits
 
-Copy each of the eight [recipe templates](../../config/recipes/) from `*.example.json` to `*.local.json`. Replace the placeholder paths for the compiler, linker and `toolchainFiles` with local paths. Keep the pinned SHA-256 values. The November templates contain older example directory names. The gate checks file hashes and rejects missing or changed tools. The exact original compiler and flags remain uncertain.
+Copy each of the nine [recipe templates](../../config/recipes/) from `*.example.json` to `*.local.json`. Replace the placeholder paths for the compiler, linker and `toolchainFiles` with local paths. Keep the pinned SHA-256 values. The November templates contain older example directory names. The gate checks file hashes and rejects missing or changed tools. The exact original compiler and flags remain uncertain.
 
 Each recipe declares:
 
@@ -38,7 +38,7 @@ Each recipe declares:
 - `output`: a newly generated PE/AMD64 DLL inside that attempt's build directory.
 - `functions`: each has a name and separate original/rebuilt selectors. A selector uses `export`, PE `rva`, or explicit `va`, plus a supported boundary rule. Optional `size` must agree with the independently derived range.
 
-The matcher supports constant queries and the fixed Steam 27397970 activation, position, registry and selection condition manifests. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection. There is no certified ARM64 compile profile yet.
+The matcher supports constant queries and the fixed Steam 27397970 activation, position, registry, selection and [two-context activation](../../docs/ActivationContexts.md) manifests. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection. There is no certified ARM64 compile profile yet.
 
 A constant query requires an independently identified entry such as a PE export or runtime-function entry, or an ELF function symbol with a nonzero size. An arbitrary RVA containing return instructions is insufficient. Starting inside another known function range is rejected, even if the selected suffix looks like a complete leaf.
 

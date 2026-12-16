@@ -22,4 +22,4 @@ The 16-byte raw test ends exactly at the independently referenced 161-byte unwin
 
 ## Reproduction
 
-Run the [matching workflow](../Tools/Matching/README.md) with all eight local recipes. The checker requires all five complete functions and verifies original, COFF and linked bodies. It rejects missing owners, aliases, out-of-range branches, unexpected stack accesses and different dependencies. Two private altered-source builds each disagreed on all five functions. No general support for stack arguments, unpadded functions or address-sensitive code is implied.
+Run the [matching workflow](../Tools/Matching/README.md) with all nine local recipes. The checker requires all five complete functions and verifies original, COFF and linked bodies. It rejects missing owners, aliases, out-of-range branches, unexpected stack accesses and different dependencies. Two private altered-source builds each disagreed on all five functions. No general support for stack arguments, unpadded functions or address-sensitive code is implied.

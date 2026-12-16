@@ -21,6 +21,8 @@ The `registry-condition-x64-v1` rule covers [five single-owner registry conditio
 
 The `selection-condition-x64-v1` rule covers [five selection checks](SelectionConditions.md). It requires all thirteen selector references, their four wrappers, the two argument producers and an independent endpoint for the 16-byte callback. It accepts only the reviewed fifth-argument access and the exact fixed manifest.
 
+The `activation-context-x64-v1` rule covers [six activation checks](ActivationContexts.md). Verify both descriptor arguments, 29 relocated owners and all 31 paths. Preserve the address comparison and the independent endpoints of the adjacent functions.
+
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.
@@ -29,7 +31,7 @@ Compiler-produced dependency information checks which source/header inputs were 
 
 Scope is a reviewed list of target-specific native units, not a count inferred from the largest card ID, exports, Wasm imports or `.pdata` entries. Accepted entries cannot quietly disappear or shrink during integration. Aliases and overlapping ranges cannot inflate the totals.
 
-An enrolled-scope percentage describes that list only. The entire engine's function and byte denominators remain unknown. CN naming references, decompiled pseudocode and card research are never added to matched-source totals.
+An enrolled-scope percentage describes that list only. The full report uses 22,062 detected functions and 17,971,683 unique body bytes in Steam 27397970. The analysis can miss code. CN naming references, decompiled pseudocode and card research are never added to matched-source totals.
 
 Daily charts use first-recorded acceptance dates, not the day a snapshot is regenerated. Rebuilding a unit again earns no additional function or byte credit. Unknown historical contributors and models stay unattributed. The site has no visitor collection or billing telemetry.
 
