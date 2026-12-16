@@ -358,6 +358,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete option pair for Steam 27397970")
         return OPTION_SEVENTH_POLICY
+    if POSITION_SCORE_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != position_score_manifest()
+                or recipe.get("inputs") != [POSITION_SCORE_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete position score for Steam 27397970")
+        return POSITION_SCORE_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -2439,6 +2445,165 @@ def compare_option_seventh(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in OPTION_SEVENTH]
 
 
+# The sole +16 owner uses the +8 wrapper with a zero visitor mode.
+POSITION_SCORE_POLICY = "position-score-x64-v1"
+POSITION_SCORE_SOURCE = "Source/steam_27397970/position_score.cpp"
+POSITION_SCORE = {"signedThresholdSix": (0x93A8D0, 11, (267, 10704))}
+POSITION_SCORE_TABLE = (0x137F0F0, 492, "9b25900207d2808d810791c15b5f01eb9151f3858dbea2970bfb8923296f7ab7")
+POSITION_SCORE_ALIASES = (0x1382A80, 1143, "179288cfd349102ff9c06f88f0e774090d8cd655381f64d23de95c7bfa98292e")
+POSITION_SCORE_CALLERS = {
+    0x9592E0: ((29, 433, 1259, 117), "8558516bb44ada6bf0146c0294a175c28acbb99c2633bae9f3b24e82ed87363e"),
+    0x957400: ((631, 193, 24), "efeb232cf8ef66e57f87561d4335643164a9e3f5bbccd8664d1bbb95f5668de4"),
+    0x954150: ((12976,), "fb4b3fdd3f603f3b660e2fb7abe3925277a8efbbf4c3fecb5002b9600b9a3190"),
+    0x953560: ((3052,), "e434e5a2d4d3a8728bfe3bebbb7b6b98d1207c737fe9af875bfb380c18420fe7"),
+    0x957750: ((236, 6778, 32), "82880652d98185df5f5f11568e4931c140c74fc9b4fd4615d94d9d9e1f91520e"),
+    0x952BC0: ((845,), "f9a97b48ad8acee81427d8b919b6e522d9d6bd45747bb823a806c8ea995dd2eb"),
+    0x952F10: ((1514,), "10fcfb91d8b7a24f3e609a257c88b5a0ba9ea7a6ee699136f13f4f24d5b6e8ed"),
+    0x8EC220: ((109,), "f68f1a4e27fa3d2d2fbce2cb098438a5034cff67bcf5b9f9ea66fb06b212cda8"),
+    0x8EC090: ((44, 332, 12), "d4b202f4dd3297ba73eb24c7a634b1152a9b9f493b23a72b5e28358f24491a63"),
+    0x8E38A0: ((563,), "3bac11354f4af0f6a106db92275b164062a92d203e9247c989c39c1e951e454f"),
+    0x8E1C70: ((177,), "c0bcd3844cc9f1c2d16433fb2c5ad2f662246579e9f686fec83ac923f07e4257"),
+}
+
+
+def position_score_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": POSITION_SCORE_POLICY},
+         "rebuilt": {"export": name, "boundary": POSITION_SCORE_POLICY}}
+        for name, (rva, size, _) in POSITION_SCORE.items()
+    ]
+
+
+def position_score_owners(image):
+    table, count, table_hash = POSITION_SCORE_TABLE
+    aliases, length, alias_hash = POSITION_SCORE_ALIASES
+    for start, n in ((table, 24 * count), (aliases, 4 * length)):
+        require(not any(s["exec"] and s["va"] < image.base + start + n and
+                        image.base + start < s["va"] + s["file_size"] for s in image.sections),
+                "Executable position score data")
+    raw = image.span(image.offset(image.base + table, 24 * count), 24 * count)
+    mapping = image.span(image.offset(image.base + aliases, 4 * length), 4 * length)
+    require(count == 492 and sha(raw) == table_hash, "Changed position score table")
+    require(length == 1143 and sha(mapping) == alias_hash, "Changed position score aliases")
+    entries = list(struct.iter_unpack("<HHIQQ", raw))
+    keys = [r[0] for r in entries]
+    (entry, size, (index, key)), = POSITION_SCORE.values()
+    require(keys == sorted(keys) and keys.count(key) == 1 and keys[7] == 19 and
+            entries[index] == (key, 0xF204, 0, image.base + 0x8EC220, image.base + entry),
+            "Wrong position score owner")
+    pairs = list(struct.iter_unpack("<Hh", mapping))
+    sources = [src for src, dst in pairs]
+    require(sources == sorted(set(sources)) and key not in sources and
+            [src for src, dst in pairs if dst == key] == [12150, 13409] and
+            all(alias not in keys for alias in (12150, 13409)), "Unexpected position score alias")
+    slots = set()
+    for i, (_, _, reserved, primary, score) in enumerate(entries):
+        require(not reserved and primary, "Missing primary or invalid reserved field")
+        for field, value in ((8, primary), (16, score)):
+            if value:
+                image.offset(value, 1, executable=True)
+                slots.add(table + i * 24 + field)
+    owner = table + 24 * index + 16
+    for site, width in image.relocations:
+        pos = site - image.base
+        require(width == 8 and not (aliases - 8 < pos < aliases + len(mapping)), "Score alias relocation")
+        if table - 8 < pos < table + len(raw):
+            require(pos in slots, "Wrong position score relocation")
+            slots.remove(pos)
+        target = image.unpack("Q", image.offset(site, 8))[0] - image.base
+        if entry <= target < (entry + size + 15) & ~15:
+            require(pos == owner and target == entry, "Unexpected position score reference")
+    require(not slots, "Missing position score relocation")
+
+
+def position_score_entries(image):
+    verify_witnesses(image, POSITION_SCORE_CALLERS)
+    position_score_owners(image)
+    for site, dst in ((0x959775, 0x957400), (0x9597EC, 0x957750), (0x957433, 0x954150),
+                      (0x9576CA, 0x953560), (0x957815, 0x952BC0), (0x95782D, 0x952F10),
+                      (0x952EE6, 0x8E38A0), (0x8EC283, 0x8EC090), (0x8EC126, 0x8E38A0),
+                      (0x8EC1A2, 0x8E38A0), (0x8EC1F2, 0x8E38A0), (0x8E397A, 0x8E1C70)):
+        require_call(image, site, dst)
+    table, count, _ = POSITION_SCORE_TABLE
+    aliases, length, _ = POSITION_SCORE_ALIASES
+    require(read_instruction(image, 0x95742A, "2BI") == (0x41, 0xBE, count - 1) and
+            read_instruction(image, 0x957615, "2BI") == (0x41, 0xB9, length - 1) and
+            read_instruction(image, 0x95765B, "3BI") == (0x49, 0x8D, 0x95, aliases) and
+            read_instruction(image, 0x957693, "5BI") == (0x41, 0x0F, 0xB7, 0x8C, 0xD5, table),
+            "Wrong position score lookup")
+    require(read_instruction(image, 0x959781, "2B") == (0x8B, 0xC8) and
+            read_instruction(image, 0x9597C3, "4B") == (0x89, 0x4C, 0x24, 0x48) and
+            read_instruction(image, 0x95786B, "4B") == (0x4B, 0x8D, 0x0C, 0x64) and
+            read_instruction(image, 0x957872, "3BI") == (0x4C, 0x8D, 0xBA, table) and
+            read_instruction(image, 0x95787F, "4B") == (0x4D, 0x8D, 0x3C, 0xCF),
+            "Wrong score index or row stride")
+    require(read_instruction(image, 0x957ABF, "4B") == (0x49, 0x8B, 0x47, 16) and
+            read_instruction(image, 0x957AD3, "4B") == (0x4D, 0x8B, 0x57, 8) and
+            read_instruction(image, 0x957AD7, "5B") == (0x48, 0x89, 0x44, 0x24, 0x60) and
+            read_instruction(image, 0x957B3B, "3B") == (0x41, 0xFF, 0xD2),
+            "Wrong score field or primary")
+    require(read_instruction(image, 0x8EC224, "4BI") == (0x48, 0x8B, 0x84, 0x24, 0xE0) and
+            read_instruction(image, 0x8EC22C, "4BI") == (0xC7, 0x44, 0x24, 0x68, 0) and
+            read_instruction(image, 0x8EC234, "5B") == (0x48, 0x89, 0x44, 0x24, 0x60) and
+            read_instruction(image, 0x8EC09A, "4BI") == (0x4C, 0x8B, 0xB4, 0x24, 0xA0),
+            "Wrong score pointer or mode")
+    # Row flags select the opposite side first. A failed search allows the other side.
+    for site, mode in ((0x8EC18E, 0x8EC179), (0x8EC1E7, 0x8EC1DF)):
+        require(read_instruction(image, site, "3B") == (0x49, 0x8B, 0xD6) and
+                read_instruction(image, mode, "4BI") == (0x44, 0x8B, 0x8C, 0x24, 0xA8),
+                "Wrong visitor arguments")
+    require(read_instruction(image, 0x8E38CF, "5B") == (0x48, 0x89, 0x54, 0x24, 0x28) and
+            read_instruction(image, 0x8E38E4, "3B") == (0x45, 0x8B, 0xE1) and
+            read_instruction(image, 0x8E39B2, "3B") == (0x45, 0x85, 0xE4) and
+            read_instruction(image, 0x8E39B5, "2Bi") == (0x0F, 0x84, 0x8E3A72 - 0x8E39BB),
+            "Wrong score loop")
+    require(read_instruction(image, 0x8E3A80, "5B") == (0x0F, 0xB7, 0x5C, 0x7C, 0x30) and
+            read_instruction(image, 0x8E3A85, "2B") == (0x8B, 0xD3) and
+            read_instruction(image, 0x8E3A87, "3B") == (0x0F, 0xB6, 0xCB) and
+            read_instruction(image, 0x8E3A8A, "3B") == (0xC1, 0xEA, 8) and
+            read_instruction(image, 0x8E3A8D, "4B") == (0xFF, 0x54, 0x24, 0x28) and
+            read_instruction(image, 0x8E3A91, "4B") == (0x3B, 0xC5, 0x7E, 14),
+            "Wrong side, position or signed maximum")
+
+
+def check_position_score_flow(code):
+    require(len(code) == 11, "Unexpected position score length")
+    clear, compare, register, _, flag, condition, result, increment, ret = struct.unpack("<H6BHB", code)
+    require((clear, compare, register) == (0xC033, 0x83, 0xFA) and
+            flag == 0x0F and condition in (0x9E, 0x9F) and result == 0xC0 and
+            (increment, ret) == (0xC0FF, 0xC3), "Expected a signed score from the second argument")
+
+
+def position_score_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    position_score_entries(image)
+    return {name: singleton_body(image, image.base + rva, (name, rva, size), POSITION_SCORE_POLICY,
+                                 "pe-position-score", check_position_score_flow, original=True)
+            for name, (rva, size, _) in POSITION_SCORE.items()}
+
+
+def compare_position_score(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(POSITION_SCORE), "Wrong position score exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected position score code sections")
+    bodies = read_predicate_object(obj, POSITION_SCORE)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Position score layout")
+        size = POSITION_SCORE[name][1]
+        right = singleton_body(output, start, (name, start - output.base, size), POSITION_SCORE_POLICY,
+                               None, check_position_score_flow, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked position scores disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected position score code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in POSITION_SCORE]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -2736,6 +2901,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         COLUMN_POLICY: (column_originals, compare_column),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
+        POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
         SKILL_RANGE_POLICY: (skill_range_originals, compare_skill_range),
     }
     if policy in callbacks_by_policy:

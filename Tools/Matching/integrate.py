@@ -132,13 +132,14 @@ COLUMN = "position-column-x64-v1"
 FIELD_ID = "field-id-x64-v1"
 SKILL_RANGE = "skill-range-x64-v1"
 OPTION_SEVENTH = "option-seventh-x64-v1"
+POSITION_SCORE = "position-score-x64-v1"
 LEAF = "leaf-return-u32"
 STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 
 def validate_callbacks(root, units, targets):
     """Each reviewed table is inseparable from its target and one distinct recipe."""
-    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH):
+    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
         group = [unit for unit in units if unit["boundary"] == boundary]
         if not group:
             continue
@@ -154,7 +155,8 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 CONTEXT: gate.context_manifest, SELECTION_KEY: gate.selection_key_manifest,
                 CHAIN: gate.chain_manifest, COLUMN: gate.column_manifest,
                 FIELD_ID: gate.field_id_manifest, SKILL_RANGE: gate.skill_range_manifest,
-                OPTION_SEVENTH: gate.option_seventh_manifest}[boundary]()
+                OPTION_SEVENTH: gate.option_seventh_manifest,
+                POSITION_SCORE: gate.position_score_manifest}[boundary]()
     expected = {(f["name"], f["original"]["rva"], f["original"]["size"]) for f in manifest}
     actual = {(u["name"], u["original_rva"], u["body_bytes"]) for u in callbacks}
     recipes = {(u["recipe"], u["recipe_template"]) for u in callbacks}
@@ -198,6 +200,17 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 or file_identity(root, gate.OPTION_SEVENTH_SOURCE)["sha256"] !=
                 "5a5b636969174077eb7f9e7780a20b9238609d4270df634829e39fe797139ace"):
             raise IntegrationError("Option source or recipe differs from reviewed scope")
+    if boundary == POSITION_SCORE:
+        prefix = "config/recipes/steam_27397970_position_score"
+        if (any(u["source"] != gate.POSITION_SCORE_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
+                or recipes != {(prefix + ".local.json", prefix + ".example.json")}
+                or template.get("inputs") != [gate.POSITION_SCORE_SOURCE]
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])
+                or digest(canonical(recipe_shape(template))) !=
+                "d318735ec35d6ce8175502e50d2f7108295dfbe74702e617db15dda8f3459edb"
+                or file_identity(root, gate.POSITION_SCORE_SOURCE)["sha256"] !=
+                "56a85b46e596fc4c69a6ae2ca1a9086ad294c0dd4021c1f433d0c06b39ab0319"):
+            raise IntegrationError("Position score source or recipe differs from reviewed scope")
     if boundary == FIELD_ID:
         prefix = "config/recipes/steam_27397970_field_ids"
         if (any(u["source"] != gate.FIELD_ID_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
@@ -263,7 +276,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH}:
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE}:
             raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -439,7 +452,7 @@ def validate_snapshot(root, data):
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
     if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}, {SELECTION}, {CONTEXT}, {SELECTION_KEY},
-                          {CHAIN}, {COLUMN}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}):
+                          {CHAIN}, {COLUMN}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}):
         raise IntegrationError("A recipe must use one reviewed boundary")
     boundary, = boundaries
     callbacks = boundary != LEAF
@@ -453,7 +466,8 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                    CONTEXT: {"pe-activation-context"}, SELECTION_KEY: {"pe-selection-key"},
                    CHAIN: {"pe-chain-id"}, COLUMN: {"pe-position-column"},
                    FIELD_ID: {"pe-field-id"}, SKILL_RANGE: {"pe-skill-range"},
-                   OPTION_SEVENTH: {"pe-option-seventh"}}[boundary]
+                   OPTION_SEVENTH: {"pe-option-seventh"},
+                   POSITION_SCORE: {"pe-position-score"}}[boundary]
         try:
             actual_policy = gate.recipe_policy(recipe)
         except gate.GateError as exc:
@@ -506,7 +520,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         object_bytes = Path(item["path"]).read_bytes()
         if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
-    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH):
+    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
         # Bind the enrollment and integration receipt to the exact linked output
         # and rederive every claimed row from the retained artifacts.
         linked = report.get("rebuilt", {})
@@ -527,6 +541,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                 FIELD_ID: (gate.field_id_originals, gate.compare_field_ids),
                 SKILL_RANGE: (gate.skill_range_originals, gate.compare_skill_range),
                 OPTION_SEVENTH: (gate.option_seventh_originals, gate.compare_option_seventh),
+                POSITION_SCORE: (gate.position_score_originals, gate.compare_position_score),
             }[boundary]
             originals = read_originals(gate.Image(Path(report["target"]["path"]).read_bytes()))
             rows = compare(originals, gate.Image(image), object_bytes)
