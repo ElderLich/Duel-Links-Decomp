@@ -3,8 +3,8 @@
 
 No byte masking, binary execution, copied-byte source generation, or inferred sizes.
 Python standard library only. PE32+/AMD64 and ELF64/AArch64 can be inspected.
-Acceptance currently supports only the complete leaf-return-u32 grammar. Unwind
-and symbol lengths alone cannot prove PC-relative references at a new placement.
+Acceptance supports the complete leaf-return-u32 grammar and one fixed set
+of Steam 27397970 activation callbacks. General PC-relative code is unsupported.
 The closed build adapter currently supports MSVC x64 only. Source rejection rules
 are deliberately conservative heuristics, not proof of original source or a
 security boundary against a malicious compiler, operating system, or recipe.
@@ -297,6 +297,301 @@ class Image:
                 "size": size, "boundary": boundary, "entryAnchor": entry_anchor, "sha256": sha(data), "hex": data.hex()}
 
 
+# This is a fixed, target-specific comparison. Arbitrary internal RVAs never
+# become valid input to Image.function(), even on the approved Steam build.
+ACTIVATION_POLICY = "activation-pair-x64-v1"
+ACTIVATION_TARGET = "steam-27397970"
+ACTIVATION_SHA256 = "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a"
+ACTIVATION_BYTES = 22576640
+ACTIVATION_PAIRS = 0x11C2DB0
+ACTIVATION_PAIR_COUNT = 0x1933
+# Comparison names are inferred. Each row gives one independently checked
+# CID, pointer field within the 24-byte record, entry RVA and complete size.
+ACTIVATION_CHECKS = {
+    "event8":              (13238,  8, 0x72B660, 11),
+    "event24":             (16943,  8, 0xDF9D70, 11),
+    "event26":             (4942,   8, 0xDBBE50, 11),
+    "event36Or38":         (9849,   8, 0x73BB10, 26),
+    "event18FlagClear":    (5487,   8, 0x73B3F0, 22),
+    "positionAboveFour":   (17160,  8, 0x72CE40, 11),
+    "noOtherContext":      (14660,  8, 0xDF9950,  9),
+    "opponentMonsterSlot": (10457,  8, 0xDD3360, 38),
+    "clearEventData":      (20581,  8, 0xE10AF0, 13),
+    "eventDataBitOne":     (11481,  8, 0xE03FD0,  9),
+    "event28SamePlayer":   (22919, 16, 0xDBC030, 31),
+    "differentPosition":   (9554,   8, 0xDB3F50, 39),
+    "opposingEvent7To9":   (8498,   8, 0x702850, 52),
+    "choiceFlagSet":       (16198,  8, 0xDD8D70, 49),
+    "event41Card8139":     (6410,   8, 0x7323B0, 72),
+}
+
+
+def activation_manifest() -> list[dict]:
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": ACTIVATION_POLICY},
+         "rebuilt": {"export": name, "boundary": ACTIVATION_POLICY}}
+        for name, (_, _, rva, size) in ACTIVATION_CHECKS.items()
+    ]
+
+
+def recipe_policy(recipe: dict) -> str:
+    functions = recipe.get("functions")
+    if not isinstance(functions, list) or not functions:
+        raise GateError("Missing function list")
+    for item in functions:
+        if not isinstance(item, dict) or not all(isinstance(item.get(side), dict) for side in ("original", "rebuilt")):
+            raise GateError("Expected paired function specifications")
+    sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
+    if all(side == "leaf-return-u32" for side in sides):
+        return ACCEPTANCE_POLICY
+    if (recipe.get("target") != ACTIVATION_TARGET or functions != activation_manifest()
+            or any(type(item["original"]["size"]) is not int for item in functions)):
+        raise GateError("Expected the complete reviewed activation manifest for Steam 27397970")
+    return ACTIVATION_POLICY
+
+
+def require(ok, message):
+    if not ok:
+        raise GateError(message)
+
+
+def check_activation_flow(code: bytes):
+    """Recognize only the limited integer operations in the pinned predicates.
+
+    No calls, indirect branches, SIB, PC-relative memory operands, stack
+    adjustment, implicit external transfers or arbitrary instruction prefixes.
+    Each byte must belong to one reachable instruction. Every path returns.
+    """
+    require(0 < len(code) <= 72, "Unsupported predicate length")
+    edges = {}
+    pos = 0
+
+    def byte():
+        nonlocal pos
+        require(pos < len(code), "Short instruction")
+        value = code[pos]
+        pos += 1
+        return value
+
+    while pos < len(code):
+        start = pos
+        op = byte()
+        if op == 0xC3:
+            edges[start] = ()
+            continue
+        if op in (0x74, 0x75):  # short conditional branch
+            delta = byte()
+            edges[start] = (pos, pos + (delta - 256 if delta >= 128 else delta))
+            continue
+        if op in (0x25, 0x3D, 0xB8, 0xB9):  # accumulator immediate or MOV
+            pos += 4
+        else:
+            word = op == 0x66
+            if word:
+                op = byte()
+            rex = op if op in (0x41, 0x48, 0x4C) else 0
+            if rex:
+                op = byte()
+            if op == 0x0F:
+                op = 0x0F00 + byte()
+            modrm = byte()
+            mode, reg, base = modrm >> 6, (modrm >> 3) & 7, modrm & 7
+            require(base <= 2 and mode in (0, 1, 3), "Unsupported addressing")
+            if mode != 3:
+                require(base in (1, 2) or (base == 0 and rex == 0x41), "Unexpected memory base")
+                if mode == 1:
+                    require(byte() in (2, 4, 6, 38, 48), "Unknown field")
+            if word:
+                require(op in (0x39, 0x3B, 0x83) and rex in (0, 0x41), "Unsupported word operation")
+            if rex:
+                require((rex, op) in {(0x48, 0x85), (0x4C, 0x8B), (0x41, 0x33), (0x41, 0x3B)},
+                        "Unsupported extended operation")
+            if op in (0x0F92, 0x0F94, 0x0F95, 0x0F97):
+                require(modrm == 0xC0, "Expected AL result")
+            elif op == 0x83:
+                require(reg in (4, 5, 7), "Unknown immediate operation")
+                pos += 1
+            elif op in (0xC1, 0xD1):
+                require(mode == 3 and reg == 5, "Unsupported shift")
+                pos += int(op == 0xC1)
+            elif op == 0xF7:
+                require(mode == 3 and reg in (0, 2), "Unsupported unary operation")
+                pos += 4 if reg == 0 else 0
+            elif op == 0xC7:
+                require(mode == 1 and reg == 0, "Unsupported store")
+                pos += 4
+            else:
+                require(op in (0x2B, 0x33, 0x39, 0x3B, 0x84, 0x85, 0x8B, 0x0FB7) and reg <= 2,
+                        "Unsupported operation")
+        require(pos <= len(code), "Truncated immediate")
+        edges[start] = (pos,)
+
+    complete = set()
+
+    def visit(at, path):
+        require(at in edges, "Branch or fallthrough outside instruction boundaries")
+        require(at not in path, "Loop in proposed leaf")
+        if at not in complete:
+            for dest in edges[at]:
+                visit(dest, path | {at})
+            complete.add(at)
+
+    visit(0, set())
+    require(len(complete) == len(edges), "Unreachable bytes in body")
+
+
+def check_activation_image(image):
+    require((image.kind, image.arch) == ("pe", "amd64"), "Expected AMD64 PE")
+    require(not image.relocation_unknowns, "Unknown relocation")
+    sections = [s for s in image.sections if s["file_size"]]
+    for i, section in enumerate(sections):
+        for other in sections[:i]:
+            for key in ("va", "offset"):
+                require(section[key] + section["file_size"] <= other[key]
+                        or other[key] + other["file_size"] <= section[key], "PE section overlap")
+    opt = image.unpack("I", 60)[0] + 24
+    require(image.unpack("I", opt + 108)[0] == 16, "Directory count")
+    rva, length = image.unpack("II", opt + 112)
+    require(rva and length >= 40, "Missing exports")
+    p = image.offset(image.base + rva, length)
+    count, named, table, _, ordinals = image.unpack("IIIII", p + 20)
+    require(count == named == len(image.exports), "Anonymous, duplicate or forwarded export")
+    slots = image.unpack(f"{count}I", image.offset(image.base + table, 4 * count))
+    indexes = image.unpack(f"{count}H", image.offset(image.base + ordinals, 2 * count))
+    require(sorted(indexes) == list(range(count)) and len(set(slots)) == count and all(slots),
+            "Alias or invalid ordinal")
+    pdata, size = image.unpack("II", opt + 112 + 8 * 3)
+    require(bool(pdata) == bool(size) and size == len(image.unwind) * 12, "Unwind directory")
+
+
+def read_activation_slot(image, start, size, *, original):
+    require(start % 16 == 0, "Unaligned entry")
+    end = start + size
+    sections = [s for s in image.sections if s["exec"] and s["va"] <= start < s["va"] + s["file_size"]]
+    require(len(sections) == 1, "Missing or ambiguous executable section")
+    section = sections[0]
+    # The linker can end the final code section at its last return.
+    section_end = section["va"] + section["file_size"]
+    limit = end if not original and end == section_end else (end + 15) & ~15
+    require(limit <= section_end, "Truncated slot")
+    require(not any(a < limit and start < a + w for a, w in image.unwind.items()), "Unwind overlap")
+    require(not any(a < limit and start < a + w for a, w in image.relocations), "Relocation overlap")
+    entries = [v for v in image.exports.values() if start <= v < limit]
+    require(entries == ([] if original else [start]), "Competing entry")
+    if original or start != section["va"]:
+        before = image.offset(start - 1, 1, executable=True)
+        require(image.span(before, 1) == bytes([0xCC]), "Missing preceding padding")
+    offset = image.offset(start, limit - start, executable=True)
+    require(image.span(offset + size, limit - end) == bytes([0xCC]) * (limit - end), "Unexpected tail")
+    result = image.span(offset, size)
+    check_activation_flow(result)
+    return result
+
+
+def activation_entries(image):
+    """Resolve the observed sorted pair table on this one target."""
+    table = image.offset(image.base + ACTIVATION_PAIRS, ACTIVATION_PAIR_COUNT * 24)
+    require(not any(s["exec"] and s["va"] <= image.base + ACTIVATION_PAIRS < s["va"] + s["file_size"]
+                    for s in image.sections), "Executable callback table")
+    relocations = set(image.relocations)
+    require(len(relocations) == len(image.relocations), "Repeated relocation")
+    by_cid = {}
+    pointers = set()
+    previous = -1
+    for index in range(ACTIVATION_PAIR_COUNT):
+        cid, left, right = image.unpack("QQQ", table + 24 * index)
+        require(previous <= cid <= 65535, "Invalid pair keys")
+        previous = cid
+        pointers.update((left, right))
+        by_cid.setdefault(cid, []).append((image.base + ACTIVATION_PAIRS + index * 24, left, right))
+    result = {}
+    for name, (cid, field, rva, size) in ACTIVATION_CHECKS.items():
+        address = image.base + rva
+        owners = [row for row in by_cid.get(cid, ()) if row[field // 8] == address]
+        require(len(owners) == 1 and (owners[0][0] + field, 8) in relocations, f"Missing DIR64 owner for {name}")
+        limit = (address + size + 15) & ~15
+        require(not any(address < p < limit for p in pointers), "Interior pair reference")
+        require(address not in result.values(), "Repeated callback")
+        result[name] = address
+    return result
+
+
+def read_activation_object(raw: bytes):
+    """Read the compiler's individual unrelocated COFF code sections."""
+    def unpack(fmt, offset):
+        require(0 <= offset <= len(raw) - struct.calcsize("<" + fmt), "Truncated COFF")
+        return struct.unpack_from("<" + fmt, raw, offset)
+
+    machine, count, _, symbols, num, opt, _ = unpack("HHIIIHH", 0)
+    require(machine == 0x8664 and opt == 0 and symbols >= 20 + 40 * count, "COFF header")
+    names = symbols + 18 * num
+    length = unpack("I", names)[0]
+    require(length >= 4 and names + length == len(raw), "COFF string extent")
+    sections = {}
+    intervals = []
+    for index in range(count):
+        name, _, _, size, start, _, _, fixups, _, flags = unpack("8sIIIIIIHHI", 20 + index * 40)
+        if size:
+            require(20 + 40 * count <= start < start + size <= symbols, "COFF section bounds")
+            require(not any(a < start + size and start < b for a, b in intervals), "COFF overlap")
+            intervals.append((start, start + size))
+        if flags & 0x20000000:
+            require(name == b".text$mn" and not fixups and not flags & 0x01000000, "Code section or relocation")
+            require(size and (flags & 0xE0000020) == 0x60000020, "COFF code flags")
+            sections[index + 1] = raw[start:start + size]
+    output = {}
+    i = 0
+    while i < num:
+        name, value, section, kind, storage, aux = unpack("8sIhHBB", symbols + 18 * i)
+        i += 1 + aux
+        if kind != 32:
+            continue
+        if name[:4] == bytes(4):
+            offset = struct.unpack_from("<I", name, 4)[0]
+            stop = raw.find(bytes(1), names + offset)
+            require(offset >= 4 and stop > names + offset, "COFF name")
+            name = raw[names + offset:stop]
+        require(name.isascii(), "Non-ASCII function symbol")
+        label = name.rstrip(bytes(1)).decode("ascii")
+        require(storage == 2 and value == 0 and section in sections and label not in output,
+                "Invalid or aliased function symbol")
+        output[label] = sections.pop(section)
+    require(i == num and not sections and set(output) == set(ACTIVATION_CHECKS), "Unexpected COFF function set")
+    return output
+
+
+def activation_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": ACTIVATION_POLICY,
+            "entryAnchor": "pe-activation-pair" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def activation_originals(image: Image) -> dict:
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256,
+            "Steam target identity")
+    check_activation_image(image)
+    entries = activation_entries(image)
+    return {name: activation_body(image, entries[name], size, original=True)
+            for name, (_, _, _, size) in ACTIVATION_CHECKS.items()}
+
+
+def compare_activation(originals: dict, rebuilt: Image, obj: bytes) -> list[dict]:
+    """The one complete object and linked DLL must contain exactly the same bodies."""
+    check_activation_image(rebuilt)
+    require(set(rebuilt.exports) == set(ACTIVATION_CHECKS), "Unexpected activation exports")
+    bodies = read_activation_object(obj)
+    results = []
+    for name, (_, _, _, size) in ACTIVATION_CHECKS.items():
+        right = activation_body(rebuilt, rebuilt.exports[name], size, original=False)
+        require(len(bodies[name]) == size and bodies[name].hex() == right["hex"],
+                f"COFF/linked comparison differs for {name}")
+        results.append(comparison_result(name, originals[name], right))
+    return results
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -320,8 +615,12 @@ def compare_functions(original: Image, rebuilt: Image, spec: dict) -> dict:
     if (original.kind, original.arch) != (rebuilt.kind, rebuilt.arch):
         raise GateError("Rebuilt image format/architecture differs from target")
     left, right = original.function(spec["original"]), rebuilt.function(spec["rebuilt"])
+    return comparison_result(spec["name"], left, right)
+
+
+def comparison_result(name: str, left: dict, right: dict) -> dict:
     matched = left["size"] == right["size"] and left["hex"] == right["hex"]
-    return {"name": spec["name"], "status": "matched" if matched else "mismatch", "original": left, "rebuilt": right,
+    return {"name": name, "status": "matched" if matched else "mismatch", "original": left, "rebuilt": right,
             "firstDifferentByte": next((i for i, (a, b) in enumerate(zip(bytes.fromhex(left["hex"]), bytes.fromhex(right["hex"]))) if a != b), None)}
 
 
@@ -560,6 +859,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         raise GateError("Recipe needs schemaVersion 1 and at least one function")
     if recipe.get("buildProfile") != BUILD_PROFILE:
         raise GateError(f"Recipe requires buildProfile {BUILD_PROFILE}; other compiler adapters are not implemented")
+    policy = recipe_policy(recipe)
     target_path, original, original_id = pinned_target(targets, recipe["target"])
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
@@ -573,9 +873,13 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     source_policy = readable_source_policy(inputs)
     # Prove original boundaries before running any compiler. Duplicate entries
     # cannot inflate a receipt's matched count/bytes.
+    activation = None
+    if policy == ACTIVATION_POLICY:
+        require(len(source_paths) == 1, "Activation build needs one compiler object")
+        activation = activation_originals(original)
     originals, names = set(), set()
     for function in recipe["functions"]:
-        body = original.function(function["original"])
+        body = activation[function["name"]] if activation is not None else original.function(function["original"])
         span = (number(body["va"]), number(body["va"]) + body["size"])
         if function["name"] in names or any(start < span[1] and span[0] < end for start, end in originals):
             raise GateError("Duplicate names/overlapping original function ranges are not independent matches")
@@ -611,7 +915,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     environment["PATH"] = os.pathsep.join((str(Path(tools["cc"]["path"]).parent), str(system / "System32"), str(system)))
     environment["VSCMD_SKIP_SENDTELEMETRY"] = "1"
     commands, dependencies, objects, observed = [], [], [], set()
-    base_receipt = {"schemaVersion": 1, "acceptancePolicy": ACCEPTANCE_POLICY, "buildProfile": BUILD_PROFILE,
+    base_receipt = {"schemaVersion": 1, "acceptancePolicy": policy, "buildProfile": BUILD_PROFILE,
                     "targetName": recipe["target"], "target": original_id, "recipe": {"path": str(recipe_path.resolve()), "sha256": sha(recipe_bytes)},
                     "matchingGate": identity(Path(__file__)), "inputs": inputs, "tools": tools, "toolchainFiles": toolchain_files,
                     "toolDependencies": tool_dependencies, "sourcePolicy": source_policy, "buildDirectory": str(build)}
@@ -643,13 +947,22 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         raise GateError("Recipe changed during the build")
     validate_tool_dependencies(tools, toolchain_files, source_paths)
     rebuilt = Image(output.read_bytes())
-    results = [compare_functions(original, rebuilt, item) for item in recipe["functions"]]
+    if activation is None:
+        results = [compare_functions(original, rebuilt, item) for item in recipe["functions"]]
+    else:
+        require(len(objects) == 1, "Expected one activation object")
+        obj = Path(objects[0]["path"]).read_bytes()
+        require(sha(obj) == objects[0]["sha256"], "Activation compiler object changed")
+        results = compare_activation(activation, rebuilt, obj)
+    rebuilt_id = identity(output)
+    if rebuilt_id["sha256"] != sha(rebuilt.data) or identity(Path(__file__)) != base_receipt["matchingGate"]:
+        raise GateError("Output or matching gate changed during verification")
     return {**base_receipt, "status": "matched" if all(x["status"] == "matched" for x in results) else "mismatch",
-            "commands": commands, "rebuilt": identity(output), "dependencies": dependencies, "compilerObjects": objects,
+            "commands": commands, "rebuilt": rebuilt_id, "dependencies": dependencies, "compilerObjects": objects,
             "declaredInputsClosed": True,
             "functions": results, "matchedFunctionCount": sum(x["status"] == "matched" for x in results),
             "matchedBodyBytes": sum(x["original"]["size"] for x in results if x["status"] == "matched"),
-            "limit": "Exact bytes only for complete position-independent scalar-return leaf bodies. General unwind/symbol ranges, decoded references and relocation reconstruction are unsupported. Not whole-image equality, original source identity, runtime validation, or recovered engine percentage."}
+            "limit": "Exact bytes only for complete leaf bodies under the selected acceptance policy. General unwind/symbol ranges, decoded references and relocation reconstruction are unsupported. Not whole-image equality, original source identity, runtime validation, or recovered engine percentage."}
 
 
 def main(argv=None):
