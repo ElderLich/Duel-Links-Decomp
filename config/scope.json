@@ -884,6 +884,46 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:either5094Or5097",
+      "name": "either5094Or5097",
+      "target": "steam-27397970",
+      "original_rva": "0x1e4100",
+      "body_bytes": 25,
+      "body_sha256": "b533a4733d967ad77e3c7ab61cf5331eaf6666501f0ff56f21f43252ffa2d6a2",
+      "boundary": "field-id-x64-v1",
+      "source": "Source/steam_27397970/field_ids.cpp",
+      "recipe": "config/recipes/steam_27397970_field_ids.local.json",
+      "recipe_template": "config/recipes/steam_27397970_field_ids.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "9d68020991702b269878d058663f65990b759467dee6af52bffc0c5d8e80ba46",
+        "recorded_at": "2026-12-16T16:51:43.661861Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:equals7581",
+      "name": "equals7581",
+      "target": "steam-27397970",
+      "original_rva": "0x215960",
+      "body_bytes": 12,
+      "body_sha256": "1f25a72cd2a9308182d72b5c98a16d8a5f714ba6daae7949b8bfe2b279b2e4b3",
+      "boundary": "field-id-x64-v1",
+      "source": "Source/steam_27397970/field_ids.cpp",
+      "recipe": "config/recipes/steam_27397970_field_ids.local.json",
+      "recipe_template": "config/recipes/steam_27397970_field_ids.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "9d68020991702b269878d058663f65990b759467dee6af52bffc0c5d8e80ba46",
+        "recorded_at": "2026-12-16T16:51:43.661861Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
