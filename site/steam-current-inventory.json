@@ -1,0 +1,9 @@
+{
+  "target": "steam-current",
+  "target_sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
+  "ida_version": "9.2",
+  "functions": 21944,
+  "body_bytes": 17831778,
+  "executable_bytes": 18000960,
+  "inventory_sha256": "34b79e3eaf866899d5a5b0eb1707b61d00ab1e163cc94477ec05c09fcc955779"
+}
