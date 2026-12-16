@@ -220,3 +220,22 @@ body:before {
   .site-header .main-nav > a:not(.nav-github),.site-header .nav-dropdown>summary { min-height:34px; font-size:12px; justify-content:center }
   .site-header .nav-dropdown { justify-self:stretch }
 }
+
+/* Reading scale for project guides and shared navigation. */
+.breadcrumbs { font:500 .875rem/1.6 var(--sans); color:#b0c5de; gap:13px }
+.breadcrumbs a { color:#84e7ff }
+.page-main .eyebrow { font:600 .8125rem/1.55 var(--mono); letter-spacing:.11em }
+.page-main .section-heading h2 { font:750 clamp(1.7rem,2.7vw,2.35rem)/1.17 var(--sans); letter-spacing:-.03em }
+.page-main .section-heading > p,.page-main .guide p { font:400 1rem/1.65 var(--sans); color:#c3d6ec }
+.page-main .guide-grid .badge { font-size:.75rem; padding:4px 9px }
+.page-main .text-link { font-size:1rem; line-height:1.55 }
+.page-main :is(.join-copy,.bridge-copy)>p { font:400 1.125rem/1.65 var(--sans); color:#d5e5f7; max-width:55ch }
+.page-main .terminal-label { font:600 .8125rem/1.55 var(--mono); color:#9cbad7; letter-spacing:.08em }
+.site-footer p,.site-footer a:not(.wordmark),.site-footer time,.site-footer .footer-links { font-size:.875rem; line-height:1.8; color:#bbcee6 }
+.site-footer a:not(.wordmark) { color:var(--cyan) }
+@media(max-width:800px) {
+  .page-main :is(.join-copy,.bridge-copy)>p { font-size:1.0625rem }
+  .page-main .section-heading > p { max-width:60ch }
+  .page-main .eyebrow { font-size:.75rem; letter-spacing:.07em }
+  .site-footer p,.site-footer a:not(.wordmark) { overflow-wrap:anywhere }
+}
