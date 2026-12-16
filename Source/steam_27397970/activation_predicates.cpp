@@ -1,4 +1,4 @@
-// Proposed internal activation callbacks for Steam 27397970.
+// Internal activation callbacks for Steam 27397970.
 // All function and field names are inferred. Two pointer arguments follow
 // the observed x64 dispatcher. The original source types remain unknown.
 // The exports make the compiled bodies individually addressable for comparison.

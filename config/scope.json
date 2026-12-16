@@ -124,6 +124,306 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:event8",
+      "name": "event8",
+      "target": "steam-27397970",
+      "original_rva": "0x72b660",
+      "body_bytes": 11,
+      "body_sha256": "2eecb1b4d3375d81f042b8564a40c9c69e52c8a6debcb06185917e00a1c1e196",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event24",
+      "name": "event24",
+      "target": "steam-27397970",
+      "original_rva": "0xdf9d70",
+      "body_bytes": 11,
+      "body_sha256": "9ae2aa204b15067f33aa52f4e7c4a89e267e409a5259b92f984bd07457d28db3",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event26",
+      "name": "event26",
+      "target": "steam-27397970",
+      "original_rva": "0xdbbe50",
+      "body_bytes": 11,
+      "body_sha256": "8637afc81d2df1d2714ad14c48047d98ded5f9dfa7e38a7f9f0ff68459688763",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event36Or38",
+      "name": "event36Or38",
+      "target": "steam-27397970",
+      "original_rva": "0x73bb10",
+      "body_bytes": 26,
+      "body_sha256": "cbcdfbe96b7dd81e26eb21c0232a3bba82f73ac1309500900da12860753901c4",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event18FlagClear",
+      "name": "event18FlagClear",
+      "target": "steam-27397970",
+      "original_rva": "0x73b3f0",
+      "body_bytes": 22,
+      "body_sha256": "0ec2185d97a8c629e836fc02de45d6d4449e09f448d6e95013910396fcefb8a0",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:positionAboveFour",
+      "name": "positionAboveFour",
+      "target": "steam-27397970",
+      "original_rva": "0x72ce40",
+      "body_bytes": 11,
+      "body_sha256": "b8093a38543e5ee8c81345735fabd81baa640876d053e947fadaba38f5de2f99",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:noOtherContext",
+      "name": "noOtherContext",
+      "target": "steam-27397970",
+      "original_rva": "0xdf9950",
+      "body_bytes": 9,
+      "body_sha256": "8b2345801d2b0a5c61525f199b6c1de3d7bb74d43b14a23fc19b96c0f03ef234",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:opponentMonsterSlot",
+      "name": "opponentMonsterSlot",
+      "target": "steam-27397970",
+      "original_rva": "0xdd3360",
+      "body_bytes": 38,
+      "body_sha256": "789ce011a242f6da73b57e69f33bc43ad7614d1433b1789730e707a8fcbd4004",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:clearEventData",
+      "name": "clearEventData",
+      "target": "steam-27397970",
+      "original_rva": "0xe10af0",
+      "body_bytes": 13,
+      "body_sha256": "18f18c7039fc1e6a65acbc1b25fb4c9809b762511bb50c836435ad7d1a9b3e86",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:eventDataBitOne",
+      "name": "eventDataBitOne",
+      "target": "steam-27397970",
+      "original_rva": "0xe03fd0",
+      "body_bytes": 9,
+      "body_sha256": "5e7cc6ea886d2c056c70a0e51fc5ac532e7980c0ce141714feeca56175e3c2db",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event28SamePlayer",
+      "name": "event28SamePlayer",
+      "target": "steam-27397970",
+      "original_rva": "0xdbc030",
+      "body_bytes": 31,
+      "body_sha256": "1abc6b8260f56c4237fe8624646e1038d171e8053e5f7a0b0586b009806994a5",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:differentPosition",
+      "name": "differentPosition",
+      "target": "steam-27397970",
+      "original_rva": "0xdb3f50",
+      "body_bytes": 39,
+      "body_sha256": "3d95d20bbe2fba520f8ea7e6baf5410be84130b9c6297c60bec979c0a57f10cd",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:opposingEvent7To9",
+      "name": "opposingEvent7To9",
+      "target": "steam-27397970",
+      "original_rva": "0x702850",
+      "body_bytes": 52,
+      "body_sha256": "5f357bf4979f41d3b54d1ef41ee10cf2affd06bb83441282bce4d0fbc95a9a8c",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:choiceFlagSet",
+      "name": "choiceFlagSet",
+      "target": "steam-27397970",
+      "original_rva": "0xdd8d70",
+      "body_bytes": 49,
+      "body_sha256": "08249c0a4de486ee6befdc50c0ec54d4a7eadebd437a469259526320e01e1195",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event41Card8139",
+      "name": "event41Card8139",
+      "target": "steam-27397970",
+      "original_rva": "0x7323b0",
+      "body_bytes": 72,
+      "body_sha256": "523888e4dce176e223e9d8150a72dc1a3788518cb64d8443599df794c7eb51f1",
+      "boundary": "activation-pair-x64-v1",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_activation.local.json",
+      "recipe_template": "config/recipes/steam_27397970_activation.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ae9a2f958cb0aa6fb737c61eec7e621b9d812df2fabd907ad29b1695909eb8ad",
+        "recorded_at": "2026-12-16T11:15:03.708190Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
