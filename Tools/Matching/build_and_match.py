@@ -344,6 +344,12 @@ def recipe_policy(recipe: dict) -> str:
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
+    if SELECTION_KEY_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != selection_key_manifest()
+                or recipe.get("inputs") != SELECTION_KEY_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete reviewed selection key pair for Steam 27397970")
+        return SELECTION_KEY_POLICY
     if CONTEXT_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != context_manifest()
                 or recipe.get("inputs") != CONTEXT_INPUTS
@@ -1406,8 +1412,7 @@ def selection_callers(image: Image, sites: set[int]):
             "Missing independent entry after selection predicate")
 
 
-def selection_entries(image: Image):
-    """Check all paired +8/+24 row owners, including repeated uses of one predicate."""
+def selection_rows(image: Image):
     rva, count, expected = SELECTION_TABLE
     table = image.base + rva
     offset = image.offset(table, count * 32)
@@ -1419,6 +1424,14 @@ def selection_entries(image: Image):
     require(keys == sorted(keys) and keys[-1] == 65535, "Selection order or sentinel")
     sites = {va for va, width in image.relocations if width == 8}
     require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    return table, data, keys, sites
+
+
+def selection_entries(image: Image):
+    """Check all paired +8/+24 row owners, including repeated uses of one predicate."""
+    table, _, keys, sites = selection_rows(image)
+    offset = image.offset(table, len(keys) * 32)
+    count = len(keys)
     selection_callers(image, sites)
     occupied, owners, wrappers = set(), {}, set()
     for rva, size, rows in SELECTION_CHECKS.values():
@@ -1525,6 +1538,203 @@ def compare_selection(originals: dict, output: Image, obj: bytes) -> list[dict]:
         previous = name if size == 16 else None
     require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected selection extent")
     return [comparison_result(name, originals[name], linked[name]) for name in SELECTION_CHECKS]
+
+
+# Selection callbacks with an additional pointer to a local 32-bit key.
+# Only these two callbacks are credited. The intervening functions are witnesses.
+SELECTION_KEY_POLICY = "selection-key-x64-v1"
+SELECTION_KEY_SOURCE = "Source/steam_27397970/selection_keys.cpp"
+SELECTION_KEY_INPUTS = [SELECTION_KEY_SOURCE, "include/duel_selection.h"]
+SELECTION_KEY_HEADER_SHA256 = "8810b5dc492305a640a9acd850a5233fcdbf2977d86c99af7dee6eabe4e4baed"
+# Entry, size, primary wrapper, zero-based row indices.
+SELECTION_KEYS = {
+    "matchingCard": (0x756610, 21, 0x756630, (593,)),
+    "packedSelectionKey": (0x7697D0, 33, 0x769800, (2054, 7395, 9191)),
+}
+# Wrapper -> local store, then (callback address load, key address load, call).
+KEY_VISITS = {
+    0x756630: (0x756661, ((0x756657, 0x756677, 0x756681),)),
+    0x769800: (0x76983C, ((0x76981C, 0x769837, 0x76984D), (0x769855, 0x769872, 0x76987C))),
+}
+KEY_CALLERS = {
+    0x756630: ((104,), "f6b45c911952c6ba825381ed45d3fa2b3350737b7fe2215a30147872fb5a78be"),
+    0x769800: ((153,), "5a54d3d8f773a6ffc4e974327b93199b78716e2d6c699c7f3505fc5b5492a358"),
+    0x6E9F30: ((54, 22, 85, 41, 35), "5da07bfdbf5cac528dcfd7a73c7a78632da4466d85f77df49f021f68d4fb019a"),
+    0x6EA040: ((50, 27, 83, 43, 27), "bfaad778c3f47b3ef102127288a53dcb44154bab4db09610347dc74dbd44d958"),
+    0x6E9AD0: ((124, 70, 92), "7b256e19662330e7def1ab437d4732d5468099ba1b65ff8456aab140020151c4"),
+    0x6E5620: ((167, 111, 17305), "df12936c636837f5583d849de58fc1ebf84632ee1edcb7aa858ab5caab72a0e7"),
+}
+
+
+def selection_key_manifest() -> list[dict]:
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": SELECTION_KEY_POLICY},
+         "rebuilt": {"export": name, "boundary": SELECTION_KEY_POLICY}}
+        for name, (rva, size, _, _) in SELECTION_KEYS.items()
+    ]
+
+
+def key_callers(image: Image):
+    """Pin full callers and check all three transfers to the shared visitor."""
+    def decode(rva, fmt):
+        n = struct.calcsize("<" + fmt)
+        return struct.unpack("<" + fmt, image.span(image.offset(image.base + rva, n, executable=True), n))
+
+    def direct_call(site, target):
+        op, delta = decode(site, "Bi")
+        require(op == 0xE8 and site + 5 + delta == target, "Wrong key call destination")
+
+    def stack(site, opcode, modrm, displacement, prefix=0x48):
+        rex, op, mode, sib, disp = decode(site, "4BI" if displacement >= 128 else "5B")
+        require((rex, op, mode, sib, disp) == (prefix, opcode, modrm, 0x24, displacement),
+                "Wrong selection key stack operand")
+
+    visitor = 0x73EB40
+    length, digest = SELECTION_CONSUMERS[visitor]
+    for rva, (spans, expected) in {**KEY_CALLERS, visitor: ((length,), digest)}.items():
+        start, n = image.base + rva, sum(spans)
+        require(sha(image.span(image.offset(start, n, executable=True), n)) == expected,
+                "Selection key caller or argument setup changed")
+        for size in spans:
+            require(image.unwind.get(start) == size, "Selection key caller extent")
+            start += size
+
+    # Two upstream dispatches pass the incoming fourth value to the primary
+    # wrapper in R8D. Both use the same search and duplicate-key selector.
+    for site in (0x6E9F4B, 0x6EA057):
+        direct_call(site, 0x6E9AD0)
+    for site in (0x6E9B69, 0x6E9B81):
+        direct_call(site, 0x6E5620)
+
+    for target, _, primary, _ in SELECTION_KEYS.values():
+        store, visits = KEY_VISITS[primary]
+        if primary == 0x769800:
+            require(decode(store, "B") == (0x44,), "Expected R8D key")
+            store += 1
+        require(decode(store, "4B") == (0x89, 0x44, 0x24, 64), "Expected local dword key")
+        # The second visit deliberately uses the same local. Both address
+        # loads and calls precede the wrapper's stack release.
+        for load, address, call in visits:
+            rex, op, mode, delta = decode(load, "3Bi")
+            require((rex, op, mode) == (0x4C, 0x8D, 0x0D) and load + 7 + delta == target,
+                    "Wrong selection key callback in R9")
+            require(primary < load < address < call and store < call, "Invalid local key lifetime")
+            stack(address, 0x8D, 0x44, 64)
+            stack(call - 5, 0x89, 0x44, 32)
+            direct_call(call, visitor)
+
+    # The visitor saves R9 before eight pushes and a 152-byte allocation.
+    # It reads the key pointer once, forwards it as argument six and forwards
+    # the current record as argument five. Both callbacks only read the key.
+    stack(visitor, 0x89, 0x4C, 32, 0x4C)
+    frame = 8 * 8 + 152
+    stack(0x73ED2C, 0x89, 0x5C, 120)
+    stack(0x73F1B5, 0x8B, 0x94, frame + 32, 0x4C)
+    stack(0x73F1CF, 0x8B, 0x84, frame + 40)
+    stack(0x73F1DA, 0x89, 0x44, 40)
+    stack(0x73F1E2, 0x8B, 0x44, 120)
+    stack(0x73F1EE, 0x89, 0x44, 32)
+    require(decode(0x73F1F3, "3B") == (0x41, 0xFF, 0xD2), "Expected key callback through R10")
+
+
+def selection_key_entries(image: Image):
+    table, data, keys, sites = selection_rows(image)
+    key_callers(image)
+    owners, occupied = {}, set()
+    for rva, size, wrapper, rows in SELECTION_KEYS.values():
+        require(wrapper in KEY_VISITS and rows and 0 < size < 48 and size % 16, "Invalid selection key scope")
+        for entry, length in ((rva, size), (wrapper, sum(KEY_CALLERS[wrapper][0]))):
+            require(entry % 16 == 0, "Invalid key entry alignment")
+            for block in range(entry, entry + length, 16):
+                require(block not in occupied, "Overlapping selection key entries")
+                occupied.add(block)
+        for i in rows:
+            require(0 <= i < len(keys) - 1 and keys.count(keys[i]) == 1, "Ambiguous selection key row")
+            primary, _, secondary = struct.unpack_from("<3Q", data, 32 * i + 8)
+            site = table + 32 * i + 8
+            require(site not in owners and site in sites and primary == image.base + wrapper
+                    and secondary == 0 and site + 16 not in sites, "Wrong selection key row or relocation")
+            owners[site] = wrapper
+
+    require(set(owners.values()) == set(KEY_VISITS), "Unused selection key wrapper")
+    for site in sites:
+        value = image.unpack("Q", image.offset(site, 8))[0] - image.base
+        if (value & ~15) in occupied:
+            require(owners.get(site) == value, "Aliased or interior selection key reference")
+
+
+def check_selection_key_flow(code: bytes):
+    """Read the record word and a dword key. No writes, jumps, calls or extra instructions."""
+    require(len(code) in (21, 33), "Unexpected key predicate length")
+    pos = 0
+
+    def operands(fmt):
+        nonlocal pos
+        start = pos
+        pos += struct.calcsize("<" + fmt)
+        require(pos <= len(code), "Short key instruction")
+        return struct.unpack_from("<" + fmt, code, start)
+
+    def pointer(mode, offset):
+        rex, op, modrm, sib, disp = operands("5B")
+        require((rex, op, modrm, sib, disp) == (0x48, 0x8B, mode, 0x24, offset),
+                "Wrong selection key argument")
+
+    pointer(0x44, 40)
+    if len(code) == 21:
+        pointer(0x4C, 48)
+        require(operands("HB") == (0xB70F, 0x10), "Expected card ID word")
+    else:
+        require(operands("HBB") == (0xB70F, 0x48, 2), "Expected selection flags word")
+        require(operands("BB") == (0x8B, 0xC1), "Expected flags copy")
+        op, mode, mask = operands("3B")
+        require((op, mode) == (0x83, 0xE1) and mask in (1, 2), "Unsupported selection key mask")
+        op, mode, shift = operands("3B")
+        require((op, mode) == (0xC1, 0xE8) and shift in (7, 8), "Unsupported selection key shift")
+        require(operands("3B") == (0x8D, 0x14, 0x41), "Expected packed key calculation")
+        pointer(0x4C, 48)
+    require(operands("BB") == (0x33, 0xC0), "Expected zero result initialization")
+    require(operands("BB") == (0x3B, 0x11), "Expected 32-bit key comparison")
+    op, condition, result = operands("3B")
+    require(op == 0x0F and condition in (0x94, 0x95) and result == 0xC0, "Expected AL comparison result")
+    require(operands("B") == (0xC3,) and pos == len(code), "Missing final key return")
+
+
+def selection_key_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_selection_key_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": SELECTION_KEY_POLICY,
+            "entryAnchor": "pe-selection-key" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def selection_key_originals(image: Image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    selection_key_entries(image)
+    return {name: selection_key_body(image, image.base + rva, size, original=True)
+            for name, (rva, size, _, _) in SELECTION_KEYS.items()}
+
+
+def compare_selection_keys(originals: dict, output: Image, obj: bytes) -> list[dict]:
+    check_linked_predicates(output)
+    require(set(output.exports) == set(SELECTION_KEYS), "Wrong selection key exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Expected one linked selection key code section")
+    bodies = read_predicate_object(obj, SELECTION_KEYS)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Unexpected linked selection key layout")
+        size = SELECTION_KEYS[name][1]
+        right = selection_key_body(output, start, size, original=False)
+        require(bodies[name].hex() == right["hex"], f"Object and linked bytes disagree for {name}")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected selection key extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in SELECTION_KEYS]
 
 
 def load_targets(path: Path) -> dict:
@@ -1799,6 +2009,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
+    if policy == SELECTION_KEY_POLICY:
+        require(inputs[1]["sha256"] == SELECTION_KEY_HEADER_SHA256, "Changed selection key descriptor")
     if policy == CONTEXT_POLICY:
         require(inputs[1]["sha256"] == CONTEXT_HEADER_SHA256, "Changed activation descriptor")
     declared = {Path(item["path"]) for item in inputs}
@@ -1817,6 +2029,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         REGISTRY_POLICY: (registry_originals, compare_registry),
         SELECTION_POLICY: (selection_originals, compare_selection),
         CONTEXT_POLICY: (context_originals, compare_contexts),
+        SELECTION_KEY_POLICY: (selection_key_originals, compare_selection_keys),
     }
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
