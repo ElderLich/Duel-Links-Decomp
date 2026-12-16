@@ -924,6 +924,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:range11189Or10457",
+      "name": "range11189Or10457",
+      "target": "steam-27397970",
+      "original_rva": "0x288f0",
+      "body_bytes": 28,
+      "body_sha256": "e75c54283fdcac80070c2aead9c5b840058991e23af1216900694d38fef5bf62",
+      "boundary": "skill-range-x64-v1",
+      "source": "Source/steam_27397970/skill_range.cpp",
+      "recipe": "config/recipes/steam_27397970_skill_range.local.json",
+      "recipe_template": "config/recipes/steam_27397970_skill_range.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "b95f19efc8e4c9451fbff6fc921bdde529d0a4f119fc9ccb6acccd1fd8a7a382",
+        "recorded_at": "2026-12-16T17:45:03.060122Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
