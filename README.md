@@ -4,7 +4,7 @@ We’re reconstructing the native Yu-Gi-Oh! Duel Links engine in readable C++, o
 
 **[Progress dashboard](https://elderlich.github.io/Duel-Links-Decomp/) · [Verified functions](https://elderlich.github.io/Duel-Links-Decomp/progress/matches/) · [Contribute](CONTRIBUTING.md)**
 
-Steam 27397970 has **46 matches covering 1,103 bytes** across three exported queries, [15 activation checks](docs/ActivationPredicates.md), [three position checks](docs/PositionPredicates.md), [five registry conditions](docs/RegistryConditions.md), [five selection checks](docs/SelectionConditions.md), [six checks with a second descriptor](docs/ActivationContexts.md), [two selection key comparisons](docs/SelectionKeys.md), [four scalar predicates](docs/VisitorPredicates.md) and [three skill and option checks](docs/SkillAndOptionPredicates.md). [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
+Steam 27397970 has **47 matches covering 1,114 bytes** across three exported queries, [15 activation checks](docs/ActivationPredicates.md), [three position checks](docs/PositionPredicates.md), [five registry conditions](docs/RegistryConditions.md), [five selection checks](docs/SelectionConditions.md), [six checks with a second descriptor](docs/ActivationContexts.md), [two selection key comparisons](docs/SelectionKeys.md), [five scalar predicates](docs/VisitorPredicates.md) and [three skill and option checks](docs/SkillAndOptionPredicates.md). [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
 
 ## Getting started
 
