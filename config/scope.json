@@ -64,6 +64,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:DLL_GetRevision",
+      "name": "DLL_GetRevision",
+      "target": "steam-27397970",
+      "original_rva": "0x2060",
+      "body_bytes": 6,
+      "body_sha256": "7b89fd3b4b617a338440308e8f6b9cc8774610172a9a120ea2c603d9d51b2304",
+      "boundary": "leaf-return-u32",
+      "source": "Source/steam_27397970/revision.cpp",
+      "recipe": "config/recipes/steam_27397970_revision.local.json",
+      "recipe_template": "config/recipes/steam_27397970_revision.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "0309f019ee5a8e8fed9cb5c1b8362f5c0cb182f5ee4dced678550f0714d6d285",
+        "recorded_at": "2026-12-16T11:02:33.739927Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
