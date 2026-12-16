@@ -14,7 +14,7 @@ The current service is a public GitHub repository and static dashboard. Contribu
 
 1. Clone the repository into a working directory. Use Python 3.11 or newer. The checker tests need no third-party Python packages.
 2. Obtain the exact target binary from the user's own installation or research copy. Keep it private. The default layout places `Compare/` beside the decomp repository; use a private targets configuration to change paths without changing binary identities.
-3. Read `Tools/Matching/README.md`. Copy the five `config/recipes/*.example.json` files to their `.local.json` counterparts and configure the installed compiler paths. Preserve the pinned hashes. Do not replace hashes merely to make an unknown compiler pass.
+3. Read `Tools/Matching/README.md`. Copy the six `config/recipes/*.example.json` files to their `.local.json` counterparts and configure the installed compiler paths. Preserve the pinned hashes. Do not replace hashes merely to make an unknown compiler pass.
 4. Run the fixture tests and verify the original target. These commands run from the repository root:
 
 ```powershell
@@ -22,7 +22,7 @@ python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 python Tools/Matching/build_and_match.py verify-targets
 ```
 
-The pinned MSVC build matches three queries on each of Steam 26718015 and 27397970, plus 15 activation callbacks on 27397970. The game's exact original compiler flags are still unresolved. CN ARM64 has no certified build recipe yet.
+The pinned MSVC build matches three queries on each of Steam 26718015 and 27397970, plus 15 activation callbacks and three position predicates on 27397970. The game's exact original compiler flags are still unresolved. CN ARM64 has no certified build recipe yet.
 
 `verify-targets` audits all four configured binaries. Full integration needs both enrolled Steam images and the pinned compiler. To relocate binary files, use `python Tools/refresh.py --targets config/targets.local.json`; path overrides must preserve every configured identity.
 
@@ -32,7 +32,7 @@ The pinned MSVC build matches three queries on each of Steam 26718015 and 273979
 - Keep observations, inferred types/names and proposed behavior separate. CN Wasm host names are useful reference evidence; they do not prove Steam byte identity.
 - Read the native evidence before writing C++. Preserve a short local note describing what changed, why, the compiler result and the first remaining difference.
 - Use real readable C/C++. No inline assembly, byte emission, output patching, native-address literals, invented fields, forced matches or skipped failing units.
-- Use only the complete constant-return rule or the reviewed 15-entry activation manifest on Steam 27397970. Run `python Tools/check_source.py` and review the [standards](https://elderlich.github.io/Duel-Links-Decomp/standards/). New boundary/reference support needs separate checker tests and maintainer review.
+- The gate supports complete constant returns and two fixed manifests on Steam 27397970, covering 15 activation and three position callbacks. Use one boundary family per recipe. Run `python Tools/check_source.py` and review the [standards](https://elderlich.github.io/Duel-Links-Decomp/standards/). New boundary/reference support needs separate checker tests and maintainer review.
 
 For the existing pilot:
 

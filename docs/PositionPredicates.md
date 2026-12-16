@@ -24,8 +24,11 @@ Six indirect calls use this table at RVAs `0x2acb5a`, `0x2acd3a`,
 `0x2acf94`, `0x2b0e68`, `0x2b1164` and `0x2b2ee1`. The callers pass
 three 32-bit values and test a 32-bit result. The first call supplies
 position 12 explicitly. Only the second argument affects these three
-results. Original source names, unused parameter types and the zone
-represented by each value remain inferred. The comparison exports provide
+results. Steam and CN client constants agree on main monster positions 0–4,
+extra monster positions 5–6 and Field Zone position 12. The signed
+comparison also accepts negative integers. None of these checks
+establishes the type of the card occupying a slot. The original source
+names and unused parameter types remain inferred. The comparison exports provide
 stable labels for the test DLL.
 
 ## Repeat the diagnostic

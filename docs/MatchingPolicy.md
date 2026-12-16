@@ -15,6 +15,8 @@ The `leaf-return-u32` rule accepts complete address-independent constant returns
 
 A second rule, `activation-pair-x64-v1`, covers exactly [15 internal callbacks](ActivationPredicates.md) on Steam 27397970. Each entry must have its reviewed card ID, pointer field, relocation and complete size. The matcher checks reachable instructions, returns, local branches, padding and competing entries. It compares all bytes of the original, a single compiler object and the linked exports. Unknown instructions, external references, partial lists and mixed recipes fail. Names are inferred.
 
+The `position-table-x64-v1` rule covers [slots 22, 23 and 25](PositionPredicates.md) on that same target. The matcher checks the extent of the 59-entry table, each unique relocated owner, register-only instruction forms, the complete range and padding. It requires the exact source, three object symbols and three linked exports. Integration reads the original, object and linked files again to validate the receipt. Other slots and stack-based predicates require separate review.
+
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.

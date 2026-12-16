@@ -4,7 +4,7 @@ We’re reconstructing the native Yu-Gi-Oh! Duel Links engine in readable C++, o
 
 **[Progress dashboard](https://elderlich.github.io/Duel-Links-Decomp/) · [Verified functions](https://elderlich.github.io/Duel-Links-Decomp/progress/matches/) · [Contribute](CONTRIBUTING.md)**
 
-Steam 27397970 has 18 matches, including [15 activation checks](docs/ActivationPredicates.md). The 18 functions cover 422 bytes. [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
+Steam 27397970 has **21 matches covering 452 bytes** across three exported queries, [15 activation checks](docs/ActivationPredicates.md) and [three position checks](docs/PositionPredicates.md). [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
 
 ## Getting started
 
@@ -14,7 +14,7 @@ You need Python 3.11+ and Node.js for the public checks. From the repository roo
 python Tools/refresh.py --check
 ```
 
-This checks the tests and published evidence. To reproduce matches, use your own copies of the [current and regression inputs](config/targets.json) and the [pinned compiler](Tools/Matching/README.md). Configure all five local recipes, then run `python Tools/refresh.py`.
+This checks the tests and published evidence. To reproduce matches, use your own copies of the [current and regression inputs](config/targets.json) and the [pinned compiler](Tools/Matching/README.md). Configure all six local recipes, then run `python Tools/refresh.py`.
 
 Browse the [C++ source](Source/), [matching rules](docs/MatchingPolicy.md) or [agent guide](site/agents.md). This research repository contains no game binaries, assets or playable build.
 
