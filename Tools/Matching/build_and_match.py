@@ -346,6 +346,7 @@ def recipe_policy(recipe: dict) -> str:
         return ACCEPTANCE_POLICY
     for policy, manifest, source in ((CHAIN_POLICY, chain_manifest, CHAIN_SOURCE),
                                      (COLUMN_POLICY, column_manifest, COLUMN_SOURCE),
+                                     (COLUMN_HELPER_POLICY, column_helper_manifest, COLUMN_HELPER_SOURCE),
                                      (SKILL_RANGE_POLICY, skill_range_manifest, SKILL_RANGE_SOURCE)):
         if policy in sides:
             if (recipe.get("target") != ACTIVATION_TARGET or functions != manifest()
@@ -2604,6 +2605,113 @@ def compare_position_score(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in POSITION_SCORE]
 
 
+# The two-argument helper has direct callers and returns a column index.
+COLUMN_HELPER_POLICY = "position-column-helper-x64-v1"
+COLUMN_HELPER_UNIT = ("positionColumn", 0x2BBA00, 83)
+COLUMN_HELPER_SOURCE = "Source/steam_27397970/position_column_helper.cpp"
+COLUMN_HELPER_CALLERS = {
+    0x2C3480: ((3254,), "370b7732c972aaa0c843b0689ffc22b5aec353c6b8e0235821ac87413ca3ddc9"),
+    0x2D4400: ((31141,), "62b5d514b4e43cae8b568e400e8cbb268666b7fd0623dfae323f6eae3500a4c9"),
+    0x6A9FA0: ((28606,), "d69967b919c9132432f52c0109183d20e3df5a4b4e4484b362e91f7180135c1e"),
+    0x6DED00: ((23264,), "c57a321c35a4a06353d7193ec6f45968d32144ffae0f9a8ee50c689616ded34b"),
+    0x6EFEA0: ((22512,), "9e467e5b25ba4cd52942a44d4ea76cca4df6eee9a0430f874d4f7327de1c5bb9"),
+    0x9BD350: ((49157,), "849f64a00ed09a05b7cf4dee435c215fdcc82c4674d9d739a64c8785e22153fd"),
+    0xAC9F70: ((40572,), "6d8c40f59344306ed5446813750bbafc57aba59f68c050169e5a0f2a18b1f826"),
+}
+COLUMN_HELPER_SITES = (
+    0x2C3E0A, 0x2C3EAC, 0x2DA491, 0x6B02BD, 0x6E0D88, 0x6E1051, 0x6E105D,
+    0x6F259E, 0x6F25AA, 0x9C5008, 0xACA1A2, 0xAD0E41, 0xAD1C06, 0xAD1C11,
+)
+
+
+def column_helper_manifest():
+    return singleton_manifest(COLUMN_HELPER_UNIT, COLUMN_HELPER_POLICY)
+
+
+def column_helper_entries(image):
+    verify_witnesses(image, COLUMN_HELPER_CALLERS)
+    _, rva, size = COLUMN_HELPER_UNIT
+    for site in COLUMN_HELPER_SITES:
+        require_call(image, site, rva)
+    end = (rva + size + 15) & ~15
+    for address, width in image.relocations:
+        require(width == 8, "Unexpected column helper relocation width")
+        target = image.unpack("Q", image.offset(address, width))[0] - image.base
+        require(not rva <= target < end, "Unexpected column helper pointer")
+    # Signed bytes, zero-extended words and full dword arguments all occur.
+    require(read_instruction(image, 0x6F2597, "4B") == (0x0F, 0xBE, 0x50, 1) and
+            read_instruction(image, 0x6F259B, "3B") == (0x0F, 0xBE, 0x08) and
+            read_instruction(image, 0x6E1049, "4B") == (0x0F, 0xB7, 0x53, 4) and
+            read_instruction(image, 0x6E104D, "4B") == (0x0F, 0xB7, 0x4B, 2) and
+            read_instruction(image, 0x2C3E05, "3B") == (0x41, 0x8B, 0xD6) and
+            read_instruction(image, 0x2C3E08, "2B") == (0x8B, 0xCD), "Wrong column helper input")
+    require(read_instruction(image, 0xACA1A9, "4B") == (0x85, 0xC0, 0x78, 0x4B) and
+            read_instruction(image, 0x6E1062, "2B") == (0x3B, 0xC7) and
+            read_instruction(image, 0x6F25AF, "2B") == (0x3B, 0xC3) and
+            read_instruction(image, 0xAD1C16, "2B") == (0x3B, 0xD8) and
+            read_instruction(image, 0x2C3E30, "4B") == (0x89, 0x44, 0x24, 40) and
+            read_instruction(image, 0x2C3E37, "4BI") == (0xC7, 0x44, 0x24, 32, 52),
+            "Wrong signed column test, pair comparison or selector")
+    require_call(image, 0x2C3E3F, 0x2B2CE0)
+
+
+def check_column_helper_flow(code):
+    """Three signed partitions, each ending in a reflected or unmodified index."""
+    require(len(code) == 83, "Unexpected column helper length")
+    pos = 0
+    edges = {}
+
+    def instruction(fmt, *expected, destination=None, terminal=False):
+        nonlocal pos
+        start = pos
+        pos += struct.calcsize("<" + fmt)
+        require(pos <= len(code), "Short column helper instruction")
+        operands = struct.unpack_from("<" + fmt, code, start)
+        require(operands[:len(expected)] == expected, "Wrong column helper operation or operand")
+        if destination is not None:
+            require(pos + operands[-1] == destination, "Wrong column helper branch target")
+            edges[start] = (pos, destination)
+        else:
+            edges[start] = () if terminal else (pos,)
+
+    def reflection(register):
+        instruction("2B", 0x2B, register)
+        instruction("3B", 0x45, 0x85, 0xC0)
+        instruction("3B", 0x0F, 0x45, 0xC1)
+        instruction("B", 0xC3, terminal=True)
+
+    instruction("3B", 0x44, 0x8B, 0xC1)
+    instruction("BI", 0xB8)
+    instruction("3B", 0x83, 0xFA, 4)
+    instruction("Bb", 0x7F, destination=29)
+    instruction("BI", 0xB9)
+    instruction("2B", 0x8B, 0xC2)
+    reflection(0xCA)
+    instruction("3B", 0x83, 0xFA, 6)
+    instruction("Bb", 0x7F, destination=61)
+    instruction("BI", 0xB9)
+    instruction("BI", 0xB8)
+    instruction("3B", 0x0F, 0x44, 0xC1)
+    instruction("BI", 0xB9)
+    reflection(0xC8)
+    instruction("3B", 0x83, 0xFA, 11)
+    instruction("Bb", 0x7F, destination=69)
+    instruction("3B", 0x8D, 0x42, 0xF9)
+    instruction("BI", 0xB9)
+    reflection(0xC8)
+    require(pos == len(code), "Trailing column helper code")
+    check_leaf_edges(edges)
+
+
+def column_helper_originals(image):
+    return singleton_original(image, COLUMN_HELPER_UNIT, COLUMN_HELPER_POLICY, "pe-position-column-helper",
+                              check_column_helper_flow, column_helper_entries)
+
+
+def compare_column_helper(originals, output, obj):
+    return compare_singleton(originals, output, obj, COLUMN_HELPER_UNIT, COLUMN_HELPER_POLICY, check_column_helper_flow)
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -2899,6 +3007,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SELECTION_KEY_POLICY: (selection_key_originals, compare_selection_keys),
         CHAIN_POLICY: (chain_originals, compare_chain),
         COLUMN_POLICY: (column_originals, compare_column),
+        COLUMN_HELPER_POLICY: (column_helper_originals, compare_column_helper),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
