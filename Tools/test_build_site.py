@@ -321,9 +321,9 @@ class SiteTests(unittest.TestCase):
                 outcome = json.loads(result.stdout)
                 self.assertEqual([], outcome["failures"])
                 shown = [u for u in units if u["boundary"] == family and query == label.upper()]
-                self.assertEqual(f'{len(shown)} of {len(units)} functions · '
-                                 f'{sum(u["body_bytes"] for u in shown)} of '
-                                 f'{sum(u["body_bytes"] for u in units)} bytes',
+                self.assertEqual(f'{len(shown):,} of {len(units):,} functions · '
+                                 f'{sum(u["body_bytes"] for u in shown):,} of '
+                                 f'{sum(u["body_bytes"] for u in units):,} bytes',
                                  outcome["visible"]["platform-status"]["text"])
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for the runtime contract checks")
@@ -342,12 +342,12 @@ class SiteTests(unittest.TestCase):
             outcome = json.loads(result.stdout)
             self.assertEqual([], outcome["failures"])
             values = outcome["visible"]
-            self.assertEqual(str(len(measured) if expected else 0), values["map-count"]["text"])
-            self.assertEqual(str(sum(u["body_bytes"] for u in measured) if expected else 0),
+            self.assertEqual(format(len(measured) if expected else 0, ","), values["map-count"]["text"])
+            self.assertEqual(format(sum(u["body_bytes"] for u in measured) if expected else 0, ","),
                              values["map-bytes"]["text"])
             if expected:
                 self.assertEqual(expected["name"], values["map-name"]["text"])
-                self.assertEqual(f'{expected["body_bytes"]} bytes', values["map-size"]["text"])
+                self.assertEqual(f'{expected["body_bytes"]:,} bytes', values["map-size"]["text"])
                 self.assertEqual(1, values["map-source"]["children"])
 
     def test_inconsistent_counts_and_invented_engine_percentage_cannot_render(self):
