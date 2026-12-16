@@ -352,6 +352,12 @@ def recipe_policy(recipe: dict) -> str:
                     or recipe.get("inputs") != [source] or type(functions[0]["original"]["size"]) is not int):
                 raise GateError("Expected the reviewed single predicate for Steam 27397970")
             return policy
+    if OPTION_SEVENTH_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != option_seventh_manifest()
+                or recipe.get("inputs") != [OPTION_SEVENTH_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete option pair for Steam 27397970")
+        return OPTION_SEVENTH_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -2284,6 +2290,155 @@ def compare_skill_range(originals, output, obj):
     return compare_singleton(originals, output, obj, SKILL_RANGE_UNIT, SKILL_RANGE_POLICY, check_skill_range_flow)
 
 
+# Check two +16 callbacks that read argument seven in the option dispatcher.
+OPTION_SEVENTH_POLICY = "option-seventh-x64-v1"
+OPTION_SEVENTH_SOURCE = "Source/steam_27397970/option_seventh.cpp"
+# Entry, size and (row, key) owners.
+OPTION_SEVENTH = {
+    "equals3715": (0xE6D490, 14, ((1, 3633),)),
+    "nonzeroSeventhArgument": (0xE1DEC0, 10, ((12, 9272), (14, 9486), (17, 10562))),
+}
+OPTION_SEVENTH_TABLE = (0x13CF8E0, 30, "1e3a2f87324c37e0cdb7ac0d26a999505c2291483cfec8a7e41a0a0ab28b3f85")
+OPTION_SEVENTH_ALIASES = (0x13CF730, 22, "6bac3ecbd90ee2f5bc75c11345c4dc3a63091782f3d2d7a3f686b53151e44efe")
+OPTION_SEVENTH_CALLERS = {
+    0xEEB010: ((29502,), "832b542891fcf2a3fcf172d07bdd62d030fe6dfbae8b676bc083fdadab07d44a"),
+    0xEE91A0: ((365,), "8925ab78a7472a2986eea1f642d2d0442587aa9198229ec2863e592def528571"),
+    0x22D840: ((107,), "726edfac2f1240400f4b715f11cef2f602b5867c211c01830601f8917818f1f1"),
+    0xEE5FE0: ((542, 11515, 455), "b9feb0d00b2b4283308c248c2d48bc9ec0bf5ee8a20b97c171c223c23a105d89"),
+    # The other three dispatch calls select distinct tables.
+    0xEE9560: ((378, 1935, 25), "ca9cd23d1ac5f7e79d94f1ba0210d5acfc76687867a34c7dfdeacad0213b278c"),
+    0xEEA9F0: ((851,), "1231338abee15549d7874f59e99e6fe06ae5aabdcefcd5f9806e7b66ab05a988"),
+    0xEF5120: ((7564,), "079e54aeeff9e4e746f2f8470aa386b5310ef358203263a7e1b68f4c3dbd18db"),
+    0xEF6EB0: ((12680,), "867d8b4d7169cd0edac9180e3ed438173182765b07665ed408f430d01d30ef3f"),
+    0xEE90C0: ((216,), "86c54456c1d15213f2b434c75cf37205bdfe820dd85e955d70f3be91df485219"),
+}
+
+
+def option_seventh_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": OPTION_SEVENTH_POLICY},
+         "rebuilt": {"export": name, "boundary": OPTION_SEVENTH_POLICY}}
+        for name, (rva, size, _) in OPTION_SEVENTH.items()
+    ]
+
+
+def option_seventh_owners(image):
+    table, count, table_hash = OPTION_SEVENTH_TABLE
+    aliases, length, alias_hash = OPTION_SEVENTH_ALIASES
+    for start, n in ((table, 72 * count), (aliases, 4 * length)):
+        require(not any(s["exec"] and s["va"] <= image.base + start < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable option data")
+    raw = image.span(image.offset(image.base + table, 72 * count), 72 * count)
+    keys = [struct.unpack_from("<I", raw, i * 72)[0] for i in range(count)]
+    require(count == 30 and keys == sorted(set(keys)) and keys[-1] == 65535 and sha(raw) == table_hash,
+            "Unexpected option table")
+    mapping = image.span(image.offset(image.base + aliases, 4 * length), 4 * length)
+    require(length == 22 and sha(mapping) == alias_hash, "Changed option aliases")
+    owners = {}
+    selected = set()
+    for entry, size, rows in OPTION_SEVENTH.values():
+        for index, key in rows:
+            require(0 <= index < count and keys[index] == key, "Wrong option key")
+            owners[table + index * 72 + 16] = entry
+            selected.add(key)
+    require(len(owners) == 4 and len(selected) == 4, "Duplicate option owner")
+    for source, target in struct.iter_unpack("<Hh", mapping):
+        require(source not in selected and target not in selected, "Remapped option key")
+    slots = set()
+    for i in range(count):
+        for j in range(16, 72, 8):
+            pos = i * 72 + j
+            value, = struct.unpack_from("<Q", raw, pos)
+            if value:
+                image.offset(value, 1, executable=True)
+                slots.add(table + pos)
+    for site, width in image.relocations:
+        pos = site - image.base
+        require(width == 8 and not (aliases - 8 < pos < aliases + 4 * length), "Option alias relocation")
+        if table - 8 < pos < table + len(raw):
+            require(pos in slots, "Unexpected option row relocation")
+            slots.remove(pos)
+        target = image.unpack("Q", image.offset(site, 8))[0] - image.base
+        if any(start <= target < (start + size + 15) & ~15 for start, size, _ in OPTION_SEVENTH.values()):
+            require(owners.pop(pos, None) == target, "Wrong, aliased or interior option owner")
+    require(not owners and not slots, "Missing option relocation")
+
+
+def option_seventh_entries(image):
+    verify_witnesses(image, OPTION_SEVENTH_CALLERS)
+    option_seventh_owners(image)
+    for site, target in ((0xEF05DF, 0xEE91A0), (0xEE91EE, 0x22D840), (0xEE9303, 0xEE5FE0),
+                         (0xEE9BEE, 0xEE5FE0), (0xEEABC5, 0xEE5FE0), (0xEF6B8D, 0xEE5FE0),
+                         (0xEF96BF, 0xEF5120), (0xEF5A63, 0xEE90C0), (0xEF5A96, 0xEE90C0)):
+        require_call(image, site, target)
+    for site, target, header in ((0xEE91DF, OPTION_SEVENTH_ALIASES[0], (0x48, 0x8D, 0x15)),
+                                 (0xEE91FC, OPTION_SEVENTH_TABLE[0], (0x4C, 0x8D, 0x0D))):
+        rex, op, mode, delta = read_instruction(image, site, "3Bi")
+        require((rex, op, mode) == header and site + 7 + delta == target, "Wrong option lookup")
+    # Argument six of the lookup becomes seven for both subsequent calls.
+    require(read_instruction(image, 0xEF05D5, "5B") == (0x44, 0x89, 0x74, 0x24, 0x28) and
+            read_instruction(image, 0xEE92E7, "3BI") == (0x8B, 0x84, 0x24, 0xB8) and
+            read_instruction(image, 0xEE92EE, "4B") == (0x89, 0x44, 0x24, 0x30) and
+            read_instruction(image, 0xEE67AE, "2BI") == (0x8B, 0x8D, 0xDC0), "Wrong option argument source")
+    require(read_instruction(image, 0xEE92A2, "5B") == (0x48, 0x89, 0x7C, 0x24, 0x68) and
+            read_instruction(image, 0xEE600B, "3BI") == (0x48, 0x8B, 0x9D, 0xDF8) and
+            read_instruction(image, 0xEE603B, "4B") == (0x48, 0x89, 0x5D, 0xB8) and
+            read_instruction(image, 0xEE674A, "4B") == (0x48, 0x8B, 0x75, 0xB8) and
+            read_instruction(image, 0xEE674E, "4B") == (0x48, 0x8B, 0x46, 16), "Wrong option row or field")
+    # Arguments 5 through 15. Two words and two pointers interrupt the dwords.
+    sites = (0xEE67C7, 0xEE67BF, 0xEE67B4, 0xEE67AA, 0xEE679F, 0xEE6794,
+             0xEE678A, 0xEE6780, 0xEE6778, 0xEE6773, 0xEE6768)
+    for number, site in enumerate(sites, 5):
+        prefix = {5: (0x44,), 6: (0x66,), 9: (0x66,), 13: (0x48,), 14: (0x48,)}.get(number, ())
+        register = {5: 0x64, 14: 0x74}.get(number, 0x4C)
+        expected = (*prefix, 0x89, register, 0x24, 8 * (number - 1))
+        require(read_instruction(image, site, f"{len(expected)}B") == expected, "Wrong option argument layout")
+    require(read_instruction(image, 0xEE67CC, "2B") == (0xFF, 0xD0) and
+            read_instruction(image, 0xEE67CE, "3B") == (0x89, 0x45, 0x88) and
+            read_instruction(image, 0xEE67D3, "4B") == (0x85, 0xC0, 0x0F, 0x85), "Wrong option result use")
+
+
+def check_option_seventh_flow(code):
+    require(len(code) in (10, 14), "Unexpected option predicate size")
+    clear, cmp_op, mode, base, slot = struct.unpack_from("<H4B", code)
+    expected = (0x39, 0x44) if len(code) == 10 else (0x81, 0x7C)
+    require(clear == 0xC033 and (cmp_op, mode) == expected and (base, slot) == (0x24, 0x38),
+            "Expected comparison of the seventh dword argument")
+    op, condition, result, ret = struct.unpack_from("<4B", code, len(code) - 4)
+    require(op == 0x0F and condition in (0x94, 0x95) and result == 0xC0 and ret == 0xC3,
+            "Expected zero-extended equality result")
+
+
+def option_seventh_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    option_seventh_entries(image)
+    return {name: singleton_body(image, image.base + rva, (name, rva, size), OPTION_SEVENTH_POLICY,
+                                 "pe-option-seventh", check_option_seventh_flow, original=True)
+            for name, (rva, size, _) in OPTION_SEVENTH.items()}
+
+
+def compare_option_seventh(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(OPTION_SEVENTH), "Wrong option predicate exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected option code sections")
+    bodies = read_predicate_object(obj, OPTION_SEVENTH)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Option predicate layout")
+        size = OPTION_SEVENTH[name][1]
+        right = singleton_body(output, start, (name, start - output.base, size), OPTION_SEVENTH_POLICY,
+                               None, check_option_seventh_flow, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked option predicates disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected option code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in OPTION_SEVENTH]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -2580,6 +2735,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         CHAIN_POLICY: (chain_originals, compare_chain),
         COLUMN_POLICY: (column_originals, compare_column),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
+        OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         SKILL_RANGE_POLICY: (skill_range_originals, compare_skill_range),
     }
     if policy in callbacks_by_policy:
