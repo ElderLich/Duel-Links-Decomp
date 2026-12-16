@@ -226,7 +226,7 @@ def attribution(items):
     for item in items:
         note = "Verified work with no recorded attribution." if item["id"] == "unknown" else "Explicitly recorded attribution."
         share = item["body_bytes"] / total * 100 if total else 0
-        result.append(f'<div class="attribution-row"><div><div class="attribution-name">{esc(item["label"])}</div><p class="attribution-role">{note}</p></div><div class="attribution-count">{count(item["units"])} fn · {count(item["body_bytes"])} B</div><div class="attribution-bar" aria-hidden="true"><span style="width:{share:g}%"></span></div></div>')
+        result.append(f'<div class="attribution-row"><div><div class="attribution-name">{esc(item["label"])}</div><p class="attribution-role">{note}</p></div><div class="attribution-count">{count(item["units"])} functions · {count(item["body_bytes"])} bytes</div><div class="attribution-bar" aria-hidden="true"><span style="width:{share:g}%"></span></div></div>')
     return ''.join(result)
 
 
@@ -276,7 +276,7 @@ def prerender(fragment, progress, dashboard):
         "scope-map-note": f'{count(scope["enrolled_units"])} measured functions · {count(scope["enrolled_body_bytes"])} enrolled body bytes. Areas represent the enrolled scope only; the complete engine remains unmeasured.',
         "scope-table": table("Enrolled function boundaries; this is not a complete engine inventory.", ["Function", "Target", "Body bytes", "State", "Source"], [[u["name"],u["target"],u["body_bytes"],state(u["status"])[1],u["source"]] for u in dashboard["size_map"]], [u["id"] for u in dashboard["size_map"]]),
         "contributor-list": contributor_table(dashboard["contributors"]), "model-list": attribution(dashboard["models"]),
-        "attribution-note": "Tool assistance is shown separately. It adds no extra matches or bytes to the leaderboard.",
+        "attribution-note": "Assisted with C++ reconstruction and verification. These are the same matches credited to the contributor.",
         "dashboard-status": f'Published integration · {esc(dashboard["integration"]["completed_at"][:10])}. Full enrolled scope passed locally; public CI checks consistency.',
     }
     for identity, content in values.items():

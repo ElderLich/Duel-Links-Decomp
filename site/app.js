@@ -355,7 +355,7 @@
       const row = element("div", "attribution-row");
       const name = element("div");
       name.append(element("div", "attribution-name", item.label), element("p", "attribution-role", item.id === "unknown" ? "Verified work with no recorded attribution." : `${count(item.units)} verified ${item.units === 1 ? "function" : "functions"}`));
-      const amount = element("div", "attribution-count", `${count(item.units)} fn · ${count(item.body_bytes)} B`);
+      const amount = element("div", "attribution-count", `${count(item.units)} functions · ${count(item.body_bytes)} bytes`);
       const track = element("div", "attribution-bar");
       track.setAttribute("aria-hidden", "true");
       const fill = element("span");
@@ -381,7 +381,7 @@
     renderAttribution(dashboard.contributors, $("contributor-list"), "contributor");
     renderAttribution(dashboard.models, $("model-list"), "model or tool");
     const unknown = dashboard.models.find((item) => item.id === "unknown");
-    setText("attribution-note", unknown ? "Some matches have no recorded tool." : "Tool assistance is shown separately. It adds no extra matches or bytes to the leaderboard.");
+    setText("attribution-note", unknown ? "Some matches have no recorded tool." : "Assisted with C++ reconstruction and verification. These are the same matches credited to the contributor.");
     if ($("roadmap") && dashboard.milestones.length) {
       $("roadmap").querySelector(".milestone-log")?.remove();
       const log = element("div", "milestone-log");

@@ -412,6 +412,8 @@ body:before {
 .credit-context a { margin-top:18px }
 .credit-context .attribution-row { padding:0; margin:0 0 15px; border:0; grid-template-columns:1fr auto; align-items:center; gap:10px }
 .credit-context .attribution-role { display:none }
+.credit-context .attribution-row { display:flex; flex-direction:column; align-items:flex-start; gap:4px }
+.credit-context .attribution-bar { width:100%; margin-top:12px }
 .credit-context .attribution-count { font:500 1rem/1.5 var(--mono); color:#c7bcff; white-space:normal; text-align:right }
 .credit-context .attribution-bar { height:6px }
 @media(max-width:760px) {

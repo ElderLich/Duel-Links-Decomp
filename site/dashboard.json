@@ -62,7 +62,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:DLL_DuelGetBackupSize",
@@ -74,7 +74,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:DLL_GetRevision",
@@ -86,7 +86,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:choiceFlagSet",
@@ -98,7 +98,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:clearEventData",
@@ -110,7 +110,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:differentPosition",
@@ -122,7 +122,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event18FlagClear",
@@ -134,7 +134,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event24",
@@ -146,7 +146,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event26",
@@ -158,7 +158,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event28SamePlayer",
@@ -170,7 +170,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event36Or38",
@@ -182,7 +182,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event41Card8139",
@@ -194,7 +194,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:event8",
@@ -206,7 +206,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:eventDataBitOne",
@@ -218,7 +218,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:noOtherContext",
@@ -230,7 +230,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:opponentMonsterSlot",
@@ -242,7 +242,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:opposingEvent7To9",
@@ -254,7 +254,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:positionAboveFour",
@@ -266,7 +266,7 @@
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
-      "model": "Codex"
+      "model": "OpenAI Codex · 6.3 Astra"
     }
   ],
   "daily_trend": [
@@ -434,8 +434,8 @@
   ],
   "models": [
     {
-      "id": "616efbe96852d8c9",
-      "label": "Codex",
+      "id": "1463e8c00b6ea60d",
+      "label": "OpenAI Codex · 6.3 Astra",
       "units": 18,
       "body_bytes": 422
     }

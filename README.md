@@ -20,6 +20,8 @@ Browse the [C++ source](Source/), [matching rules](docs/MatchingPolicy.md) or [a
 
 ## Credits
 
+**ElderLich** leads the project. **OpenAI Codex** assisted with C++ reconstruction, verification and the progress site. The project credits this work under **6.3 Astra**. [View contributor credits](https://elderlich.github.io/Duel-Links-Decomp/progress/contributors/).
+
 The workflow builds on [Momus Digital’s Fallout 3 decompilation](https://github.com/momusdigital/f3_decomp) and its [New Vegas predecessor](https://www.fnvdecomp.com/). The [Fallout 3](https://f3decomp.com/) and [Fallout 4](https://f4decomp.com/) reports inspired the dashboard. Our [source standards](https://elderlich.github.io/Duel-Links-Decomp/standards/) adapt the [Fallout 4 checklist](https://f4decomp.com/standards) for Duel Links.
 
 Independent fan research. Yu-Gi-Oh! and Duel Links belong to their respective rights holders. This project is unaffiliated with Konami.
