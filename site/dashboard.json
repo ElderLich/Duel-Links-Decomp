@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T110355Z-6daf7ce363f34d81b74a55ac2938a4cf",
-    "completed_at": "2026-12-16T11:03:59.871313Z",
+    "id": "20261216T111545Z-ef7e56bca8014820a3a68cfe8b621cdb",
+    "completed_at": "2026-12-16T11:15:49.463267Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "c4393138e3bcba3486dcc13e79efe563772fff8d001c8b7bbc9940196413c570"
+    "snapshot_sha256": "e8c2b64d86821a9527f5a08a298b18d92729891f6ba662b4727f0fccae79857d"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 6,
-    "enrolled_body_bytes": 36,
-    "integrated_units": 6,
-    "integrated_body_bytes": 36,
+    "enrolled_units": 21,
+    "enrolled_body_bytes": 440,
+    "integrated_units": 21,
+    "integrated_body_bytes": 440,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 3,
-      "enrolled_body_bytes": 18,
-      "integrated_units": 3,
-      "integrated_body_bytes": 18,
+      "enrolled_units": 18,
+      "enrolled_body_bytes": 422,
+      "integrated_units": 18,
+      "integrated_body_bytes": 422,
       "pending_units": 0,
       "pending_body_bytes": 0
     },
@@ -113,6 +113,186 @@
       "model": null
     },
     {
+      "id": "steam-27397970:choiceFlagSet",
+      "name": "choiceFlagSet",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdd8d70",
+      "body_bytes": 49,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:clearEventData",
+      "name": "clearEventData",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xe10af0",
+      "body_bytes": 13,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:differentPosition",
+      "name": "differentPosition",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdb3f50",
+      "body_bytes": 39,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event18FlagClear",
+      "name": "event18FlagClear",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0x73b3f0",
+      "body_bytes": 22,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event24",
+      "name": "event24",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdf9d70",
+      "body_bytes": 11,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event26",
+      "name": "event26",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdbbe50",
+      "body_bytes": 11,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event28SamePlayer",
+      "name": "event28SamePlayer",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdbc030",
+      "body_bytes": 31,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event36Or38",
+      "name": "event36Or38",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0x73bb10",
+      "body_bytes": 26,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event41Card8139",
+      "name": "event41Card8139",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0x7323b0",
+      "body_bytes": 72,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event8",
+      "name": "event8",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0x72b660",
+      "body_bytes": 11,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:eventDataBitOne",
+      "name": "eventDataBitOne",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xe03fd0",
+      "body_bytes": 9,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:noOtherContext",
+      "name": "noOtherContext",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdf9950",
+      "body_bytes": 9,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:opponentMonsterSlot",
+      "name": "opponentMonsterSlot",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0xdd3360",
+      "body_bytes": 38,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:opposingEvent7To9",
+      "name": "opposingEvent7To9",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0x702850",
+      "body_bytes": 52,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:positionAboveFour",
+      "name": "positionAboveFour",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "original_rva": "0x72ce40",
+      "body_bytes": 11,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
       "id": "steam-current:DLL_CardRareGetBufferSize",
       "name": "DLL_CardRareGetBufferSize",
       "target": "steam-current",
@@ -159,10 +339,10 @@
     },
     {
       "date": "2026-12-16",
-      "accepted_units": 3,
-      "accepted_body_bytes": 18,
-      "cumulative_units": 6,
-      "cumulative_body_bytes": 36
+      "accepted_units": 18,
+      "accepted_body_bytes": 422,
+      "cumulative_units": 21,
+      "cumulative_body_bytes": 440
     }
   ],
   "size_map": [
@@ -188,6 +368,126 @@
       "target": "steam-27397970",
       "source": "Source/steam_27397970/revision.cpp",
       "body_bytes": 6,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:choiceFlagSet",
+      "name": "choiceFlagSet",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 49,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:clearEventData",
+      "name": "clearEventData",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 13,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:differentPosition",
+      "name": "differentPosition",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 39,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event18FlagClear",
+      "name": "event18FlagClear",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 22,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event24",
+      "name": "event24",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 11,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event26",
+      "name": "event26",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 11,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event28SamePlayer",
+      "name": "event28SamePlayer",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 31,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event36Or38",
+      "name": "event36Or38",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 26,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event41Card8139",
+      "name": "event41Card8139",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 72,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event8",
+      "name": "event8",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 11,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:eventDataBitOne",
+      "name": "eventDataBitOne",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 9,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:noOtherContext",
+      "name": "noOtherContext",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 9,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:opponentMonsterSlot",
+      "name": "opponentMonsterSlot",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 38,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:opposingEvent7To9",
+      "name": "opposingEvent7To9",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 52,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:positionAboveFour",
+      "name": "positionAboveFour",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 11,
       "status": "integrated"
     },
     {
@@ -219,16 +519,16 @@
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 6,
-      "body_bytes": 36
+      "units": 21,
+      "body_bytes": 440
     }
   ],
   "models": [
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 6,
-      "body_bytes": 36
+      "units": 21,
+      "body_bytes": 440
     }
   ],
   "milestones": [
@@ -236,8 +536,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-16",
       "label": "All enrolled units rebuilt and matched",
-      "units": 6,
-      "body_bytes": 36
+      "units": 21,
+      "body_bytes": 440
     }
   ],
   "limitations": [
