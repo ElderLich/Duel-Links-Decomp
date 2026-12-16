@@ -135,6 +135,7 @@ MATCH_FAMILIES = {
     "skill-range-x64-v1": "Skill range check",
     "option-seventh-x64-v1": "Option argument check",
     "position-score-x64-v1": "Position score check",
+    "position-column-helper-x64-v1": "Column helper check",
     "activation-context-x64-v1": "Two-context check",
 }
 
