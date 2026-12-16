@@ -844,6 +844,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:equals6210",
+      "name": "equals6210",
+      "target": "steam-27397970",
+      "original_rva": "0x724f80",
+      "body_bytes": 12,
+      "body_sha256": "a8b88007d4acf9a392cc90bb75eb02a6b9e573f90e9ff4363c4308a0d9fe649d",
+      "boundary": "chain-id-x64-v1",
+      "source": "Source/steam_27397970/chain_id.cpp",
+      "recipe": "config/recipes/steam_27397970_chain_id.local.json",
+      "recipe_template": "config/recipes/steam_27397970_chain_id.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "523bb93508fd1f46a9b10325362d549ea7259118c32ca58d9b1b3d02159ae51e",
+        "recorded_at": "2026-12-16T16:37:08.629584Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
