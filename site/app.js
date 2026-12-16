@@ -338,9 +338,16 @@
     }
     if (kind === "contributor") {
       let rank = 0;
-      const rows = [...items].sort((a,b) => (a.id === "unknown") - (b.id === "unknown") || b.body_bytes-a.body_bytes).map((item) => [item.id === "unknown" ? "—" : ++rank,item.label,item.units,item.body_bytes]);
-      holder.append(publicTable("Contributors credited by accepted body bytes. Unrecorded authorship is not ranked.",["Rank","Contributor","Functions","Bytes"],rows));
-      holder.append(element("p","unranked-note","Only explicitly recorded contributors receive a rank. Unknown authorship is not assigned to a person."));
+      for (const item of [...items].sort((a,b) => (a.id === "unknown") - (b.id === "unknown") || b.body_bytes-a.body_bytes || a.label.localeCompare(b.label))) {
+        const card = element("div", "credit-row");
+        card.append(element("span", "rank-medal", item.id === "unknown" ? "—" : "#"+(++rank)));
+        for (const [label, value, style] of [["Contributor",item.label,"credit-name"],["Functions",count(item.units),""],["Matched bytes",count(item.body_bytes),""]]) {
+          const field = element("div", style);
+          field.append(element("small", "", label), element("strong", "", value));
+          card.append(field);
+        }
+        holder.append(card);
+      }
       return;
     }
     const total = items.reduce((sum, item) => sum + item.body_bytes, 0);
@@ -374,7 +381,7 @@
     renderAttribution(dashboard.contributors, $("contributor-list"), "contributor");
     renderAttribution(dashboard.models, $("model-list"), "model or tool");
     const unknown = dashboard.models.find((item) => item.id === "unknown");
-    setText("attribution-note", unknown ? `${count(unknown.units)} verified ${unknown.units === 1 ? "function has" : "functions have"} no recorded model attribution. Unknown is a disclosure, not a model family.` : "Model and tool credit comes from explicit contribution records. Bytes measure accepted output, not model quality.");
+    setText("attribution-note", unknown ? "Some matches have no recorded tool." : "Tool assistance is shown separately. It adds no extra matches or bytes to the leaderboard.");
     if ($("roadmap") && dashboard.milestones.length) {
       $("roadmap").querySelector(".milestone-log")?.remove();
       const log = element("div", "milestone-log");

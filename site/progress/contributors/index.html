@@ -7,8 +7,8 @@
   <meta name="description" content="Recorded contribution and model attribution, including explicitly unrecorded authorship.">
   <title>Leaderboard · Duel Links Native Decompilation</title>
   <link rel="icon" href="../../mark.svg?v=9a384636836e" type="image/svg+xml">
-  <link rel="stylesheet" href="../../style.css?v=ce293892d832">
-  <script src="../../app.js?v=e275867f6a6b" defer></script>
+  <link rel="stylesheet" href="../../style.css?v=4554f4d16344">
+  <script src="../../app.js?v=d4331a429342" defer></script>
 </head>
 <body class="page-contributors">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,10 +19,23 @@
   <main id="main" class="page-main">
     <nav class="breadcrumbs section-shell" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../progress/">Progress</a><span aria-hidden="true">/</span><span aria-current="page">Leaderboard</span></nav>
     <section id="contributors" class="section-shell content-section report-section contributors-section" aria-labelledby="contributors-title">
-      <div class="section-heading"><div><span class="eyebrow">The research report / Contributors &amp; tools</span><h1 id="contributors-title">Contributor leaderboard</h1></div><p>Contribution credit follows recorded attribution. Missing authorship stays unassigned; a model is never guessed from the code.</p></div>
-      <div class="report-grid"><article class="report-panel contributors-panel"><div class="panel-heading"><div><span class="eyebrow">People</span><h3>Verified contributions</h3></div><span class="panel-mark" aria-hidden="true">♧</span></div><div id="contributor-list" class="table-scroll"><table class="report-table"><caption>Verified contribution totals. Unrecorded authorship is shown without a rank.</caption><thead><tr><th scope="col">Rank</th><th scope="col">Contributor</th><th scope="col">Functions</th><th scope="col">Body bytes</th></tr></thead><tbody><tr><td class="number">1</td><td>ElderLich</td><td class="number">18</td><td class="number">422</td></tr></tbody></table></div><p class="chart-note">Verified matches only. Research, review and tooling may be acknowledged separately.</p></article><article class="report-panel model-panel"><div class="panel-heading"><div><span class="eyebrow">Models &amp; tools</span><h3>Model contributions</h3></div><span class="panel-mark" aria-hidden="true">⌘</span></div><div id="model-list"><div class="attribution-row"><div><div class="attribution-name">Codex</div><p class="attribution-role">Explicitly recorded attribution.</p></div><div class="attribution-count">18 fn · 422 B</div><div class="attribution-bar" aria-hidden="true"><span style="width:100%"></span></div></div></div><p id="attribution-note" class="chart-note">Model and tool credit requires explicit records. Unknown attribution is never inferred from the source code.</p></article></div>
-      <aside class="telemetry-note" aria-label="Telemetry availability"><div><span class="eyebrow">Research telemetry</span><p>Publish what is recorded.<br>Leave the rest unknown.</p></div><dl><div><dt>Visitors</dt><dd>Not collected</dd></div><div><dt>Token usage</dt><dd>Not collected</dd></div><div><dt>Project costs</dt><dd>Not collected</dd></div></dl></aside>
-    </section>
+  <div class="section-heading"><div><span class="eyebrow">Steam 27397970 / Credits</span><h1 id="contributors-title">Contributor leaderboard</h1></div>
+  <p>Ranked by verified function bytes in the current Steam build.</p></div>
+  <div id="contributor-list" class="credits"><div class="credit-row"><span class="rank-medal">#1</span>
+            <div class="credit-name"><small>Contributor</small><strong>ElderLich</strong></div>
+            <div><small>Functions</small><strong>18</strong></div>
+            <div><small>Matched bytes</small><strong>422</strong></div></div></div>
+  <div class="credit-context">
+    <article><span class="eyebrow">How credit works</span><h3>One match, one credit</h3>
+      <p>Each contribution links to an accepted C++ function. Rebuilding the same function keeps its original credit.</p>
+      <a class="text-link" href="../../progress/matches/">Browse verified matches →</a>
+    </article>
+    <article><span class="eyebrow">Development tools</span><div id="model-list"><div class="attribution-row"><div><div class="attribution-name">Codex</div><p class="attribution-role">Explicitly recorded attribution.</p></div><div class="attribution-count">18 fn · 422 B</div><div class="attribution-bar" aria-hidden="true"><span style="width:100%"></span></div></div></div>
+      <p id="attribution-note">Tool assistance is shown separately. It adds no extra matches or bytes to the leaderboard.</p>
+    </article>
+  </div>
+  <div class="guide-footer"><p>Want to contribute a function or help verify a result?</p><a class="text-link" href="../../join/">Read the contribution guide →</a></div>
+</section>
 
 
     <noscript><p class="section-shell static-data-note">This page includes the published snapshot. Enable JavaScript for filters and interactive charts, or inspect the <a href="../../progress.json">match data</a> and <a href="../../dashboard.json">dashboard data</a>.</p></noscript>

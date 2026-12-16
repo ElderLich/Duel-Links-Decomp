@@ -234,13 +234,14 @@ def contributor_table(items):
     rank = 0
     rows = []
     for item in sorted(items, key=lambda item: (item["id"] == "unknown", -item["body_bytes"], item["label"])):
-        if item["id"] == "unknown":
-            position = "—"
-        else:
+        if item["id"] != "unknown":
             rank += 1
-            position = rank
-        rows.append([position, item["label"], item["units"], item["body_bytes"]])
-    return table("Verified contribution totals. Unrecorded authorship is shown without a rank.", ["Rank", "Contributor", "Functions", "Body bytes"], rows)
+        place = "—" if item["id"] == "unknown" else "#" + str(rank)
+        rows.append(f'''<div class="credit-row"><span class="rank-medal">{place}</span>
+            <div class="credit-name"><small>Contributor</small><strong>{esc(item['label'])}</strong></div>
+            <div><small>Functions</small><strong>{count(item['units'])}</strong></div>
+            <div><small>Matched bytes</small><strong>{count(item['body_bytes'])}</strong></div></div>''')
+    return ''.join(rows) or '<p>No contributor credits yet.</p>'
 
 
 def milestone_log(dashboard):
@@ -275,7 +276,7 @@ def prerender(fragment, progress, dashboard):
         "scope-map-note": f'{count(scope["enrolled_units"])} measured functions · {count(scope["enrolled_body_bytes"])} enrolled body bytes. Areas represent the enrolled scope only; the complete engine remains unmeasured.',
         "scope-table": table("Enrolled function boundaries; this is not a complete engine inventory.", ["Function", "Target", "Body bytes", "State", "Source"], [[u["name"],u["target"],u["body_bytes"],state(u["status"])[1],u["source"]] for u in dashboard["size_map"]], [u["id"] for u in dashboard["size_map"]]),
         "contributor-list": contributor_table(dashboard["contributors"]), "model-list": attribution(dashboard["models"]),
-        "attribution-note": "Model and tool credit requires explicit records. Unknown attribution is never inferred from the source code.",
+        "attribution-note": "Tool assistance is shown separately. It adds no extra matches or bytes to the leaderboard.",
         "dashboard-status": f'Published integration · {esc(dashboard["integration"]["completed_at"][:10])}. Full enrolled scope passed locally; public CI checks consistency.',
     }
     for identity, content in values.items():

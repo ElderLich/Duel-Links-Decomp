@@ -43,10 +43,20 @@
 
 <!-- fragment:contributors -->
 <section id="contributors" class="section-shell content-section report-section contributors-section" aria-labelledby="contributors-title">
-      <div class="section-heading"><div><span class="eyebrow">The research report / Contributors &amp; tools</span><h2 id="contributors-title">Contributor leaderboard</h2></div><p>Contribution credit follows recorded attribution. Missing authorship stays unassigned; a model is never guessed from the code.</p></div>
-      <div class="report-grid"><article class="report-panel contributors-panel"><div class="panel-heading"><div><span class="eyebrow">People</span><h3>Verified contributions</h3></div><span class="panel-mark" aria-hidden="true">♧</span></div><div id="contributor-list" class="table-scroll"><p class="report-placeholder">Loading contribution records…</p></div><p class="chart-note">Verified matches only. Research, review and tooling may be acknowledged separately.</p></article><article class="report-panel model-panel"><div class="panel-heading"><div><span class="eyebrow">Models &amp; tools</span><h3>Model contributions</h3></div><span class="panel-mark" aria-hidden="true">⌘</span></div><div id="model-list"><p class="report-placeholder">Loading attribution records…</p></div><p id="attribution-note" class="chart-note">A verified match can exist without a recorded model or tool attribution.</p></article></div>
-      <aside class="telemetry-note" aria-label="Telemetry availability"><div><span class="eyebrow">Research telemetry</span><p>Publish what is recorded.<br>Leave the rest unknown.</p></div><dl><div><dt>Visitors</dt><dd>Not collected</dd></div><div><dt>Token usage</dt><dd>Not collected</dd></div><div><dt>Project costs</dt><dd>Not collected</dd></div></dl></aside>
-    </section>
+  <div class="section-heading"><div><span class="eyebrow">Steam 27397970 / Credits</span><h2 id="contributors-title">Contributor leaderboard</h2></div>
+  <p>Ranked by verified function bytes in the current Steam build.</p></div>
+  <div id="contributor-list" class="credits"><p>Verified contributors</p></div>
+  <div class="credit-context">
+    <article><span class="eyebrow">How credit works</span><h3>One match, one credit</h3>
+      <p>Each contribution links to an accepted C++ function. Rebuilding the same function keeps its original credit.</p>
+      <a class="text-link" href="{{ROOT}}progress/matches/">Browse verified matches →</a>
+    </article>
+    <article><span class="eyebrow">Development tools</span><div id="model-list"><p>Recorded assistance</p></div>
+      <p id="attribution-note">Tool assistance is tracked separately.</p>
+    </article>
+  </div>
+  <div class="guide-footer"><p>Want to contribute a function or help verify a result?</p><a class="text-link" href="{{ROOT}}join/">Read the contribution guide →</a></div>
+</section>
 
 <!-- fragment:method -->
 <section id="method" class="section-shell content-section">
