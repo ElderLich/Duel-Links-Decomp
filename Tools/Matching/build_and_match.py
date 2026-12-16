@@ -345,7 +345,8 @@ def recipe_policy(recipe: dict) -> str:
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
     for policy, manifest, source in ((CHAIN_POLICY, chain_manifest, CHAIN_SOURCE),
-                                     (COLUMN_POLICY, column_manifest, COLUMN_SOURCE)):
+                                     (COLUMN_POLICY, column_manifest, COLUMN_SOURCE),
+                                     (SKILL_RANGE_POLICY, skill_range_manifest, SKILL_RANGE_SOURCE)):
         if policy in sides:
             if (recipe.get("target") != ACTIVATION_TARGET or functions != manifest()
                     or recipe.get("inputs") != [source] or type(functions[0]["original"]["size"]) is not int):
@@ -2169,6 +2170,120 @@ def compare_field_ids(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in FIELD_IDS]
 
 
+# One predicate used by both the seven-position and the distinct-card visitors.
+SKILL_RANGE_POLICY = "skill-range-x64-v1"
+SKILL_RANGE_SOURCE = "Source/steam_27397970/skill_range.cpp"
+SKILL_RANGE_UNIT = ("range11189Or10457", 0x288F0, 28)
+SKILL_RANGE_ROWS = (19, 22, 58, 75, 140, 478, 570, 951, 953, 954, 955, 991, 1130)
+SKILL_RANGE_CALLERS = {
+    0xC490: ((389,), "9ba1d00ccdbdb80fa0df042efe8283c7967a26d6e64bccee83d4ed3f25595277"),
+    0x53940: ((1476,), "1bbc8203f5d592e9675f2c39e9ab63c16bda8b2c68ec02ba4ded038fddc3b4c4"),
+    0x39F80: ((592,), "d9351199a80eb5afc49703d68c6f61803c21cde8e4ef55fa8e779abf0278f295"),
+    0x1610: ((225,), "99ddaf480f650467c8541d384805e0f0f4b57c986372055b23d1ad1cb2d27ec7"),
+    0x22D840: ((107,), "726edfac2f1240400f4b715f11cef2f602b5867c211c01830601f8917818f1f1"),
+    0x3B930: ((763,), "e139f35cd01785ffc06dcb5ad2e0134ac604d5f76e4694fe1caddcd41e0d2326"),
+    0x3BDF0: ((162,), "fe7c04993b8962a9b8973be3d018b6560ba4b71a4f10558a537a559a5343e5b4"),
+    0x2FE1B0: ((345,), "fb36483986f5db444eb932c1c38873d89bdc5d29dc63643abb85784bac0a38aa"),
+    0x1F3B20: ((137,), "2dc6a593cb6545bea8695c232890bfc9163ab5d6d5d78a38d2c04ae9d4a2d102"),
+}
+
+
+def skill_range_manifest():
+    return singleton_manifest(SKILL_RANGE_UNIT, SKILL_RANGE_POLICY)
+
+
+def skill_range_owners(image):
+    """Distinguish the one field owner from every alias of the deck wrapper."""
+    table, count, _ = FIELD_ID_TABLE
+    _, entry, size = SKILL_RANGE_UNIT
+    require(count > 1130, "Short skill table")
+    expected = {table + 32 * row + 8: 0x53940 for row in SKILL_RANGE_ROWS}
+    expected[table + 32 * 1129] = 0x1F3B20
+    spans = ((entry, (entry + size + 15) & ~15), (0x53940, 0x53F10), (0x1F3B20, 0x1F3BB0))
+    for site, width in image.relocations:
+        require(width == 8, "Unexpected skill relocation")
+        target = image.unpack("Q", image.offset(site, 8))[0] - image.base
+        if any(start <= target < end for start, end in spans):
+            require(expected.pop(site - image.base, None) == target, "Wrong, aliased or interior skill owner")
+    require(not expected, "Missing skill owner")
+    for site, header in ((0x53BE7, (0x4C, 0x8D, 0x35)), (0x1F3B7E, (0x48, 0x8D, 0x15))):
+        rex, op, mode, delta = read_instruction(image, site, "3Bi")
+        require((rex, op, mode) == header and site + 7 + delta == entry, "Wrong skill predicate address")
+
+
+def skill_range_switch(image):
+    # The upper group uses one byte per skill and seven possible destinations.
+    # The lower group branches directly to its own initializers.
+    require(read_instruction(image, 0x53B8A, "I") == (0x53E50,) and
+            read_instruction(image, 0x53B92, "I") == (0x53E34,), "Changed skill switch addresses")
+    branches = read_instruction(image, 0x53E34, "7I")
+    require(branches == (0x53B9B, 0x53BA9, 0x53BC2, 0x53BB7, 0x53BCE, 0x53BE7, 0x53DF6),
+            "Changed skill switch destinations")
+    keys = read_instruction(image, 0x53E50, "180B")
+    require(all(i < len(branches) for i in keys), "Invalid skill switch index")
+    active = {951 + n: branches[i] for n, i in enumerate(keys) if branches[i] != 0x53DF6}
+    require(active == dict(zip(SKILL_RANGE_ROWS[7:], branches[:6], strict=True)), "Wrong shared skill switch")
+
+
+def skill_range_entries(image):
+    # Reuse the unchanged skill table, alternate route and seven field paths.
+    # The replacement lookup must also miss this distinct predicate.
+    field_id_entries(image)
+    verify_witnesses(image, SKILL_RANGE_CALLERS)
+    skill_range_owners(image)
+    skill_range_switch(image)
+    for site in (*range(0x2474E0, 0x2475A8, 20), 0x2475AA):
+        delta, = read_instruction(image, site + 3, "i")
+        require(site + 7 + delta != SKILL_RANGE_UNIT[1], "Substituted skill predicate")
+    guard = image.base + 0x4ACC0
+    require(sha(image.span(image.offset(guard, 126, executable=True), 126)) ==
+            "487d2d5ebbbbce41107a32308f19a3dd61fc30eeea95e86c9276f8eb66058d2c", "Changed skill guard")
+    require(not any(a < guard + 126 and guard < a + w for a, w in image.unwind.items()), "Skill guard overlap")
+    for site, target in ((0x1F3B41, 0x4ACC0), (0x1F3B8D, 0x2B2670), (0x539B2, 0x2FE060),
+                         (0x53A12, 0x2FE060), (0x53BFB, 0x39F80), (0x39FA8, 0x2FE060),
+                         (0x3A073, 0x1610), (0x3A166, 0x1610), (0x53C11, 0x3B930),
+                         (0x53D0E, 0x2FE1B0), (0x53DA9, 0x3BDF0)):
+        require_call(image, site, target)
+    require(read_instruction(image, 0xC5D7, "I") == (FIELD_ID_TABLE[0] + 8,) and
+            read_instruction(image, 0xC5E7, "3B") == (0x41, 0xFF, 0xD1), "Wrong deck dispatcher")
+    require(read_instruction(image, 0x53BEE, "3B") == (0x49, 0x8B, 0xFE) and
+            read_instruction(image, 0x53BF1, "BI") == (0xBB, 4) and
+            read_instruction(image, 0x53BF6, "3B") == (0x48, 0x8B, 0xD7) and
+            read_instruction(image, 0x39F9B, "3B") == (0x4C, 0x8B, 0xD2), "Wrong distinct-card arguments")
+    # The count can fall back to the ordinary list when the mode is zero.
+    # The second pass instead branches on the original tag result alone.
+    require(read_instruction(image, 0x39FBC, "2BI") == (0x39, 0xBD, 0x482C) and
+            read_instruction(image, 0x53C85, "I") == (1130,) and
+            read_instruction(image, 0x53C9B, "4B") == (0x49, 0x0F, 0x45, 0xFE), "Wrong deck follow-up")
+    for site in (0x3A02B, 0x3A128):
+        require(read_instruction(image, site, "3B") == (0x41, 0xFF, 0xD2), "Expected distinct-card call")
+    for site in (0x53CD5, 0x53D5B):
+        require(read_instruction(image, site, "4B") == (0xFF, 0xD7, 0x85, 0xC0), "Expected second-pass call")
+
+
+def check_skill_range_flow(code):
+    require(len(code) == 28, "Unexpected skill predicate size")
+    # A 32-bit LEA computes the offset. Unsigned JBE accepts four consecutive
+    # values. Both success edges lead to the same full-width return.
+    lea, _, compare, limit, branch, jump = struct.unpack_from("<HiHBBb", code)
+    require(lea == 0x818D and compare == 0xF883 and limit == 3 and branch == 0x76 and 11 + jump == 22,
+            "Expected unsigned skill range")
+    compare, _, branch, jump = struct.unpack_from("<HIBb", code, 11)
+    require(compare == 0xF981 and branch == 0x74 and 19 + jump == 22, "Expected separate ECX comparison")
+    clear, early, move, value, ret = struct.unpack_from("<HBBIB", code, 19)
+    require(clear == 0xC033 and early == ret == 0xC3 and move == 0xB8 and value == 1,
+            "Expected zero and one returns")
+
+
+def skill_range_originals(image):
+    return singleton_original(image, SKILL_RANGE_UNIT, SKILL_RANGE_POLICY, "pe-skill-range",
+                              check_skill_range_flow, skill_range_entries)
+
+
+def compare_skill_range(originals, output, obj):
+    return compare_singleton(originals, output, obj, SKILL_RANGE_UNIT, SKILL_RANGE_POLICY, check_skill_range_flow)
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -2465,6 +2580,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         CHAIN_POLICY: (chain_originals, compare_chain),
         COLUMN_POLICY: (column_originals, compare_column),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
+        SKILL_RANGE_POLICY: (skill_range_originals, compare_skill_range),
     }
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
