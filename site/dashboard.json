@@ -6,12 +6,12 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261117T190401Z-2c70e5a21cfa47fab440e8132eaded8f",
-    "completed_at": "2026-11-17T19:04:03.116307Z",
+    "id": "20261216T101533Z-e10e2416015348989c153fb108a1769f",
+    "completed_at": "2026-12-16T10:15:36.315654Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "4752a4cead1403b04877269c0afc7bd409d7cdeeafbed59c659a5651c473683b"
+    "snapshot_sha256": "3bc3a8a11b237c6756fca2d8b67f2abe33c9f69bae07177aaa258152ffe264a9"
   },
   "scope": {
     "inventory_complete": false,
@@ -155,7 +155,7 @@
   "milestones": [
     {
       "id": "full-enrolled-integration",
-      "date": "2026-11-17",
+      "date": "2026-12-16",
       "label": "All enrolled units rebuilt and matched",
       "units": 3,
       "body_bytes": 18

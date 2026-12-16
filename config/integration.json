@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "id": "20261117T190401Z-2c70e5a21cfa47fab440e8132eaded8f",
+  "id": "20261216T101533Z-e10e2416015348989c153fb108a1769f",
   "status": "passed",
-  "completed_at": "2026-11-17T19:04:03.116307Z",
+  "completed_at": "2026-12-16T10:15:36.315654Z",
   "verification": "local-native-full-enrolled-scope",
   "bindings": {
     "scope": {
@@ -81,7 +81,7 @@
           "bytes": 4011
         },
         "shape_sha256": "116ba2e7772347460be5dd1d18683e3e7dfeff6e4b1ef8f7c93809048480da2a",
-        "local_sha256": "75459f98c0d282b043c64cbb86a2e7897e17dc5cf6fe59fb8a7b333455b6adce"
+        "local_sha256": "ce51c6f0095c14ba5da1c960e091240d1d1a54f8fc6bace2a624cc1ed879bf6f"
       },
       "tools": [
         {
@@ -167,8 +167,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ea22044b6834da4f3e37ec59268103309d7ca49ce59ce534c99afd16cb609fea",
-      "receipt_sha256": "a68559d12948f4e331001a402c872b1a6b50031d18591ee011b7069865c277c0"
+      "dependency_manifest_sha256": "b6f9bd554dcf90afd16cb4800e441056d92f0dfef1fbce8e6259989df7c86286",
+      "receipt_sha256": "b63248b2f718de7945d6f547a779f7988a34c6e7f4048f6acee968fffc11f88a"
     },
     {
       "id": "steam-current:DLL_DuelGetBackupSize",
@@ -204,7 +204,7 @@
           "bytes": 4011
         },
         "shape_sha256": "116ba2e7772347460be5dd1d18683e3e7dfeff6e4b1ef8f7c93809048480da2a",
-        "local_sha256": "75459f98c0d282b043c64cbb86a2e7897e17dc5cf6fe59fb8a7b333455b6adce"
+        "local_sha256": "ce51c6f0095c14ba5da1c960e091240d1d1a54f8fc6bace2a624cc1ed879bf6f"
       },
       "tools": [
         {
@@ -290,8 +290,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ea22044b6834da4f3e37ec59268103309d7ca49ce59ce534c99afd16cb609fea",
-      "receipt_sha256": "a68559d12948f4e331001a402c872b1a6b50031d18591ee011b7069865c277c0"
+      "dependency_manifest_sha256": "b6f9bd554dcf90afd16cb4800e441056d92f0dfef1fbce8e6259989df7c86286",
+      "receipt_sha256": "b63248b2f718de7945d6f547a779f7988a34c6e7f4048f6acee968fffc11f88a"
     },
     {
       "id": "steam-current:DLL_GetRevision",
@@ -332,7 +332,7 @@
           "bytes": 3722
         },
         "shape_sha256": "031a121e6322719a81ddbd5b705e903a222867c7ceaaeeb416b96df204ef7cfd",
-        "local_sha256": "7c3962977d990e9633d2cfffa2eb2287b6743cf1cc2c18de0e90b8c4f01996c4"
+        "local_sha256": "310cbb64e9c813030cbcdf2767e4c5692fad53ce5199e6a41956e05d325195a4"
       },
       "tools": [
         {
@@ -418,10 +418,10 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "100da6cfc55481e6a10b37bda7986285ec967c082f0e27ce06879e7329ab46b0",
-      "receipt_sha256": "9dcdfebe9b8fbc0cc2f55f67aba24c433dc52e2d196e4dd19d648969bb1f3cef"
+      "dependency_manifest_sha256": "bb4356e45fa7b9e3f8a42ba08dfa9c08a8bd7ebf94575836c813648a1607b7e5",
+      "receipt_sha256": "a0e3daa282028db58214fe48908dda0c97ed23600682b2d724533aa1dff271ce"
     }
   ],
-  "previous_integration_sha256": "2a070b75dd229a30ffb4d524ce350e303261d05ef04de3a55e5bdf67e3bd99e2",
-  "payload_sha256": "d2f4400ac2fba4151005b719b1680e2c5390a669361755537ce5548b01cd7033"
+  "previous_integration_sha256": "4752a4cead1403b04877269c0afc7bd409d7cdeeafbed59c659a5651c473683b",
+  "payload_sha256": "5e0e366fed668814ac7ff8ff968f4859c3b6d53121c30d0e4a1e91b7b3a38fb7"
 }
