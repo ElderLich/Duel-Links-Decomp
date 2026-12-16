@@ -174,3 +174,7 @@ body:before {
   .site-header .main-nav > a,.nav-dropdown>summary { font-size:clamp(10px,2.85vw,13px) }
   .site-header .main-nav > .nav-github { font-size:12px }
 }
+
+/* A long clone command scrolls inside its own panel on compact screens. */
+.join-terminal,.join-copy { min-width:0 }
+.join-cli pre { max-width:100% }
