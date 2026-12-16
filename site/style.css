@@ -178,3 +178,8 @@ body:before {
 /* A long clone command scrolls inside its own panel on compact screens. */
 .join-terminal,.join-copy { min-width:0 }
 .join-cli pre { max-width:100% }
+.artifact img:first-child { opacity:.65 }
+.artifact .puzzle {
+  position:absolute; width:64%; top:50%; left:50%; transform:translate(-50%,-50%);
+  filter:drop-shadow(0 13px 10px #000b) drop-shadow(0 0 16px #2c99ff66);
+}

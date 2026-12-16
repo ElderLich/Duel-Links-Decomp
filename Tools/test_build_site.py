@@ -197,8 +197,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(report["integration"]["completed_at"][:10], dates[0])
         accepted = [u["first_accepted_date"] or "Unknown" for u in report["units"] if u["status"] == "integrated"]
         self.assertEqual(sorted(accepted, reverse=True)[:5], dates[1:])
-        asset = next(value for _, _, value in page.urls if "relic.svg" in value)
-        self.assertEqual([self.builder.asset_hash(ROOT / "site/relic.svg")], parse_qs(urlsplit(asset).query)["v"])
+        for name in ("relic.svg", "millennium-puzzle.png"):
+            asset = next(value for _, _, value in page.urls if name in value)
+            self.assertEqual([self.builder.asset_hash(ROOT / "site" / name)], parse_qs(urlsplit(asset).query)["v"])
 
     def test_styles_and_runtime_use_current_content_hashes(self):
         for path, page in self.pages.items():

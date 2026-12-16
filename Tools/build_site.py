@@ -359,12 +359,13 @@ def render_pages(root=ROOT):
     layout = (site / "templates/layout.html").read_text(encoding="utf-8")
     common = {"CSS_HASH": asset_hash(site / "style.css"), "JS_HASH": asset_hash(site / "app.js"), "MARK_HASH": asset_hash(site / "mark.svg"),
               "RELIC_HASH": asset_hash(site / "relic.svg"),
+              "PUZZLE_HASH": asset_hash(site / "millennium-puzzle.png"),
               "UPDATED": esc(progress["updated"]), "PROGRESS_JSON": json.dumps(progress, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c'),
               "DASHBOARD_JSON": json.dumps(dashboard, ensure_ascii=False, separators=(',',':')).replace('<','\\u003c')}
     rendered = {}
     for page in PAGES:
         prefix = '../' * page["route"].count('/') or './'
-        content = '\n'.join(prerender(fragments[key].replace("{{RELIC_HASH}}", common["RELIC_HASH"]), progress, dashboard) for key in page["sections"])
+        content = '\n'.join(prerender(fragments[key], progress, dashboard) for key in page["sections"])
         if page["key"] == "home":
             content += recent_matches(progress, dashboard, prefix)
         elif page["key"] == "progress":
@@ -377,10 +378,10 @@ def render_pages(root=ROOT):
         replacements = {**common, "ROOT": prefix, "PAGE": page["key"], "TITLE": esc((page["label"] + " · " if page["key"] != "home" else "") + "Duel Links Native Decompilation"),
                         "DESCRIPTION": esc(DESCRIPTIONS[page["key"]]), "NAV": nav(page, prefix), "BREADCRUMBS": breadcrumbs(page,prefix),
                         "MAIN_CLASS": "home-main" if page["key"] == "home" else "page-main", "CONTENT": content}
-        result = layout
+        result = layout.replace("{{CONTENT}}", content)
         # CONTENT contains the ROOT token used by the guide and hero links.
         for key, value in replacements.items():
-            if key != "ROOT":
+            if key not in {"ROOT", "CONTENT"}:
                 result = result.replace('{{'+key+'}}', value)
         result = result.replace('{{ROOT}}', prefix)
         if re.search(r'\{\{[A-Z_]+\}\}', result):
