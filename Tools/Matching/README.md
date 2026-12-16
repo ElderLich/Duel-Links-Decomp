@@ -1,26 +1,32 @@
 # Native build and byte-matching gate
 
-Run from the Decomp repository root with Python 3.11 or newer. The gate uses only the standard library and does not execute a game library.
+Run from the Decomp repository root with Python 3.11 or newer. The gate uses the standard library and reads game files without executing them. The first command needs all four private target files. The second needs the current Steam DLL and a configured local recipe.
 
 ```powershell
 python Tools/Matching/build_and_match.py verify-targets
-python Tools/Matching/build_and_match.py run config/recipes/steam_revision.local.json --report Results/steam_revision.json
+python Tools/Matching/build_and_match.py run config/recipes/steam_27397970_revision.local.json --report Results/steam_27397970_revision.json
 python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 ```
 
-`verify-targets` checks the exact SHA-256, byte count, architecture and format of CN ARM64 and the three pinned Steam images. `inspect <binary>` prints PE linker/Rich-header clues or ELF compiler strings. `run` builds declared C/C++ source inputs with an explicit recipe, then compares exact executable bytes. Exit 0 means every requested range matched; mismatch, build failure or an unproven input exits 1 and writes the reason.
+`verify-targets` checks the exact SHA-256, byte count, architecture and format of CN ARM64 and the three pinned Steam images. `inspect <binary>` prints PE linker/Rich-header clues or ELF compiler strings. `run` builds declared C/C++ inputs with a recipe and compares the executable bytes. Exit 0 means every requested range matched. A mismatch, build failure or unproven input exits 1 and records the reason.
 
-## Current result
+## December 16, 2026 integration
 
-`Source/revision.cpp` is a real C++ reconstruction of Steam 26718015’s exported `DLL_GetRevision`, which returns `0x1456b`. Installed MSVC 14.44.35207 compiles it to the same six-byte body as Steam 26718015 RVA `0x2060`. The original entry is an exported `mov eax,imm32; ret` leaf followed by alignment padding; the gate independently validates this complete instruction grammar. Padding is outside the compared body.
+The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **18 functions and 422 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
 
-`Source/buffer_sizes.cpp` adds `DLL_DuelGetBackupSize` and `DLL_CardRareGetBufferSize`, returning 3,520,264 and 4,096 bytes respectively. Each is another complete six-byte export body. Their signed/unsigned signatures are supported by recovered client declarations; internal buffer layouts remain unknown.
+| Steam build | Target key | Revision at RVA `0x2060` | Matched functions | Body bytes |
+| --- | --- | --- | ---: | ---: |
+| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 18 | 422 |
+| November 26718015 | `steam-current` (historical key) | [`0x1456b`](../../Source/revision.cpp) | 3 | 18 |
+| Full regression and current build | | | 21 | 440 |
 
-Private receipts record source/header hashes, pinned compiler/linker/backend identities, commands, generated output, original and rebuilt addresses, sizes and exact bytes. Steam 27397970 adds its own revision, the same two buffer queries and [15 activation callbacks](../../docs/ActivationPredicates.md). Full integration covers 21 target-specific matches and 440 bytes. Reconstructed DLLs have their own layout and exports; they are not replacements for the game DLL, a whole-image match, or a measurement of engine completion. No game runtime test has been performed.
+Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes.
+
+Private receipts record the source and header hashes, tool identities, commands, outputs, addresses, sizes and exact bytes. The reconstructed DLLs have their own layout and exports. The comparison covers individual functions only. No game runtime test has been performed.
 
 ## Recipes and limits
 
-`config/recipes/steam_revision.local.json` contains the discovered local Visual Studio paths. A missing or changed compiler is rejected. For another machine, explicitly set the intended compiler/linker paths and their SHA-256 values, plus relevant compiler backend components in `toolchainFiles`. Do not silently bless a different toolchain. The exact original MSVC compiler remains uncertain even though the target reports linker 14.44 and the installed toolchain matches the pilot.
+Copy each of the five [recipe templates](../../config/recipes/) from `*.example.json` to `*.local.json`. Replace the placeholder paths for the compiler, linker and `toolchainFiles` with local paths. Keep the pinned SHA-256 values. The November templates contain older example directory names. The gate checks file hashes and rejects missing or changed tools. The exact original compiler and flags remain uncertain.
 
 Each recipe declares:
 
@@ -32,7 +38,7 @@ Each recipe declares:
 - `output`: a newly generated PE/AMD64 DLL inside that attempt's build directory.
 - `functions`: each has a name and separate original/rebuilt selectors. A selector uses `export`, PE `rva`, or explicit `va`, plus a supported boundary rule. Optional `size` must agree with the independently derived range.
 
-The matcher supports constant queries and the fixed Steam 27397970 activation manifest. Configure all five example recipes as matching `.local.json` files to reproduce the full build. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection; there is no certified ARM64 compile profile yet.
+The matcher supports constant queries and the fixed Steam 27397970 activation manifest. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection. There is no certified ARM64 compile profile yet.
 
 A constant query requires an independently identified entry such as a PE export or runtime-function entry, or an ELF function symbol with a nonzero size. An arbitrary RVA containing return instructions is insufficient. Starting inside another known function range is rejected, even if the selected suffix looks like a complete leaf.
 
