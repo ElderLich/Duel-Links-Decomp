@@ -183,3 +183,40 @@ body:before {
   position:absolute; width:64%; top:50%; left:50%; transform:translate(-50%,-50%);
   filter:drop-shadow(0 13px 10px #000b) drop-shadow(0 0 16px #2c99ff66);
 }
+
+/* Contributor guides */
+.guide { padding-block:clamp(34px,5vw,74px) }
+.guide-banner,.guide-footer { display:flex; align-items:center; gap:24px; justify-content:space-between }
+.guide-banner { background:linear-gradient(115deg,#11365b,#0d1930); border-left:3px solid var(--cyan); padding:22px 26px }
+.guide-banner strong { color:#f0f7ff; font-size:18px }
+.guide p,.page-main .guide p { max-width:76ch; font:400 15px/1.65 var(--sans); color:#b8cce4 }
+.guide-banner p,.guide-grid p { margin:7px 0 0 }
+.guide code { font:14px/1.6 var(--mono); color:#91ecff; overflow-wrap:anywhere }
+.guide-banner code { display:block; padding:12px 18px; background:#051428; border:1px solid #2c5c81 }
+.guide-grid { list-style:none; margin:30px 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 40px }
+.guide-grid li { border-top:1px solid #294666; padding:24px 0; scroll-margin-top:100px }
+.guide-grid li:target { background:#143654 }
+.guide-grid li>div { display:flex; align-items:center; gap:14px }
+.guide-grid li>div>span { font:600 13px var(--mono); color:var(--cyan) }
+.guide-grid .badge { font:600 11px var(--mono); letter-spacing:.04em }
+.guide h3 { font:700 21px/1.25 var(--sans); margin:14px 0 0; color:#f5f8ff }
+.guide a:not(.text-link) { color:var(--cyan); text-decoration:underline; text-underline-offset:3px }
+.guide-footer { border-top:1px solid #294666; padding-top:24px }
+.guide-footer .text-link { flex:none }
+@media(max-width:1100px) and (min-width:801px) {
+  .site-header .main-nav { gap:clamp(8px,1.3vw,14px) }
+  .site-header .main-nav > a,.nav-dropdown>summary { font-size:12px }
+}
+@media(max-width:800px) {
+  .guide-grid { grid-template-columns:1fr }
+  .guide-banner,.guide-footer { align-items:flex-start; flex-direction:column; gap:12px }
+  .guide-banner { padding:18px }
+  .guide-banner code { max-width:100% }
+  .guide-grid { margin-block:22px }
+  .guide-grid li { padding-block:18px }
+}
+@media(max-width:480px) {
+  .site-header .main-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px 5px }
+  .site-header .main-nav > a:not(.nav-github),.site-header .nav-dropdown>summary { min-height:34px; font-size:12px; justify-content:center }
+  .site-header .nav-dropdown { justify-self:stretch }
+}

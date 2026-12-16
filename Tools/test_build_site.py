@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = {"": "home", "progress/": "progress", "progress/matches/": "matches",
           "progress/history/": "history", "progress/scope/": "scope", "progress/contributors/": "contributors",
-          "how/": "how", "research/": "research", "join/": "join"}
+          "how/": "how", "standards/": "standards", "research/": "research", "join/": "join"}
 
 
 class Page(HTMLParser):
@@ -136,7 +136,7 @@ class SiteTests(unittest.TestCase):
         cls.rendered = cls.builder.render_pages(ROOT)
         cls.pages = {path: Page(text) for path, text in cls.rendered.items()}
 
-    def test_nine_real_pages_have_unique_ids_and_correct_base(self):
+    def test_ten_real_pages_have_unique_ids_and_correct_base(self):
         expected = {f"site/{route}index.html" for route in ROUTES}
         self.assertEqual(expected, set(self.rendered))
         for route, key in ROUTES.items():
@@ -177,6 +177,7 @@ class SiteTests(unittest.TestCase):
             "progress/history/": {"trend-bytes-chart", "trend-functions-chart", "daily-model-chart", "trend-note", "history-table"},
             "progress/scope/": {"scope-target", "scope-map", "scope-map-note", "scope-table"},
             "progress/contributors/": {"contributor-list", "model-list", "attribution-note"},
+            "standards/": {"standards-title", *(f"q{i}" for i in range(1, 15))},
             "how/": {"method-detail", "method-copy", "method-command"},
             "research/": {"binding-count", "contract-count", "export-count"},
             "join/": {"agent-prompt-text", "copy-agent-prompt", "copy-status"},

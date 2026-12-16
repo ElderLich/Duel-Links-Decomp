@@ -25,6 +25,7 @@ PAGES = (
     {"key": "scope", "route": "progress/scope/", "label": "Enrolled scope", "sections": ("scope",)},
     {"key": "contributors", "route": "progress/contributors/", "label": "Leaderboard", "sections": ("contributors",)},
     {"key": "how", "route": "how/", "label": "How it works", "sections": ("method", "evidence")},
+    {"key": "standards", "route": "standards/", "label": "Standards", "sections": ("standards",)},
     {"key": "research", "route": "research/", "label": "Research", "sections": ("bridge", "roadmap")},
     {"key": "join", "route": "join/", "label": "Contribute", "sections": ("join",)},
 )
@@ -37,6 +38,7 @@ DESCRIPTIONS = {
     "scope": "The measured enrolled function inventory, distinct from the unknown size of the complete native engine.",
     "contributors": "Recorded contribution and model attribution, including explicitly unrecorded authorship.",
     "how": "How readable source, pinned compilers and strict byte comparison establish a native function match.",
+    "standards": "The fourteen checks and review steps behind the reconstructed C++ source.",
     "research": "CN and Wasm research anchors, shared contracts and the native decompilation roadmap.",
     "join": "Set up a local contribution, give your agent the guide, and submit a reviewable pull request.",
 }
@@ -290,7 +292,7 @@ def nav(page, prefix):
         current = ' aria-current="page"' if page["key"] == key else ''
         return f'<a href="{prefix}{target["route"]}"{current}>{esc(label or target["label"])}</a>'
     active = ' class="is-active"' if page["route"].startswith("progress/") else ''
-    return '<nav class="main-nav" aria-label="Main navigation">' + link("home") + f'<details class="nav-dropdown"><summary{active}>Progress <span aria-hidden="true">▾</span></summary><div class="nav-dropdown-menu">' + ''.join(link(key, "Overview" if key == "progress" else None) for key in ("progress","matches","history","scope","contributors")) + '</div></details>' + link("how") + link("research") + link("join") + '<a class="nav-github repo-link" href="https://github.com/ElderLich/Duel-Links-Decomp">GitHub <span aria-hidden="true">↗</span></a></nav>'
+    return '<nav class="main-nav" aria-label="Main navigation">' + link("home") + f'<details class="nav-dropdown"><summary{active}>Progress <span aria-hidden="true">▾</span></summary><div class="nav-dropdown-menu">' + ''.join(link(key, "Overview" if key == "progress" else None) for key in ("progress","matches","history","scope","contributors")) + '</div></details>' + link("how") + link("standards") + link("research") + link("join") + '<a class="nav-github repo-link" href="https://github.com/ElderLich/Duel-Links-Decomp">GitHub <span aria-hidden="true">↗</span></a></nav>'
 
 
 def breadcrumbs(page, prefix):
