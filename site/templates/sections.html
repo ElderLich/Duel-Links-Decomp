@@ -84,14 +84,14 @@
 
 <!-- fragment:ledger -->
 <section id="ledger" class="section-shell content-section ledger-section">
-      <div class="section-heading"><div><span class="eyebrow">The research report / Match ledger</span><h2>Verified matches</h2></div><p>Each entry names its target, source, boundary and receipt. Open the proof for its fingerprints.</p></div>
-      <div class="ledger-toolbar"><div class="platform-tabs" role="tablist" aria-label="Choose a platform"><button id="steam-tab" class="active" role="tab" aria-selected="true" aria-controls="platform-panel" data-platform="steam">Steam <span>x64</span></button><button id="cn-tab" role="tab" aria-selected="false" aria-controls="platform-panel" tabindex="-1" data-platform="cn">China <span>ARM64</span></button></div><label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">Search verified functions</span><input id="unit-search" type="search" placeholder="Find a function…" autocomplete="off"></label></div>
+      <div class="section-heading"><div><span class="eyebrow">The research report / Match ledger</span><h2>Verified matches</h2></div><p>Browse the C++ source or open a match to check its address, function boundary and evidence hashes.</p></div>
+      <div class="ledger-toolbar"><div class="platform-tabs" role="tablist" aria-label="Choose a platform"><button id="steam-tab" class="active" role="tab" aria-selected="true" aria-controls="platform-panel" data-platform="steam">Steam <span>x64</span></button><button id="cn-tab" role="tab" aria-selected="false" aria-controls="platform-panel" tabindex="-1" data-platform="cn">China <span>ARM64</span></button></div><label class="search-box"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></span><span class="sr-only">Search by function, file or address</span><input id="unit-search" type="search" placeholder="Function, file or address" autocomplete="off"></label></div>
       <div id="platform-panel" role="tabpanel" aria-labelledby="steam-tab">
-        <div class="platform-context"><span id="platform-title">Steam / AMD64</span><span id="platform-status">Loading verified units</span></div>
+        <div class="platform-context"><span id="platform-title">Steam / 27397970</span><span id="platform-status">Loading verified units</span></div>
         <div id="unit-list" class="unit-list" aria-live="polite"></div>
         <div id="target-list" class="target-list"></div>
       </div>
-      <p class="ledger-note">The ledger covers individual functions. The full size of the engine remains unknown.</p>
+      <p class="ledger-note">A shared callback appears once, even if several cards use it. <a class="text-link" href="{{ROOT}}progress/">View DLL coverage →</a></p>
     </section>
 
 <!-- fragment:bridge -->

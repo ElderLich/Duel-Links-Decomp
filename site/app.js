@@ -56,18 +56,16 @@
     const card = element("article", "unit");
     const header = element("div", "unit-header");
     const heading = element("div", "unit-heading");
-    const symbol = element("span", "unit-symbol", "◇");
-    symbol.setAttribute("aria-hidden", "true");
     const title = element("div");
-    title.append(element("h3", "", unit.name), element("p", "unit-subtitle", `${unit.target} · ${unit.original_rva.toUpperCase().replace("0X", "0x")}`));
-    heading.append(symbol, title);
+    title.append(element("h3", "", unit.name), element("p", "unit-subtitle", `RVA ${unit.original_rva.toUpperCase().replace("0X", "0x")}`));
+    heading.append(title);
     const measure = element("div", "unit-measure");
-    measure.append(element("strong", "", count(unit.body_bytes)), element("small", "", "BYTES MATCHED"));
+    measure.append(element("strong", "", count(unit.body_bytes)), element("small", "", "bytes"));
     header.append(heading, measure);
     const meta = element("div", "unit-meta");
-    meta.append(element("span", "badge badge-cyan", "Exact body match"), element("span", "badge", unit.boundary), sourceLink(unit.source.path, "Read the source ↗"));
+    meta.append(element("span", "badge badge-cyan", "✓ Exact match"), element("span", "badge", unit.boundary === "activation-pair-x64-v1" ? "Activation check" : "Exported query"));
     const details = element("details");
-    details.append(element("summary", "", "Inspect the proof"));
+    details.append(element("summary", "", "Inspect proof"));
     const proof = element("dl", "proof-grid");
     proofRow(proof, "Complete boundary", unit.boundary);
     proofRow(proof, "Original RVA", unit.original_rva);
@@ -78,7 +76,9 @@
     proofRow(proof, "Matching gate", hashToggle(unit.gate_sha256, "Gate SHA-256"));
     proofRow(proof, "Compile recipe", hashToggle(unit.recipe_sha256, "Recipe SHA-256"));
     details.append(proof, element("p", "proof-note", "Public hashes identify the locally checked evidence. CI checks the declared source, header, gate and target pins. It does not rebuild the private original binaries."));
-    card.append(header, meta, details);
+    const links = element("div", "unit-links");
+    links.append(sourceLink(unit.source.path, "View C++ ↗"), details);
+    card.append(header, meta, links);
     return card;
   }
 
@@ -88,16 +88,16 @@
     const ids = new Set(targets.map((target) => target.id));
     const units = progress.units.filter((unit) => ids.has(unit.target));
     const query = $("unit-search").value.trim().toLowerCase();
-    const shown = units.filter((unit) => `${unit.name} ${unit.source.path} ${unit.target}`.toLowerCase().includes(query));
+    const shown = units.filter((unit) => `${unit.name} ${unit.source.path} ${unit.target} ${unit.original_rva} ${unit.boundary}`.toLowerCase().includes(query));
     $("platform-panel").setAttribute("aria-labelledby", `${platform}-tab`);
-    $("platform-title").textContent = platform === "steam" ? "Steam / AMD64" : "China / ARM64";
-    $("platform-status").textContent = `${count(units.length)} verified ${units.length === 1 ? "function" : "functions"} · ${count(units.reduce((sum, unit) => sum + unit.body_bytes, 0))} matched bytes`;
+    $("platform-title").textContent = platform === "steam" ? "Steam / 27397970" : "China / ARM64";
+    $("platform-status").textContent = (query ? `${count(shown.length)} of ` : "") + `${count(units.length)} verified ${units.length === 1 ? "function" : "functions"} · ${count(units.reduce((sum, unit) => sum + unit.body_bytes, 0))} matched bytes`;
     $("unit-list").replaceChildren(...shown.map(renderUnit));
     if (!shown.length) {
       const empty = element("div", "empty-state");
       const glyph = element("span", "empty-glyph", "◇");
       glyph.setAttribute("aria-hidden", "true");
-      empty.append(glyph, element("h3", "", query && units.length ? "No matching function" : "The next match is still ahead."), element("p", "", query && units.length ? "Try a function name, target name, or source filename." : "This target has no compiled function match yet. CN bindings and shared contracts are research anchors; they do not count as reconstructed code."));
+      empty.append(glyph, element("h3", "", query && units.length ? "No matching function" : "The next match is still ahead."), element("p", "", query && units.length ? "Try a function name, source file or address." : "This target has no compiled function match yet. CN bindings and shared contracts are research anchors; they do not count as reconstructed code."));
       $("unit-list").append(empty);
     }
     $("target-list").replaceChildren(...targets.map((target) => {
