@@ -18,8 +18,8 @@
   },
   "negative_control": {
     "status": "passed",
-    "receipt_sha256": "5034e95dc847d4a2226b34702cc4242f60b269b23f4fe1e0707f45b7e7364b5b",
-    "gate_sha256": "b54b6fe7afd88a08fff32fd6254db0b68c3b486dd0b938c8975749b2efe859d2",
+    "receipt_sha256": "4159162207fa2031d46c1605871378442138a99f2b76e7ef6ce9597fca4605c6",
+    "gate_sha256": "2b02752574764b93be2d4c07a7746bc9457be47bdc49f7ff6dc1580d2a7d670a",
     "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a"
   }
 }

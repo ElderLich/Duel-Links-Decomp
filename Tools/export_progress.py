@@ -20,7 +20,7 @@ LABELS = {
     "steam-previous": ("Steam / previous", "steam", "Historical target. Addresses and matches are version-specific."),
     "cn-arm64-10.10.1032": ("CN / 10.10.1032", "cn", "Android ARM64. Exact compiler and link recipe unresolved."),
 }
-BOUNDARIES = {integrate.LEAF, integrate.ACTIVATION, integrate.POSITION, integrate.REGISTRY, integrate.SELECTION}
+BOUNDARIES = {integrate.LEAF, integrate.ACTIVATION, integrate.POSITION, integrate.REGISTRY, integrate.SELECTION, integrate.CONTEXT}
 
 
 def read(path: Path):
@@ -237,7 +237,7 @@ def validate(data):
             raise ValueError("Unexpected unit fields")
         if not SYMBOL.fullmatch(u["name"]) or u["status"] != "matched" or u["boundary"] not in BOUNDARIES or not RVA.fullmatch(u["original_rva"]):
             raise ValueError("Invalid verified unit")
-        if u["boundary"] in (integrate.ACTIVATION, integrate.POSITION, integrate.REGISTRY, integrate.SELECTION) and u["target"] != "steam-27397970":
+        if u["boundary"] in (integrate.ACTIVATION, integrate.POSITION, integrate.REGISTRY, integrate.SELECTION, integrate.CONTEXT) and u["target"] != "steam-27397970":
             raise ValueError("Table callbacks require the reviewed Steam target")
         if u["target"] not in targets or u["target_sha256"] != targets[u["target"]]["sha256"]:
             raise ValueError("Unit target pin mismatch")

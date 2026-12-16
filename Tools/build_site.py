@@ -128,6 +128,7 @@ MATCH_FAMILIES = {
     "position-table-x64-v1": "Position check",
     "registry-condition-x64-v1": "Registry condition",
     "selection-condition-x64-v1": "Selection check",
+    "activation-context-x64-v1": "Two-context check",
 }
 
 

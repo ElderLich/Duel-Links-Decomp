@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T143338Z-f5d3ed817f7b481db482b79b8a6c2f83",
-    "completed_at": "2026-12-16T14:33:46.883633Z",
+    "id": "20261216T152834Z-0769f206a73a470aad1113111c64b1ff",
+    "completed_at": "2026-12-16T15:28:45.912151Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "ea9e9675e7fec8e722a8dd0d94213e405df59d6189e0f1c1c478f7e15ab6d93e"
+    "snapshot_sha256": "e3cddbfc882f7f78199185a115c8dd690c968862da107197d2956aa24c705706"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 31,
-    "enrolled_body_bytes": 763,
-    "integrated_units": 31,
-    "integrated_body_bytes": 763,
+    "enrolled_units": 37,
+    "enrolled_body_bytes": 881,
+    "integrated_units": 37,
+    "integrated_body_bytes": 881,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 31,
-      "enrolled_body_bytes": 763,
-      "integrated_units": 31,
-      "integrated_body_bytes": 763,
+      "enrolled_units": 37,
+      "enrolled_body_bytes": 881,
+      "integrated_units": 37,
+      "integrated_body_bytes": 881,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -245,6 +245,18 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:event41SameCard",
+      "name": "event41SameCard",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "original_rva": "0xe0a0c0",
+      "body_bytes": 53,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
       "id": "steam-27397970:event8",
       "name": "event8",
       "target": "steam-27397970",
@@ -267,6 +279,30 @@
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
       "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
+      "id": "steam-27397970:eventSixWithoutOther",
+      "name": "eventSixWithoutOther",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "original_rva": "0xddd340",
+      "body_bytes": 16,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:eventTwoWithoutOther",
+      "name": "eventTwoWithoutOther",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "original_rva": "0xdf56e0",
+      "body_bytes": 16,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
     },
     {
       "id": "steam-27397970:noOtherContext",
@@ -353,6 +389,18 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:positionTwo",
+      "name": "positionTwo",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "original_rva": "0xddc470",
+      "body_bytes": 11,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
       "id": "steam-27397970:rawSelectionBitTwo",
       "name": "rawSelectionBitTwo",
       "target": "steam-27397970",
@@ -423,15 +471,39 @@
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
       "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
+      "id": "steam-27397970:word32Count",
+      "name": "word32Count",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "original_rva": "0x73a610",
+      "body_bytes": 12,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:word40Present",
+      "name": "word40Present",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "original_rva": "0xdda700",
+      "body_bytes": 10,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
     }
   ],
   "daily_trend": [
     {
       "date": "2026-12-16",
-      "accepted_units": 31,
-      "accepted_body_bytes": 763,
-      "cumulative_units": 31,
-      "cumulative_body_bytes": 763
+      "accepted_units": 37,
+      "accepted_body_bytes": 881,
+      "cumulative_units": 37,
+      "cumulative_body_bytes": 881
     }
   ],
   "size_map": [
@@ -564,6 +636,14 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:event41SameCard",
+      "name": "event41SameCard",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "body_bytes": 53,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:event8",
       "name": "event8",
       "target": "steam-27397970",
@@ -577,6 +657,22 @@
       "target": "steam-27397970",
       "source": "Source/steam_27397970/activation_predicates.cpp",
       "body_bytes": 9,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:eventSixWithoutOther",
+      "name": "eventSixWithoutOther",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "body_bytes": 16,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:eventTwoWithoutOther",
+      "name": "eventTwoWithoutOther",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "body_bytes": 16,
       "status": "integrated"
     },
     {
@@ -636,6 +732,14 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:positionTwo",
+      "name": "positionTwo",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "body_bytes": 11,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:rawSelectionBitTwo",
       "name": "rawSelectionBitTwo",
       "target": "steam-27397970",
@@ -682,6 +786,22 @@
       "source": "Source/steam_27397970/position_predicates.cpp",
       "body_bytes": 9,
       "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:word32Count",
+      "name": "word32Count",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "body_bytes": 12,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:word40Present",
+      "name": "word40Present",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "body_bytes": 10,
+      "status": "integrated"
     }
   ],
   "contributors": [
@@ -690,6 +810,12 @@
       "label": "ElderLich",
       "units": 31,
       "body_bytes": 763
+    },
+    {
+      "id": "unknown",
+      "label": "Unknown / unrecorded",
+      "units": 6,
+      "body_bytes": 118
     }
   ],
   "models": [
@@ -698,6 +824,12 @@
       "label": "OpenAI Codex · 6.3 Astra",
       "units": 31,
       "body_bytes": 763
+    },
+    {
+      "id": "unknown",
+      "label": "Unknown / unrecorded",
+      "units": 6,
+      "body_bytes": 118
     }
   ],
   "milestones": [
@@ -705,8 +837,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-16",
       "label": "All current Steam matches verified",
-      "units": 31,
-      "body_bytes": 763
+      "units": 37,
+      "body_bytes": 881
     }
   ],
   "limitations": [

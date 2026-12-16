@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "id": "20261216T143338Z-f5d3ed817f7b481db482b79b8a6c2f83",
+  "id": "20261216T152834Z-0769f206a73a470aad1113111c64b1ff",
   "status": "passed",
-  "completed_at": "2026-12-16T14:33:46.883633Z",
+  "completed_at": "2026-12-16T15:28:45.912151Z",
   "verification": "local-native-full-enrolled-scope",
   "bindings": {
     "scope": {
       "path": "config/scope.json",
-      "sha256": "ec4d1084f482531ad84be993f3dcd1a590d72f0df82cadd7210178f55a41b758",
-      "bytes": 29540
+      "sha256": "220932ef661c204fc55a3190c6e179ec420a137ce959361e17422b42759ca39b",
+      "bytes": 34730
     },
     "targets": {
       "path": "config/targets.json",
@@ -17,13 +17,13 @@
     },
     "matcher": {
       "path": "Tools/Matching/build_and_match.py",
-      "sha256": "b54b6fe7afd88a08fff32fd6254db0b68c3b486dd0b938c8975749b2efe859d2",
-      "bytes": 84062
+      "sha256": "2b02752574764b93be2d4c07a7746bc9457be47bdc49f7ff6dc1580d2a7d670a",
+      "bytes": 102777
     },
     "integrator": {
       "path": "Tools/Matching/integrate.py",
-      "sha256": "2f9fd6f36dcf82f29fb909538d0d47922fdd230d9f0a7559e594ca24f07a6779",
-      "bytes": 37521
+      "sha256": "1b4b6db4de90e7f19e1af84f0806739463a2eb5e95321212b11eeb2d33bb7d54",
+      "bytes": 38567
     },
     "enroller": {
       "path": "Tools/Matching/enroll.py",
@@ -37,12 +37,12 @@
     },
     "progress_exporter": {
       "path": "Tools/export_progress.py",
-      "sha256": "2a3f1718871b743b01b25c719b5f427d53a997b7a9e6719b24d000f55bed9aa9",
-      "bytes": 18235
+      "sha256": "fda59a26b58fb2d28a16edf0705d074abb5066ae122e1794b60534ae9a078380",
+      "bytes": 18273
     },
     "research": {
       "path": "config/research.json",
-      "sha256": "ef66405c0ae8e5940cc5ebe8c3cfdd921d6792fdc1dd1c9ba1dfb0817dbd8391",
+      "sha256": "ec55b9936805c02b9658b813fdba675707b2a47944909e1955ac4eb00817bd70",
       "bytes": 1218
     }
   },
@@ -167,8 +167,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "b0ed51d77191fc3b725425dcc5459b267d87a9584b3a2580331cc72465022244",
-      "receipt_sha256": "858e962268371a9f600963269785144a69f1faedf0e0d1df1ab64b5b5055465d"
+      "dependency_manifest_sha256": "1899fd73ef07f0b43c849040b40e89267eaf839ccf51e5d8035f87e06bb8d251",
+      "receipt_sha256": "eae463956d2198400c9b835f4dedeb6482aaaff44156a6674e6270701932bc4d"
     },
     {
       "id": "steam-27397970:DLL_DuelGetBackupSize",
@@ -290,8 +290,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "b0ed51d77191fc3b725425dcc5459b267d87a9584b3a2580331cc72465022244",
-      "receipt_sha256": "858e962268371a9f600963269785144a69f1faedf0e0d1df1ab64b5b5055465d"
+      "dependency_manifest_sha256": "1899fd73ef07f0b43c849040b40e89267eaf839ccf51e5d8035f87e06bb8d251",
+      "receipt_sha256": "eae463956d2198400c9b835f4dedeb6482aaaff44156a6674e6270701932bc4d"
     },
     {
       "id": "steam-27397970:DLL_GetRevision",
@@ -418,8 +418,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "1fd2c5017ab88b61ce62ea14437d7c6acd36b2f232d4a36f7dc9878abb8e3c44",
-      "receipt_sha256": "92a4167516cff0573a8bfdd6ce60f90c28ee1d25ede91dd72c5b23729a06929f"
+      "dependency_manifest_sha256": "4890f3eb69cb37473be84f43ede60635f931c500b3bef96422ad5995bab3eed1",
+      "receipt_sha256": "fe12908e13eb6af24555ade5caecba6469d446b26a7c7ab3e27bdee12040dc66"
     },
     {
       "id": "steam-27397970:choiceFlagSet",
@@ -546,8 +546,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:clearEventData",
@@ -674,8 +674,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:differentPosition",
@@ -802,8 +802,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:event12OpponentFlags",
@@ -930,8 +930,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "02e5cc2b0cd770c61e9e3fcbd622254cff154fcbf3d17a23ea01b75a074a071f",
-      "receipt_sha256": "c1b9eaf632054387cbd97c276072f0951f72e1088ee9243e430be803edfcd6d3"
+      "dependency_manifest_sha256": "f260079b5a01bfd483daa2af5eebfc0fa49be5d47d203249abba69e25226b390",
+      "receipt_sha256": "fa3609d502ba461bccdd0b390d4bac9904ec8e57343700e2c3c4ba4f545b7af8"
     },
     {
       "id": "steam-27397970:event18FlagClear",
@@ -1058,8 +1058,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:event22MainPosition",
@@ -1186,8 +1186,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "02e5cc2b0cd770c61e9e3fcbd622254cff154fcbf3d17a23ea01b75a074a071f",
-      "receipt_sha256": "c1b9eaf632054387cbd97c276072f0951f72e1088ee9243e430be803edfcd6d3"
+      "dependency_manifest_sha256": "f260079b5a01bfd483daa2af5eebfc0fa49be5d47d203249abba69e25226b390",
+      "receipt_sha256": "fa3609d502ba461bccdd0b390d4bac9904ec8e57343700e2c3c4ba4f545b7af8"
     },
     {
       "id": "steam-27397970:event24",
@@ -1314,8 +1314,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:event26",
@@ -1442,8 +1442,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:event27OpposingPlayers",
@@ -1570,8 +1570,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "02e5cc2b0cd770c61e9e3fcbd622254cff154fcbf3d17a23ea01b75a074a071f",
-      "receipt_sha256": "c1b9eaf632054387cbd97c276072f0951f72e1088ee9243e430be803edfcd6d3"
+      "dependency_manifest_sha256": "f260079b5a01bfd483daa2af5eebfc0fa49be5d47d203249abba69e25226b390",
+      "receipt_sha256": "fa3609d502ba461bccdd0b390d4bac9904ec8e57343700e2c3c4ba4f545b7af8"
     },
     {
       "id": "steam-27397970:event28SamePlayer",
@@ -1698,8 +1698,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:event32SamePlayer",
@@ -1826,8 +1826,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "02e5cc2b0cd770c61e9e3fcbd622254cff154fcbf3d17a23ea01b75a074a071f",
-      "receipt_sha256": "c1b9eaf632054387cbd97c276072f0951f72e1088ee9243e430be803edfcd6d3"
+      "dependency_manifest_sha256": "f260079b5a01bfd483daa2af5eebfc0fa49be5d47d203249abba69e25226b390",
+      "receipt_sha256": "fa3609d502ba461bccdd0b390d4bac9904ec8e57343700e2c3c4ba4f545b7af8"
     },
     {
       "id": "steam-27397970:event36Or38",
@@ -1954,8 +1954,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:event41Card8139",
@@ -2082,8 +2082,136 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
+    },
+    {
+      "id": "steam-27397970:event41SameCard",
+      "name": "event41SameCard",
+      "target": "steam-27397970",
+      "original_rva": "0xe0a0c0",
+      "body_bytes": 53,
+      "body_sha256": "ac094fa5f5625649f3fe7ae28a33d584e2d115b6ba43e567d7d7105ec52029b4",
+      "boundary": "activation-context-x64-v1",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+        "recorded_at": "2026-12-16T15:27:05.659627Z"
+      },
+      "contributor": null,
+      "model": null,
+      "status": "integrated",
+      "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "recipe_id": "c6218c42034d3d71f0cd53307a2bae19b6acec4d4aab879fcd055a7eb46f67d1",
+      "inputs": [
+        {
+          "path": "Source/steam_27397970/activation_contexts.cpp",
+          "sha256": "4f977caefd22109c4255a0b8687d24926732368608926ab0ccfe5b67cb893263",
+          "bytes": 1560
+        },
+        {
+          "path": "include/duel_activation.h",
+          "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+          "bytes": 729
+        }
+      ],
+      "recipe_binding": {
+        "template": {
+          "path": "config/recipes/steam_27397970_contexts.example.json",
+          "sha256": "4e832de1999088bd5d41350704e479ae542fa3820e228f2315119f6f8fe5a116",
+          "bytes": 5254
+        },
+        "shape_sha256": "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970",
+        "local_sha256": "ad019b6a7b13ab8a60c3a8eb6614c8dfc3ea6721868eef8e684cac2e6b0d4db9"
+      },
+      "tools": [
+        {
+          "name": "cc",
+          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+          "bytes": 677776
+        },
+        {
+          "name": "link",
+          "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+          "bytes": 3252616
+        }
+      ],
+      "toolchain_files": [
+        {
+          "name": "c1xx.dll",
+          "sha256": "b96238e05dcc5fd9aa2614ab5e29ee2f9d3fd775fe41ce0a2202875956f383ed",
+          "bytes": 12332344
+        },
+        {
+          "name": "c2.dll",
+          "sha256": "b057a18570f712ffb535e227825a291706620f3337e5b13d896d6586fb6b3cec",
+          "bytes": 10462008
+        },
+        {
+          "name": "cl.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "link.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "msobj140.dll",
+          "sha256": "6a23e3aa1f1dc964f62c5a761d4ea279f77cc7c2ae3ac43e4fb91e7830bdd88f",
+          "bytes": 149344
+        },
+        {
+          "name": "mspdb140.dll",
+          "sha256": "eb6535aae9d1a9860c6973fdcd1c20c20045d13db77e1d1897a474b90867aff9",
+          "bytes": 345912
+        },
+        {
+          "name": "mspdbcore.dll",
+          "sha256": "589861f069bbbcc47cbf496c1d9c823a23cdaccbda671d602d88ff67b48d227e",
+          "bytes": 1321824
+        },
+        {
+          "name": "msvcdis140.dll",
+          "sha256": "e117f84ab6a78ce5e896ced882db6cde3e2fec0018a0963e8f50d6dc5bed52ff",
+          "bytes": 1824608
+        },
+        {
+          "name": "msvcp140.dll",
+          "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+          "bytes": 557416
+        },
+        {
+          "name": "msvcp140_atomic_wait.dll",
+          "sha256": "b366579799aa419a9d50daefb34c1898d22044f72dbe0c38136f86f8c216cfa1",
+          "bytes": 50032
+        },
+        {
+          "name": "pgodb140.dll",
+          "sha256": "2dcb8bd692b6731fe41881666f8987126f1da87aad2145a54af6d5277e65bf91",
+          "bytes": 88096
+        },
+        {
+          "name": "tbbmalloc.dll",
+          "sha256": "3629efbb6000da9c4ce7a9332affb85c8d04873be22a7af46b10e58a45357d89",
+          "bytes": 115000
+        },
+        {
+          "name": "vcruntime140.dll",
+          "sha256": "80b039ca328f53ce4f468eda0e6d25a6e565eb4842b3690db1d1cf033a1f2aca",
+          "bytes": 124264
+        },
+        {
+          "name": "vcruntime140_1.dll",
+          "sha256": "99ad0c5380674e28f965dc76b7cdfb8688cc2175a6641e00ab524195c3eaa900",
+          "bytes": 49592
+        }
+      ],
+      "dependency_manifest_sha256": "e79aa3657c289673cb3c3d937eb2209ad23929cd754281330be2e5526249fe04",
+      "receipt_sha256": "ba0a7d770fe102b19c86294e589096cb6c5faf1c95557be2ff00f7a01b5111d7"
     },
     {
       "id": "steam-27397970:event8",
@@ -2210,8 +2338,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:eventDataBitOne",
@@ -2338,8 +2466,264 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
+    },
+    {
+      "id": "steam-27397970:eventSixWithoutOther",
+      "name": "eventSixWithoutOther",
+      "target": "steam-27397970",
+      "original_rva": "0xddd340",
+      "body_bytes": 16,
+      "body_sha256": "b1bae656012088f0b464a1f60719e6ae7624f2fa45eb66daf56529e8b82896dd",
+      "boundary": "activation-context-x64-v1",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+        "recorded_at": "2026-12-16T15:27:05.659627Z"
+      },
+      "contributor": null,
+      "model": null,
+      "status": "integrated",
+      "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "recipe_id": "c6218c42034d3d71f0cd53307a2bae19b6acec4d4aab879fcd055a7eb46f67d1",
+      "inputs": [
+        {
+          "path": "Source/steam_27397970/activation_contexts.cpp",
+          "sha256": "4f977caefd22109c4255a0b8687d24926732368608926ab0ccfe5b67cb893263",
+          "bytes": 1560
+        },
+        {
+          "path": "include/duel_activation.h",
+          "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+          "bytes": 729
+        }
+      ],
+      "recipe_binding": {
+        "template": {
+          "path": "config/recipes/steam_27397970_contexts.example.json",
+          "sha256": "4e832de1999088bd5d41350704e479ae542fa3820e228f2315119f6f8fe5a116",
+          "bytes": 5254
+        },
+        "shape_sha256": "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970",
+        "local_sha256": "ad019b6a7b13ab8a60c3a8eb6614c8dfc3ea6721868eef8e684cac2e6b0d4db9"
+      },
+      "tools": [
+        {
+          "name": "cc",
+          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+          "bytes": 677776
+        },
+        {
+          "name": "link",
+          "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+          "bytes": 3252616
+        }
+      ],
+      "toolchain_files": [
+        {
+          "name": "c1xx.dll",
+          "sha256": "b96238e05dcc5fd9aa2614ab5e29ee2f9d3fd775fe41ce0a2202875956f383ed",
+          "bytes": 12332344
+        },
+        {
+          "name": "c2.dll",
+          "sha256": "b057a18570f712ffb535e227825a291706620f3337e5b13d896d6586fb6b3cec",
+          "bytes": 10462008
+        },
+        {
+          "name": "cl.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "link.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "msobj140.dll",
+          "sha256": "6a23e3aa1f1dc964f62c5a761d4ea279f77cc7c2ae3ac43e4fb91e7830bdd88f",
+          "bytes": 149344
+        },
+        {
+          "name": "mspdb140.dll",
+          "sha256": "eb6535aae9d1a9860c6973fdcd1c20c20045d13db77e1d1897a474b90867aff9",
+          "bytes": 345912
+        },
+        {
+          "name": "mspdbcore.dll",
+          "sha256": "589861f069bbbcc47cbf496c1d9c823a23cdaccbda671d602d88ff67b48d227e",
+          "bytes": 1321824
+        },
+        {
+          "name": "msvcdis140.dll",
+          "sha256": "e117f84ab6a78ce5e896ced882db6cde3e2fec0018a0963e8f50d6dc5bed52ff",
+          "bytes": 1824608
+        },
+        {
+          "name": "msvcp140.dll",
+          "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+          "bytes": 557416
+        },
+        {
+          "name": "msvcp140_atomic_wait.dll",
+          "sha256": "b366579799aa419a9d50daefb34c1898d22044f72dbe0c38136f86f8c216cfa1",
+          "bytes": 50032
+        },
+        {
+          "name": "pgodb140.dll",
+          "sha256": "2dcb8bd692b6731fe41881666f8987126f1da87aad2145a54af6d5277e65bf91",
+          "bytes": 88096
+        },
+        {
+          "name": "tbbmalloc.dll",
+          "sha256": "3629efbb6000da9c4ce7a9332affb85c8d04873be22a7af46b10e58a45357d89",
+          "bytes": 115000
+        },
+        {
+          "name": "vcruntime140.dll",
+          "sha256": "80b039ca328f53ce4f468eda0e6d25a6e565eb4842b3690db1d1cf033a1f2aca",
+          "bytes": 124264
+        },
+        {
+          "name": "vcruntime140_1.dll",
+          "sha256": "99ad0c5380674e28f965dc76b7cdfb8688cc2175a6641e00ab524195c3eaa900",
+          "bytes": 49592
+        }
+      ],
+      "dependency_manifest_sha256": "e79aa3657c289673cb3c3d937eb2209ad23929cd754281330be2e5526249fe04",
+      "receipt_sha256": "ba0a7d770fe102b19c86294e589096cb6c5faf1c95557be2ff00f7a01b5111d7"
+    },
+    {
+      "id": "steam-27397970:eventTwoWithoutOther",
+      "name": "eventTwoWithoutOther",
+      "target": "steam-27397970",
+      "original_rva": "0xdf56e0",
+      "body_bytes": 16,
+      "body_sha256": "7158786ae8143061dbe1c8bccf168b249cfdad8ed7782c592e40f21cb674a5bd",
+      "boundary": "activation-context-x64-v1",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+        "recorded_at": "2026-12-16T15:27:05.659627Z"
+      },
+      "contributor": null,
+      "model": null,
+      "status": "integrated",
+      "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "recipe_id": "c6218c42034d3d71f0cd53307a2bae19b6acec4d4aab879fcd055a7eb46f67d1",
+      "inputs": [
+        {
+          "path": "Source/steam_27397970/activation_contexts.cpp",
+          "sha256": "4f977caefd22109c4255a0b8687d24926732368608926ab0ccfe5b67cb893263",
+          "bytes": 1560
+        },
+        {
+          "path": "include/duel_activation.h",
+          "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+          "bytes": 729
+        }
+      ],
+      "recipe_binding": {
+        "template": {
+          "path": "config/recipes/steam_27397970_contexts.example.json",
+          "sha256": "4e832de1999088bd5d41350704e479ae542fa3820e228f2315119f6f8fe5a116",
+          "bytes": 5254
+        },
+        "shape_sha256": "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970",
+        "local_sha256": "ad019b6a7b13ab8a60c3a8eb6614c8dfc3ea6721868eef8e684cac2e6b0d4db9"
+      },
+      "tools": [
+        {
+          "name": "cc",
+          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+          "bytes": 677776
+        },
+        {
+          "name": "link",
+          "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+          "bytes": 3252616
+        }
+      ],
+      "toolchain_files": [
+        {
+          "name": "c1xx.dll",
+          "sha256": "b96238e05dcc5fd9aa2614ab5e29ee2f9d3fd775fe41ce0a2202875956f383ed",
+          "bytes": 12332344
+        },
+        {
+          "name": "c2.dll",
+          "sha256": "b057a18570f712ffb535e227825a291706620f3337e5b13d896d6586fb6b3cec",
+          "bytes": 10462008
+        },
+        {
+          "name": "cl.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "link.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "msobj140.dll",
+          "sha256": "6a23e3aa1f1dc964f62c5a761d4ea279f77cc7c2ae3ac43e4fb91e7830bdd88f",
+          "bytes": 149344
+        },
+        {
+          "name": "mspdb140.dll",
+          "sha256": "eb6535aae9d1a9860c6973fdcd1c20c20045d13db77e1d1897a474b90867aff9",
+          "bytes": 345912
+        },
+        {
+          "name": "mspdbcore.dll",
+          "sha256": "589861f069bbbcc47cbf496c1d9c823a23cdaccbda671d602d88ff67b48d227e",
+          "bytes": 1321824
+        },
+        {
+          "name": "msvcdis140.dll",
+          "sha256": "e117f84ab6a78ce5e896ced882db6cde3e2fec0018a0963e8f50d6dc5bed52ff",
+          "bytes": 1824608
+        },
+        {
+          "name": "msvcp140.dll",
+          "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+          "bytes": 557416
+        },
+        {
+          "name": "msvcp140_atomic_wait.dll",
+          "sha256": "b366579799aa419a9d50daefb34c1898d22044f72dbe0c38136f86f8c216cfa1",
+          "bytes": 50032
+        },
+        {
+          "name": "pgodb140.dll",
+          "sha256": "2dcb8bd692b6731fe41881666f8987126f1da87aad2145a54af6d5277e65bf91",
+          "bytes": 88096
+        },
+        {
+          "name": "tbbmalloc.dll",
+          "sha256": "3629efbb6000da9c4ce7a9332affb85c8d04873be22a7af46b10e58a45357d89",
+          "bytes": 115000
+        },
+        {
+          "name": "vcruntime140.dll",
+          "sha256": "80b039ca328f53ce4f468eda0e6d25a6e565eb4842b3690db1d1cf033a1f2aca",
+          "bytes": 124264
+        },
+        {
+          "name": "vcruntime140_1.dll",
+          "sha256": "99ad0c5380674e28f965dc76b7cdfb8688cc2175a6641e00ab524195c3eaa900",
+          "bytes": 49592
+        }
+      ],
+      "dependency_manifest_sha256": "e79aa3657c289673cb3c3d937eb2209ad23929cd754281330be2e5526249fe04",
+      "receipt_sha256": "ba0a7d770fe102b19c86294e589096cb6c5faf1c95557be2ff00f7a01b5111d7"
     },
     {
       "id": "steam-27397970:noOtherContext",
@@ -2466,8 +2850,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:opponentMonsterSlot",
@@ -2594,8 +2978,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:opposingEvent7To9",
@@ -2722,8 +3106,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:positionAboveFour",
@@ -2850,8 +3234,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "090347e57083f668ae65a96ba3e3f7dbcf5d7db516494d06d0408087ac6b3b9b",
-      "receipt_sha256": "3bd8f9ce94d9e505a5e4d5faba870e6f7c8ead02e23083cfb69debec8938e623"
+      "dependency_manifest_sha256": "d07f812a51b13a9163dbffb06fb4c7143e05dd48c33a5a8aab03a21f9bc8ee22",
+      "receipt_sha256": "6c314bbb3876b76d37a97f68d94a0651a4cc87e83095e7819afc69ccb0682d71"
     },
     {
       "id": "steam-27397970:positionAtMostFour",
@@ -2978,8 +3362,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "02e5cc2b0cd770c61e9e3fcbd622254cff154fcbf3d17a23ea01b75a074a071f",
-      "receipt_sha256": "c1b9eaf632054387cbd97c276072f0951f72e1088ee9243e430be803edfcd6d3"
+      "dependency_manifest_sha256": "f260079b5a01bfd483daa2af5eebfc0fa49be5d47d203249abba69e25226b390",
+      "receipt_sha256": "fa3609d502ba461bccdd0b390d4bac9904ec8e57343700e2c3c4ba4f545b7af8"
     },
     {
       "id": "steam-27397970:positionFiveOrSix",
@@ -3101,8 +3485,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "5e0d81d1f88788969eb3d168dbc055e885808ad0c5751510f2bbaaab0029c4df",
-      "receipt_sha256": "6f268546764683e07273776dbd27dbda8fe4536ec7e4212e5f5b77875fc69316"
+      "dependency_manifest_sha256": "cdcaba5c9555cbee1e4ee5fb7ef1c675ed357f7c321d8d80e25076178786754e",
+      "receipt_sha256": "448763c7ee02c46d901da33b43be7da9d4131604beb1b4bffb8da23b3d3d6e85"
     },
     {
       "id": "steam-27397970:positionTwelve",
@@ -3224,8 +3608,136 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "5e0d81d1f88788969eb3d168dbc055e885808ad0c5751510f2bbaaab0029c4df",
-      "receipt_sha256": "6f268546764683e07273776dbd27dbda8fe4536ec7e4212e5f5b77875fc69316"
+      "dependency_manifest_sha256": "cdcaba5c9555cbee1e4ee5fb7ef1c675ed357f7c321d8d80e25076178786754e",
+      "receipt_sha256": "448763c7ee02c46d901da33b43be7da9d4131604beb1b4bffb8da23b3d3d6e85"
+    },
+    {
+      "id": "steam-27397970:positionTwo",
+      "name": "positionTwo",
+      "target": "steam-27397970",
+      "original_rva": "0xddc470",
+      "body_bytes": 11,
+      "body_sha256": "fccd1f0881ce22589d8477dc4d77d7edbd75f4b1fe1e51db9c985551bdbda033",
+      "boundary": "activation-context-x64-v1",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+        "recorded_at": "2026-12-16T15:27:05.659627Z"
+      },
+      "contributor": null,
+      "model": null,
+      "status": "integrated",
+      "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "recipe_id": "c6218c42034d3d71f0cd53307a2bae19b6acec4d4aab879fcd055a7eb46f67d1",
+      "inputs": [
+        {
+          "path": "Source/steam_27397970/activation_contexts.cpp",
+          "sha256": "4f977caefd22109c4255a0b8687d24926732368608926ab0ccfe5b67cb893263",
+          "bytes": 1560
+        },
+        {
+          "path": "include/duel_activation.h",
+          "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+          "bytes": 729
+        }
+      ],
+      "recipe_binding": {
+        "template": {
+          "path": "config/recipes/steam_27397970_contexts.example.json",
+          "sha256": "4e832de1999088bd5d41350704e479ae542fa3820e228f2315119f6f8fe5a116",
+          "bytes": 5254
+        },
+        "shape_sha256": "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970",
+        "local_sha256": "ad019b6a7b13ab8a60c3a8eb6614c8dfc3ea6721868eef8e684cac2e6b0d4db9"
+      },
+      "tools": [
+        {
+          "name": "cc",
+          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+          "bytes": 677776
+        },
+        {
+          "name": "link",
+          "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+          "bytes": 3252616
+        }
+      ],
+      "toolchain_files": [
+        {
+          "name": "c1xx.dll",
+          "sha256": "b96238e05dcc5fd9aa2614ab5e29ee2f9d3fd775fe41ce0a2202875956f383ed",
+          "bytes": 12332344
+        },
+        {
+          "name": "c2.dll",
+          "sha256": "b057a18570f712ffb535e227825a291706620f3337e5b13d896d6586fb6b3cec",
+          "bytes": 10462008
+        },
+        {
+          "name": "cl.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "link.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "msobj140.dll",
+          "sha256": "6a23e3aa1f1dc964f62c5a761d4ea279f77cc7c2ae3ac43e4fb91e7830bdd88f",
+          "bytes": 149344
+        },
+        {
+          "name": "mspdb140.dll",
+          "sha256": "eb6535aae9d1a9860c6973fdcd1c20c20045d13db77e1d1897a474b90867aff9",
+          "bytes": 345912
+        },
+        {
+          "name": "mspdbcore.dll",
+          "sha256": "589861f069bbbcc47cbf496c1d9c823a23cdaccbda671d602d88ff67b48d227e",
+          "bytes": 1321824
+        },
+        {
+          "name": "msvcdis140.dll",
+          "sha256": "e117f84ab6a78ce5e896ced882db6cde3e2fec0018a0963e8f50d6dc5bed52ff",
+          "bytes": 1824608
+        },
+        {
+          "name": "msvcp140.dll",
+          "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+          "bytes": 557416
+        },
+        {
+          "name": "msvcp140_atomic_wait.dll",
+          "sha256": "b366579799aa419a9d50daefb34c1898d22044f72dbe0c38136f86f8c216cfa1",
+          "bytes": 50032
+        },
+        {
+          "name": "pgodb140.dll",
+          "sha256": "2dcb8bd692b6731fe41881666f8987126f1da87aad2145a54af6d5277e65bf91",
+          "bytes": 88096
+        },
+        {
+          "name": "tbbmalloc.dll",
+          "sha256": "3629efbb6000da9c4ce7a9332affb85c8d04873be22a7af46b10e58a45357d89",
+          "bytes": 115000
+        },
+        {
+          "name": "vcruntime140.dll",
+          "sha256": "80b039ca328f53ce4f468eda0e6d25a6e565eb4842b3690db1d1cf033a1f2aca",
+          "bytes": 124264
+        },
+        {
+          "name": "vcruntime140_1.dll",
+          "sha256": "99ad0c5380674e28f965dc76b7cdfb8688cc2175a6641e00ab524195c3eaa900",
+          "bytes": 49592
+        }
+      ],
+      "dependency_manifest_sha256": "e79aa3657c289673cb3c3d937eb2209ad23929cd754281330be2e5526249fe04",
+      "receipt_sha256": "ba0a7d770fe102b19c86294e589096cb6c5faf1c95557be2ff00f7a01b5111d7"
     },
     {
       "id": "steam-27397970:rawSelectionBitTwo",
@@ -3352,8 +3864,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ee8cf3aa9966fa00b94c6803775ad67a4d225991e19cdf7bf7651199ccaad85c",
-      "receipt_sha256": "b34d742cc8b8cc7eee9309356ffbb9f2356ef447553c2290b34f67cde983d9f7"
+      "dependency_manifest_sha256": "66f878d6ed86cfbdffc6948f01498e487b1be2eb312a17d6a298526be64b4935",
+      "receipt_sha256": "cc70b90c9d61c9faf2c89333dd8ece887516e57c2603ce2ed320420a3461aa5c"
     },
     {
       "id": "steam-27397970:sameSelectionPlayer",
@@ -3480,8 +3992,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ee8cf3aa9966fa00b94c6803775ad67a4d225991e19cdf7bf7651199ccaad85c",
-      "receipt_sha256": "b34d742cc8b8cc7eee9309356ffbb9f2356ef447553c2290b34f67cde983d9f7"
+      "dependency_manifest_sha256": "66f878d6ed86cfbdffc6948f01498e487b1be2eb312a17d6a298526be64b4935",
+      "receipt_sha256": "cc70b90c9d61c9faf2c89333dd8ece887516e57c2603ce2ed320420a3461aa5c"
     },
     {
       "id": "steam-27397970:selectionBitFour",
@@ -3608,8 +4120,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ee8cf3aa9966fa00b94c6803775ad67a4d225991e19cdf7bf7651199ccaad85c",
-      "receipt_sha256": "b34d742cc8b8cc7eee9309356ffbb9f2356ef447553c2290b34f67cde983d9f7"
+      "dependency_manifest_sha256": "66f878d6ed86cfbdffc6948f01498e487b1be2eb312a17d6a298526be64b4935",
+      "receipt_sha256": "cc70b90c9d61c9faf2c89333dd8ece887516e57c2603ce2ed320420a3461aa5c"
     },
     {
       "id": "steam-27397970:selectionBitThree",
@@ -3736,8 +4248,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ee8cf3aa9966fa00b94c6803775ad67a4d225991e19cdf7bf7651199ccaad85c",
-      "receipt_sha256": "b34d742cc8b8cc7eee9309356ffbb9f2356ef447553c2290b34f67cde983d9f7"
+      "dependency_manifest_sha256": "66f878d6ed86cfbdffc6948f01498e487b1be2eb312a17d6a298526be64b4935",
+      "receipt_sha256": "cc70b90c9d61c9faf2c89333dd8ece887516e57c2603ce2ed320420a3461aa5c"
     },
     {
       "id": "steam-27397970:selectionBitTwo",
@@ -3864,8 +4376,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "ee8cf3aa9966fa00b94c6803775ad67a4d225991e19cdf7bf7651199ccaad85c",
-      "receipt_sha256": "b34d742cc8b8cc7eee9309356ffbb9f2356ef447553c2290b34f67cde983d9f7"
+      "dependency_manifest_sha256": "66f878d6ed86cfbdffc6948f01498e487b1be2eb312a17d6a298526be64b4935",
+      "receipt_sha256": "cc70b90c9d61c9faf2c89333dd8ece887516e57c2603ce2ed320420a3461aa5c"
     },
     {
       "id": "steam-27397970:signedPositionAtMostFour",
@@ -3987,8 +4499,264 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "5e0d81d1f88788969eb3d168dbc055e885808ad0c5751510f2bbaaab0029c4df",
-      "receipt_sha256": "6f268546764683e07273776dbd27dbda8fe4536ec7e4212e5f5b77875fc69316"
+      "dependency_manifest_sha256": "cdcaba5c9555cbee1e4ee5fb7ef1c675ed357f7c321d8d80e25076178786754e",
+      "receipt_sha256": "448763c7ee02c46d901da33b43be7da9d4131604beb1b4bffb8da23b3d3d6e85"
+    },
+    {
+      "id": "steam-27397970:word32Count",
+      "name": "word32Count",
+      "target": "steam-27397970",
+      "original_rva": "0x73a610",
+      "body_bytes": 12,
+      "body_sha256": "44bb5dd257cd7b6cc67017f6d4f8ed901dcacdcdc25943d86cf202cd738afe17",
+      "boundary": "activation-context-x64-v1",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+        "recorded_at": "2026-12-16T15:27:05.659627Z"
+      },
+      "contributor": null,
+      "model": null,
+      "status": "integrated",
+      "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "recipe_id": "c6218c42034d3d71f0cd53307a2bae19b6acec4d4aab879fcd055a7eb46f67d1",
+      "inputs": [
+        {
+          "path": "Source/steam_27397970/activation_contexts.cpp",
+          "sha256": "4f977caefd22109c4255a0b8687d24926732368608926ab0ccfe5b67cb893263",
+          "bytes": 1560
+        },
+        {
+          "path": "include/duel_activation.h",
+          "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+          "bytes": 729
+        }
+      ],
+      "recipe_binding": {
+        "template": {
+          "path": "config/recipes/steam_27397970_contexts.example.json",
+          "sha256": "4e832de1999088bd5d41350704e479ae542fa3820e228f2315119f6f8fe5a116",
+          "bytes": 5254
+        },
+        "shape_sha256": "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970",
+        "local_sha256": "ad019b6a7b13ab8a60c3a8eb6614c8dfc3ea6721868eef8e684cac2e6b0d4db9"
+      },
+      "tools": [
+        {
+          "name": "cc",
+          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+          "bytes": 677776
+        },
+        {
+          "name": "link",
+          "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+          "bytes": 3252616
+        }
+      ],
+      "toolchain_files": [
+        {
+          "name": "c1xx.dll",
+          "sha256": "b96238e05dcc5fd9aa2614ab5e29ee2f9d3fd775fe41ce0a2202875956f383ed",
+          "bytes": 12332344
+        },
+        {
+          "name": "c2.dll",
+          "sha256": "b057a18570f712ffb535e227825a291706620f3337e5b13d896d6586fb6b3cec",
+          "bytes": 10462008
+        },
+        {
+          "name": "cl.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "link.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "msobj140.dll",
+          "sha256": "6a23e3aa1f1dc964f62c5a761d4ea279f77cc7c2ae3ac43e4fb91e7830bdd88f",
+          "bytes": 149344
+        },
+        {
+          "name": "mspdb140.dll",
+          "sha256": "eb6535aae9d1a9860c6973fdcd1c20c20045d13db77e1d1897a474b90867aff9",
+          "bytes": 345912
+        },
+        {
+          "name": "mspdbcore.dll",
+          "sha256": "589861f069bbbcc47cbf496c1d9c823a23cdaccbda671d602d88ff67b48d227e",
+          "bytes": 1321824
+        },
+        {
+          "name": "msvcdis140.dll",
+          "sha256": "e117f84ab6a78ce5e896ced882db6cde3e2fec0018a0963e8f50d6dc5bed52ff",
+          "bytes": 1824608
+        },
+        {
+          "name": "msvcp140.dll",
+          "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+          "bytes": 557416
+        },
+        {
+          "name": "msvcp140_atomic_wait.dll",
+          "sha256": "b366579799aa419a9d50daefb34c1898d22044f72dbe0c38136f86f8c216cfa1",
+          "bytes": 50032
+        },
+        {
+          "name": "pgodb140.dll",
+          "sha256": "2dcb8bd692b6731fe41881666f8987126f1da87aad2145a54af6d5277e65bf91",
+          "bytes": 88096
+        },
+        {
+          "name": "tbbmalloc.dll",
+          "sha256": "3629efbb6000da9c4ce7a9332affb85c8d04873be22a7af46b10e58a45357d89",
+          "bytes": 115000
+        },
+        {
+          "name": "vcruntime140.dll",
+          "sha256": "80b039ca328f53ce4f468eda0e6d25a6e565eb4842b3690db1d1cf033a1f2aca",
+          "bytes": 124264
+        },
+        {
+          "name": "vcruntime140_1.dll",
+          "sha256": "99ad0c5380674e28f965dc76b7cdfb8688cc2175a6641e00ab524195c3eaa900",
+          "bytes": 49592
+        }
+      ],
+      "dependency_manifest_sha256": "e79aa3657c289673cb3c3d937eb2209ad23929cd754281330be2e5526249fe04",
+      "receipt_sha256": "ba0a7d770fe102b19c86294e589096cb6c5faf1c95557be2ff00f7a01b5111d7"
+    },
+    {
+      "id": "steam-27397970:word40Present",
+      "name": "word40Present",
+      "target": "steam-27397970",
+      "original_rva": "0xdda700",
+      "body_bytes": 10,
+      "body_sha256": "a22eaeddc6cd77b6e3d6dcc67387d0105ec2d407ddbc8449f313c46f0bc31b8a",
+      "boundary": "activation-context-x64-v1",
+      "source": "Source/steam_27397970/activation_contexts.cpp",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+        "recorded_at": "2026-12-16T15:27:05.659627Z"
+      },
+      "contributor": null,
+      "model": null,
+      "status": "integrated",
+      "target_sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "recipe_id": "c6218c42034d3d71f0cd53307a2bae19b6acec4d4aab879fcd055a7eb46f67d1",
+      "inputs": [
+        {
+          "path": "Source/steam_27397970/activation_contexts.cpp",
+          "sha256": "4f977caefd22109c4255a0b8687d24926732368608926ab0ccfe5b67cb893263",
+          "bytes": 1560
+        },
+        {
+          "path": "include/duel_activation.h",
+          "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+          "bytes": 729
+        }
+      ],
+      "recipe_binding": {
+        "template": {
+          "path": "config/recipes/steam_27397970_contexts.example.json",
+          "sha256": "4e832de1999088bd5d41350704e479ae542fa3820e228f2315119f6f8fe5a116",
+          "bytes": 5254
+        },
+        "shape_sha256": "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970",
+        "local_sha256": "ad019b6a7b13ab8a60c3a8eb6614c8dfc3ea6721868eef8e684cac2e6b0d4db9"
+      },
+      "tools": [
+        {
+          "name": "cc",
+          "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+          "bytes": 677776
+        },
+        {
+          "name": "link",
+          "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+          "bytes": 3252616
+        }
+      ],
+      "toolchain_files": [
+        {
+          "name": "c1xx.dll",
+          "sha256": "b96238e05dcc5fd9aa2614ab5e29ee2f9d3fd775fe41ce0a2202875956f383ed",
+          "bytes": 12332344
+        },
+        {
+          "name": "c2.dll",
+          "sha256": "b057a18570f712ffb535e227825a291706620f3337e5b13d896d6586fb6b3cec",
+          "bytes": 10462008
+        },
+        {
+          "name": "cl.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "link.exe.config",
+          "sha256": "a501d29c422af1bd2c3f9abb2bb1ab371c177a3f7ccb7fd8823709c57f114bfc",
+          "bytes": 409
+        },
+        {
+          "name": "msobj140.dll",
+          "sha256": "6a23e3aa1f1dc964f62c5a761d4ea279f77cc7c2ae3ac43e4fb91e7830bdd88f",
+          "bytes": 149344
+        },
+        {
+          "name": "mspdb140.dll",
+          "sha256": "eb6535aae9d1a9860c6973fdcd1c20c20045d13db77e1d1897a474b90867aff9",
+          "bytes": 345912
+        },
+        {
+          "name": "mspdbcore.dll",
+          "sha256": "589861f069bbbcc47cbf496c1d9c823a23cdaccbda671d602d88ff67b48d227e",
+          "bytes": 1321824
+        },
+        {
+          "name": "msvcdis140.dll",
+          "sha256": "e117f84ab6a78ce5e896ced882db6cde3e2fec0018a0963e8f50d6dc5bed52ff",
+          "bytes": 1824608
+        },
+        {
+          "name": "msvcp140.dll",
+          "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+          "bytes": 557416
+        },
+        {
+          "name": "msvcp140_atomic_wait.dll",
+          "sha256": "b366579799aa419a9d50daefb34c1898d22044f72dbe0c38136f86f8c216cfa1",
+          "bytes": 50032
+        },
+        {
+          "name": "pgodb140.dll",
+          "sha256": "2dcb8bd692b6731fe41881666f8987126f1da87aad2145a54af6d5277e65bf91",
+          "bytes": 88096
+        },
+        {
+          "name": "tbbmalloc.dll",
+          "sha256": "3629efbb6000da9c4ce7a9332affb85c8d04873be22a7af46b10e58a45357d89",
+          "bytes": 115000
+        },
+        {
+          "name": "vcruntime140.dll",
+          "sha256": "80b039ca328f53ce4f468eda0e6d25a6e565eb4842b3690db1d1cf033a1f2aca",
+          "bytes": 124264
+        },
+        {
+          "name": "vcruntime140_1.dll",
+          "sha256": "99ad0c5380674e28f965dc76b7cdfb8688cc2175a6641e00ab524195c3eaa900",
+          "bytes": 49592
+        }
+      ],
+      "dependency_manifest_sha256": "e79aa3657c289673cb3c3d937eb2209ad23929cd754281330be2e5526249fe04",
+      "receipt_sha256": "ba0a7d770fe102b19c86294e589096cb6c5faf1c95557be2ff00f7a01b5111d7"
     },
     {
       "id": "steam-current:DLL_CardRareGetBufferSize",
@@ -4110,8 +4878,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "8c431e4e95ffefe5933c216ebdaa5cc08625a773175555ad54e9c5e9c8fa0dd7",
-      "receipt_sha256": "f277fad845d4eab738c7339c3b0ae50a303b1c899f4cc8c0e370545e8375a2dd"
+      "dependency_manifest_sha256": "da6bab14706c24c9e1defc877ba02d39c32ffa0147dbbb14bb8844fdf1b2df58",
+      "receipt_sha256": "2ac27a59173149cdf46bd9da4c32b3251f57379066f8ae682ef0840573521050"
     },
     {
       "id": "steam-current:DLL_DuelGetBackupSize",
@@ -4233,8 +5001,8 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "8c431e4e95ffefe5933c216ebdaa5cc08625a773175555ad54e9c5e9c8fa0dd7",
-      "receipt_sha256": "f277fad845d4eab738c7339c3b0ae50a303b1c899f4cc8c0e370545e8375a2dd"
+      "dependency_manifest_sha256": "da6bab14706c24c9e1defc877ba02d39c32ffa0147dbbb14bb8844fdf1b2df58",
+      "receipt_sha256": "2ac27a59173149cdf46bd9da4c32b3251f57379066f8ae682ef0840573521050"
     },
     {
       "id": "steam-current:DLL_GetRevision",
@@ -4361,10 +5129,10 @@
           "bytes": 49592
         }
       ],
-      "dependency_manifest_sha256": "f2ff772f877c6047118fff33064f18b290bdb1839b025e702340733719eb60ca",
-      "receipt_sha256": "715b809bc1564ea57694aa49553556b77f967bd52398810995e7f95d0547f4d8"
+      "dependency_manifest_sha256": "0a799695f32d599d9325c8bf8d7eea32b821c68d6e4cb07eed785c74a61b1c85",
+      "receipt_sha256": "ed640e730732a6c10e9e9e282c0c5df74f2e77dc117c278d4175632369447afd"
     }
   ],
-  "previous_integration_sha256": "83ae21ed0060251a78dc6f51852dae61dbba40bb02815b2a8d5656c1bad570fd",
-  "payload_sha256": "542aeb02c66334c5cb867600df73b6927abef4db5ba244d1fd4811d3a2a233da"
+  "previous_integration_sha256": "e3f8686244c478dc5bbbd741889861f2adf9093db84b0ee93716801266c615ea",
+  "payload_sha256": "d2854c286137010a78b2556259016f242b9823e5a85a6807556272a69482d589"
 }
