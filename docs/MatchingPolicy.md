@@ -27,6 +27,8 @@ The `selection-key-x64-v1` rule covers [two selection key comparisons](Selection
 
 The [three scalar predicate rules](VisitorPredicates.md) are independent. `chain-id-x64-v1` requires one bounded chain visitor and its unique wrapper. `position-column-x64-v1` requires slot 52 and all six dispatch sites. `field-id-x64-v1` requires both reviewed owners, the replacement decision and all seven positions. Each rule pins the complete source and recipe. No additional predicate may share these manifests.
 
+The [skill and option rules](SkillAndOptionPredicates.md) have separate manifests. `skill-range-x64-v1` requires both skill contexts, both lists and the alternate routes. `option-seventh-x64-v1` requires the four row owners, alias exclusions, all dispatcher callers and full dword forwarding. These scopes contain one and two functions respectively.
+
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.

@@ -12,15 +12,15 @@ python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 
 ## December 16, 2026 integration
 
-The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **43 functions and 1,051 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
+The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **46 functions and 1,103 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
 
 | Steam build | Target key | Revision at RVA `0x2060` | Matched functions | Body bytes |
 | --- | --- | --- | ---: | ---: |
-| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 43 | 1,051 |
+| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 46 | 1,103 |
 | November 26718015 | `steam-current` (historical key) | [`0x1456b`](../../Source/revision.cpp) | 3 | 18 |
-| Full regression and current build | | | 46 | 1,069 |
+| Full regression and current build | | | 49 | 1,121 |
 
-Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes, [three position predicates](../../docs/PositionPredicates.md) totaling 30 bytes, [five registry conditions](../../docs/RegistryConditions.md) totaling 187 bytes, [five selection checks](../../docs/SelectionConditions.md) totaling 124 bytes, [six two-context checks](../../docs/ActivationContexts.md) totaling 118 bytes and [two selection key comparisons](../../docs/SelectionKeys.md) totaling 54 bytes. The [chain, column and field rules](../../docs/VisitorPredicates.md) add four functions and 116 bytes.
+Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes, [three position predicates](../../docs/PositionPredicates.md) totaling 30 bytes, [five registry conditions](../../docs/RegistryConditions.md) totaling 187 bytes, [five selection checks](../../docs/SelectionConditions.md) totaling 124 bytes, [six two-context checks](../../docs/ActivationContexts.md) totaling 118 bytes and [two selection key comparisons](../../docs/SelectionKeys.md) totaling 54 bytes. The [chain, column and field rules](../../docs/VisitorPredicates.md) add four functions and 116 bytes. The [skill and option rules](../../docs/SkillAndOptionPredicates.md) add three functions and 52 bytes.
 
 Private receipts record the source and header hashes, tool identities, commands, outputs, addresses, sizes and exact bytes. The reconstructed DLLs have their own layout and exports. The comparison covers individual functions only. No game runtime test has been performed.
 
@@ -38,7 +38,7 @@ Each recipe declares:
 - `output`: a newly generated PE/AMD64 DLL inside that attempt's build directory.
 - `functions`: each has a name and separate original/rebuilt selectors. A selector uses `export`, PE `rva`, or explicit `va`, plus a supported boundary rule. Optional `size` must agree with the independently derived range.
 
-The matcher supports constant queries and the fixed Steam 27397970 activation, position, registry, selection, [two-context activation](../../docs/ActivationContexts.md), [selection key](../../docs/SelectionKeys.md) and [chain, column and field](../../docs/VisitorPredicates.md) manifests. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection. There is no certified ARM64 compile profile yet.
+The matcher supports constant queries and the fixed Steam 27397970 activation, position, registry, selection, [two-context activation](../../docs/ActivationContexts.md), [selection key](../../docs/SelectionKeys.md), [chain, column and field](../../docs/VisitorPredicates.md) and [skill and option](../../docs/SkillAndOptionPredicates.md) manifests. PE runtime-function ranges (`boundary: unwind`) and ELF function-symbol sizes (`boundary: symbol`) do not prove reference destinations, exception behavior or all fragments, so these selectors are refused for matching. Unknown boundaries and supplied guesses are rejected. The parser retains PE/ELF metadata for inspection. There is no certified ARM64 compile profile yet.
 
 A constant query requires an independently identified entry such as a PE export or runtime-function entry, or an ELF function symbol with a nonzero size. An arbitrary RVA containing return instructions is insufficient. Starting inside another known function range is rejected, even if the selected suffix looks like a complete leaf.
 
