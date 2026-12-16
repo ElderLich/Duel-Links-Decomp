@@ -313,8 +313,8 @@
       "body_bytes": 21,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:noOtherContext",
@@ -361,8 +361,8 @@
       "body_bytes": 33,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:positionAboveFour",
@@ -848,28 +848,16 @@
     {
       "id": "3f9cbaa1f3aaaddc",
       "label": "ElderLich",
-      "units": 37,
-      "body_bytes": 881
-    },
-    {
-      "id": "unknown",
-      "label": "Unknown / unrecorded",
-      "units": 2,
-      "body_bytes": 54
+      "units": 39,
+      "body_bytes": 935
     }
   ],
   "models": [
     {
       "id": "1463e8c00b6ea60d",
       "label": "OpenAI Codex · 6.3 Astra",
-      "units": 37,
-      "body_bytes": 881
-    },
-    {
-      "id": "unknown",
-      "label": "Unknown / unrecorded",
-      "units": 2,
-      "body_bytes": 54
+      "units": 39,
+      "body_bytes": 935
     }
   ],
   "milestones": [
