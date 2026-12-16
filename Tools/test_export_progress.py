@@ -16,6 +16,14 @@ class ProgressTests(unittest.TestCase):
     def setUp(self):
         self.snapshot = exporter.read(ROOT / "site/progress.json")
 
+    def test_steam_callback_rules_do_not_apply_to_regression_target(self):
+        for boundary in exporter.STEAM_CALLBACKS:
+            with self.subTest(boundary=boundary):
+                data = copy.deepcopy(self.snapshot)
+                data["units"][0].update(boundary=boundary, target="steam-current")
+                with self.assertRaisesRegex(ValueError, "reviewed Steam target"):
+                    exporter.validate(data)
+
     def test_duplicate_range_cannot_inflate_progress(self):
         data = copy.deepcopy(self.snapshot)
         data["units"].append(copy.deepcopy(data["units"][0]))
