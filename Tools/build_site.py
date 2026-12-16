@@ -36,7 +36,7 @@ DESCRIPTIONS = {
     "matches": "Target-pinned native function matches with source links, proven boundaries and evidence hashes.",
     "history": "Recorded publication dates and cumulative verified function bytes, with no invented growth estimates.",
     "scope": "The measured enrolled function inventory, distinct from the unknown size of the complete native engine.",
-    "contributors": "Recorded contribution and model attribution, including explicitly unrecorded authorship.",
+    "contributors": "See who reconstructed the verified functions and which tools assisted.",
     "how": "How readable source, pinned compilers and strict byte comparison establish a native function match.",
     "standards": "The fourteen checks and review steps behind the reconstructed C++ source.",
     "research": "CN and Wasm research anchors, shared contracts and the native decompilation roadmap.",
