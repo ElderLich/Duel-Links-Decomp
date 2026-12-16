@@ -66,6 +66,19 @@
         "steam-27397970:event32SamePlayer",
         "steam-27397970:positionAtMostFour"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "ElderLich approved these five selection checks. OpenAI Codex assisted with reconstruction and verification under the maintainer’s project label 6.3 Astra.",
+      "receipt_sha256": "413e14fcd44081b748ad582740417481e42ca8ea1755bffdd992457f6189525d",
+      "units": [
+        "steam-27397970:rawSelectionBitTwo",
+        "steam-27397970:sameSelectionPlayer",
+        "steam-27397970:selectionBitFour",
+        "steam-27397970:selectionBitThree",
+        "steam-27397970:selectionBitTwo"
+      ]
     }
   ]
 }

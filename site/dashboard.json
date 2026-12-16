@@ -361,8 +361,8 @@
       "body_bytes": 16,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:sameSelectionPlayer",
@@ -373,8 +373,8 @@
       "body_bytes": 20,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:selectionBitFour",
@@ -385,8 +385,8 @@
       "body_bytes": 34,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:selectionBitThree",
@@ -397,8 +397,8 @@
       "body_bytes": 27,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:selectionBitTwo",
@@ -409,8 +409,8 @@
       "body_bytes": 27,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
-      "contributor": null,
-      "model": null
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
     },
     {
       "id": "steam-27397970:signedPositionAtMostFour",
@@ -688,28 +688,16 @@
     {
       "id": "3f9cbaa1f3aaaddc",
       "label": "ElderLich",
-      "units": 26,
-      "body_bytes": 639
-    },
-    {
-      "id": "unknown",
-      "label": "Unknown / unrecorded",
-      "units": 5,
-      "body_bytes": 124
+      "units": 31,
+      "body_bytes": 763
     }
   ],
   "models": [
     {
       "id": "1463e8c00b6ea60d",
       "label": "OpenAI Codex · 6.3 Astra",
-      "units": 26,
-      "body_bytes": 639
-    },
-    {
-      "id": "unknown",
-      "label": "Unknown / unrecorded",
-      "units": 5,
-      "body_bytes": 124
+      "units": 31,
+      "body_bytes": 763
     }
   ],
   "milestones": [
