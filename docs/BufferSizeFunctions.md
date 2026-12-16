@@ -1,18 +1,20 @@
 # Buffer allocation queries
 
-The current Steam target has two additional complete constant-return exports reconstructed in `Source/buffer_sizes.cpp`.
+The same [C++ source](../Source/buffer_sizes.cpp) matches both buffer queries on two Steam builds. Each function occupies six bytes. The return values stayed the same when the entry addresses moved.
 
-| Export | Client return type | Steam result | Native RVA | Body bytes |
-| --- | --- | ---: | --- | ---: |
-| DLL_DuelGetBackupSize | signed 32-bit integer | 3,520,264 bytes | 0x4f70 | 6 |
-| DLL_CardRareGetBufferSize | unsigned 32-bit integer | 4,096 bytes | 0x5d90 | 6 |
+| Export | Client return type | Steam result | December 27397970 RVA | November 26718015 RVA |
+| --- | --- | ---: | --- | --- |
+| `DLL_DuelGetBackupSize` | signed 32-bit integer | 3,520,264 bytes | `0x4fc0` | `0x4f70` |
+| `DLL_CardRareGetBufferSize` | unsigned 32-bit integer | 4,096 bytes | `0x5de0` | `0x5d90` |
 
-Recovered Steam and CN client declarations agree on the argument-free signatures and distinguish signed from unsigned results. CN client allocation sites consume these values as byte-array lengths. The declarations and call sites have locally retained file hashes; they are static recovered-source evidence, not an independently pinned client execution test.
+The [December 16, 2026 integration](../config/integration.json) verified both complete export bodies against each pinned DLL. The [public ledger](https://elderlich.github.io/Duel-Links-Decomp/progress/matches/) counts the 12 bytes on Steam 27397970 once. Steam 26718015 remains a regression check under the historical key `steam-current`.
 
-The ordinary C++ bodies were freshly compiled by the pinned MSVC profile. The unchanged strict matcher verified both complete export-anchored ranges with exact byte equality. A separate review rechecked native and rebuilt ranges, signatures, source, tool identities and compiler dependency records before enrollment. Full integration remains the source of published acceptance.
+## Evidence for the signatures
 
-CN gives a useful counterexample to assuming identical behavior across builds: its backup-size query returns **3,519,712**, 552 bytes smaller than current Steam. Its rarity-buffer query resolves through a branch to a helper returning 4,096. The CN Wasm host contract names that helper `CARDRARE_GetBufferSize` with signature `i()`. These CN observations provide reference evidence, not accepted CN source matches.
+Recovered Steam and CN client declarations agree that both queries take no arguments and distinguish signed from unsigned results. CN client allocation sites use the results as byte-array lengths. The review retained hashes of those declarations and call sites. The internal layouts and serialized fields remain unknown.
 
-The candidate scan screened all 234 export entries and 33,488 runtime entries, yielding 33,686 unique available entry anchors. Only the revision and these two buffer queries fit the current constant-leaf grammar. This is an inventory of available anchors for one narrow grammar, not an engine-wide function count. More substantial matching requires verified reference resolution and complete boundaries; card callback decompilation does not satisfy that requirement.
+The CN backup query returns **3,519,712 bytes**, 552 fewer than either Steam build. The CN rarity query branches to a helper that returns 4,096. The Wasm host contract names that helper `CARDRARE_GetBufferSize` with signature `i()`. These observations support the signature analysis. CN has no accepted native matches.
 
-The buffer layouts, their serialized fields and whole-engine runtime behavior remain unresolved. No card-effect implementation is counted by these two API queries.
+## November candidate scan
+
+The Steam 26718015 scan checked 234 export entries and 33,488 runtime entries, yielding 33,686 distinct candidate addresses. Only the revision query and these two buffer queries satisfied the `leaf-return-u32` rule. The December [DLL inventory](../site/steam-27397970-inventory.json) measures function ranges separately. The [coverage report](https://elderlich.github.io/Duel-Links-Decomp/progress/) also counts the [activation callbacks](ActivationPredicates.md) verified under a second rule.
