@@ -17,6 +17,8 @@ A second rule, `activation-pair-x64-v1`, covers exactly [15 internal callbacks](
 
 The `position-table-x64-v1` rule covers [slots 22, 23 and 25](PositionPredicates.md) on that same target. The matcher checks the extent of the 59-entry table, each unique relocated owner, register-only instruction forms, the complete range and padding. It requires the exact source, three object symbols and three linked exports. Integration reads the original, object and linked files again to validate the receipt. Other slots and stack-based predicates require separate review.
 
+The `registry-condition-x64-v1` rule covers [five single-owner registry conditions](RegistryConditions.md) at offset 24. The exact ordered entries share a pinned recipe. Check ownership, caller evidence, complete ranges and all three byte streams. A different offset, new entry or larger manifest needs fresh review.
+
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.
