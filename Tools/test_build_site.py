@@ -121,6 +121,10 @@ context.window=context; context.addEventListener=()=>{};
 vm.createContext(context);
 try{vm.runInContext(input.code,context,{filename:"app.js",timeout:3000});}catch(error){failures.push(String(error.stack||error));}
 setTimeout(()=>{
+  if(input.mapAction==="empty") {
+    const target=ids.get("scope-target");
+    target.value=input.empty; target.onchange();
+  } else if(input.mapAction) ids.get("map-"+input.mapAction).onclick();
   if(input.filter) {
     const family=ids.get("unit-family"), search=ids.get("unit-search");
     family.value=input.filter; family.onchange();
@@ -320,6 +324,30 @@ class SiteTests(unittest.TestCase):
                                  f'{sum(u["body_bytes"] for u in shown)} of '
                                  f'{sum(u["body_bytes"] for u in units)} bytes',
                                  outcome["visible"]["platform-status"]["text"])
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the runtime contract checks")
+    def test_map_selects_largest_then_wraps_and_handles_empty_build(self):
+        page = self.pages["site/progress/scope/index.html"]
+        code = (ROOT / "site/app.js").read_text(encoding="utf-8")
+        dashboard = json.loads(page.scripts["initial-dashboard"])
+        measured = sorted(dashboard["size_map"], key=lambda u: (-u["body_bytes"], u["id"]))
+        empty = next(t["id"] for t in dashboard["targets"] if not t["enrolled_units"])
+        for action, expected in (("", measured[0]), ("prev", measured[-1]), ("next", measured[1]), ("empty", None)):
+            request = dict(nodes=page.nodes, scripts=page.scripts, code=code, data={},
+                           url="https://example.test/progress/scope/", prefix="/",
+                           mapAction=action, empty=empty, failFetch=True)
+            result = subprocess.run(["node", "-e", DOM_RUNNER], input=json.dumps(request), text=True,
+                                    capture_output=True, timeout=10, encoding="utf-8", check=True)
+            outcome = json.loads(result.stdout)
+            self.assertEqual([], outcome["failures"])
+            values = outcome["visible"]
+            self.assertEqual(str(len(measured) if expected else 0), values["map-count"]["text"])
+            self.assertEqual(str(sum(u["body_bytes"] for u in measured) if expected else 0),
+                             values["map-bytes"]["text"])
+            if expected:
+                self.assertEqual(expected["name"], values["map-name"]["text"])
+                self.assertEqual(f'{expected["body_bytes"]} bytes', values["map-size"]["text"])
+                self.assertEqual(1, values["map-source"]["children"])
 
     def test_inconsistent_counts_and_invented_engine_percentage_cannot_render(self):
         with tempfile.TemporaryDirectory() as directory:

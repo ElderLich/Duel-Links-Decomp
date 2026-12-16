@@ -35,11 +35,40 @@
 
 <!-- fragment:scope -->
 <section id="scope" class="section-shell content-section report-section scope-section" aria-labelledby="scope-title">
-      <div class="section-heading"><div><span class="eyebrow">The research report / Scope map</span><h2 id="scope-title">Enrolled work map</h2></div><p>Each tile represents an enrolled function. Tile area follows its known body size, within this scope only.</p></div>
-      <div class="scope-toolbar"><div class="scope-legend"><span><i class="legend-matched"></i> Matched</span><span><i class="legend-open"></i> Open</span><span><i class="legend-blocked"></i> Blocked</span></div><label class="scope-filter">Target <select id="scope-target"><option value="all">All enrolled targets</option></select></label></div>
-      <div id="scope-map" class="scope-map" role="group" aria-label="Enrolled functions by body size"><p class="report-placeholder">Loading enrolled functions…</p></div>
-      <p id="scope-map-note" class="chart-note">Unmeasured functions cannot be represented to scale.</p><details class="data-disclosure scope-data"><summary>Inspect the scope inventory</summary><div id="scope-table" class="table-scroll"></div></details>
-    </section>
+      <div class="section-heading">
+        <div><span class="eyebrow">Progress / Function explorer</span><h2 id="scope-title">Enrolled work <em>map</em></h2></div>
+        <label class="scope-filter">Target build <select id="scope-target"><option value="all">All enrolled targets</option></select></label>
+      </div>
+      <div class="map-stats">
+        <span><strong id="map-count">—</strong> Functions</span>
+        <span><strong id="map-bytes">—</strong> Body bytes</span>
+        <div class="scope-legend">
+          <span><i class="legend-matched"></i>Matched <b id="map-matched">—</b></span>
+          <span><i class="legend-open"></i>Open <b id="map-open">—</b></span>
+          <span><i class="legend-blocked"></i>Blocked <b id="map-blocked">—</b></span>
+        </div>
+      </div>
+      <div class="map-layout">
+        <div id="scope-map" class="scope-map" role="group" aria-label="Enrolled functions by body size"></div>
+        <aside id="map-detail" hidden aria-label="Selected function">
+          <div class="map-controls">
+            <span class="eyebrow">Function <span id="map-index"></span></span>
+            <button type="button" id="map-prev" aria-label="Previous function">←</button>
+            <button type="button" id="map-next" aria-label="Next function">→</button>
+          </div>
+          <div class="map-focus">
+            <img width="792" height="757" src="{{ROOT}}millennium-puzzle.png?v={{PUZZLE_HASH}}" alt="">
+            <span id="map-state"></span>
+            <h3 id="map-name" aria-live="polite"></h3>
+            <strong id="map-size"></strong>
+          </div>
+          <dl id="map-facts"></dl>
+          <div id="map-source"></div>
+        </aside>
+      </div>
+      <p id="scope-map-note" class="chart-note"></p>
+      <details class="data-disclosure scope-data"><summary>Function inventory</summary><div id="scope-table" class="table-scroll"></div></details>
+</section>
 
 <!-- fragment:contributors -->
 <section id="contributors" class="section-shell content-section report-section contributors-section" aria-labelledby="contributors-title">

@@ -290,57 +290,102 @@
     return value === "integrated" || value === "matched" ? ["matched", "Matched"] : value === "blocked" ? ["blocked", "Blocked"] : ["open", "Open"];
   }
 
+  // Divide by byte weight, then let each CSS container split along its longer side.
+  // The layout can rotate individual branches on resize without losing focus.
+  function mapBranch(tiles, weight) {
+    if (tiles.length === 1) return tiles[0].button;
+    let left = tiles[0].bytes;
+    let split = 1;
+    while (split < tiles.length - 1 && Math.abs(2 * (left + tiles[split].bytes) - weight) < Math.abs(2 * left - weight)) {
+      left += tiles[split++].bytes;
+    }
+    const branch = element("div", "map-branch");
+    const pair = element("div", "map-pair");
+    branch.style.flexGrow = weight;
+    pair.append(mapBranch(tiles.slice(0, split), left), mapBranch(tiles.slice(split), weight - left));
+    branch.append(pair);
+    return branch;
+  }
+
+  let selectedScopeId;
   function renderScope() {
-    if (!dashboard || !$("scope-map")) return;
+    const holder = $("scope-map");
+    if (!dashboard || !holder) return;
     const filter = $("scope-target").value;
     const items = dashboard.size_map.filter((item) => filter === "all" || item.target === filter);
-    const measured = items.filter((item) => Number.isFinite(item.body_bytes) && item.body_bytes > 0);
+    const measured = items.filter((item) => Number.isFinite(item.body_bytes) && item.body_bytes > 0)
+      .sort((a, b) => b.body_bytes - a.body_bytes || a.id.localeCompare(b.id));
     const total = measured.reduce((sum, item) => sum + item.body_bytes, 0);
-    const holder = $("scope-map");
-    holder.replaceChildren();
-    $("scope-table").replaceChildren(publicTable("Enrolled function boundaries. This inventory does not cover the entire engine.", ["Function", "Target", "Body bytes", "State", "Source"], items.map((item) => [item.name, item.target, item.body_bytes ?? "Unmeasured", scopeState(item.status)[1], item.source]), items.map((item) => item.id)));
+    setText("map-count", count(items.length));
+    setText("map-bytes", count(total));
+    for (const status of ["matched", "open", "blocked"]) {
+      setText("map-" + status, count(items.filter(item => scopeState(item.status)[0] === status).length));
+    }
+    $("scope-table").replaceChildren(publicTable("Enrolled functions for the selected build filter.", ["Function", "Target", "Body bytes", "State", "Source"], items.map((item) => [item.name, item.target, item.body_bytes ?? "Unmeasured", scopeState(item.status)[1], item.source]), items.map((item) => item.id)));
+    $("map-detail").hidden = !total;
+    holder.classList.toggle("map-empty", !total);
     if (!total) {
-      holder.append(element("p", "report-placeholder", "No measured function boundaries are enrolled for this target."));
-      $("scope-map-note").textContent = "Unmeasured functions cannot be drawn to scale. The full engine denominator remains unknown.";
+      holder.replaceChildren(element("p", "report-placeholder", items.length ? "No body sizes measured yet. See the inventory for unmeasured functions." : "No functions enrolled for this build yet. Choose another target to explore the map."));
+      setText("scope-map-note", "Only enrolled functions with known body sizes can appear on the map.");
       return;
     }
-    const mapWidth = Math.max(280, holder.clientWidth - 12);
-    const svg = svgElement("svg", { viewBox: `0 0 ${mapWidth} 210`, class: "scope-svg", role: "group", "aria-label": `${measured.length} measured functions, ${total} enrolled body bytes` });
-    const defs = svgElement("defs");
-    svg.append(defs);
-    let offset = 0;
-    measured.forEach((item, index) => {
-      const width = item.body_bytes / total * mapWidth;
+    const indexLabel = index => String(index + 1).padStart(2, "0");
+    let current;
+    const tiles = measured.map((item, index) => {
       const [state, label] = scopeState(item.status);
-      const group = svgElement("g", { class: `scope-rect ${state}`, role: "button", tabindex: "0", "aria-pressed": "false", "aria-label": `${item.name}, ${item.target}, ${item.body_bytes} bytes, ${label}. Highlight inventory row.` });
-      const clip = svgElement("clipPath", { id: `scope-clip-${index}` });
-      clip.append(svgElement("rect", { x: offset + 2, y: 2, width: Math.max(0, width - 4), height: 206 }));
-      defs.append(clip);
-      group.append(svgElement("rect", { x: offset, y: 0, width, height: 210, class: "scope-cell" }));
-      group.append(svgElement("title", {}, `${item.name} · ${item.target} · ${count(item.body_bytes)} B · ${label}`));
-      const text = svgElement("g", { "clip-path": `url(#scope-clip-${index})` });
-      if (width > 85) {
-        text.append(svgElement("text", { x: offset + 22, y: 34, class: "scope-svg-state" }, label.toUpperCase()));
-        text.append(svgElement("text", { x: offset + 22, y: 185, class: "scope-svg-size" }, `${count(item.body_bytes)} B`));
-      }
-      if (width > 180) {
-        text.append(svgElement("text", { x: offset + 22, y: 88, class: "scope-svg-name" }, item.name));
-        text.append(svgElement("text", { x: offset + 22, y: 113, class: "scope-svg-target" }, item.target));
-      }
-      group.append(text);
-      function select() {
-        for (const tile of svg.querySelectorAll('[role="button"]')) tile.setAttribute("aria-pressed", String(tile === group));
-        for (const row of $("scope-table").querySelectorAll("tr")) row.classList.toggle("highlight-row", row.dataset.scopeId === item.id);
-        $("scope-table").closest("details").open = true;
-        $("scope-map-note").textContent = `${item.name}: ${count(item.body_bytes)} body bytes, ${label.toLowerCase()}, ${item.target}. Highlighted in the inventory below.`;
-      }
-      group.addEventListener("click", select);
-      group.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(); } });
-      svg.append(group);
-      offset += width;
+      const button = element("button", "map-tile " + state);
+      button.type = "button";
+      button.title = item.name + " · " + item.target;
+      button.style.flexGrow = item.body_bytes;
+      button.setAttribute("aria-label", item.name + ", " + item.target + ", " + item.body_bytes + " bytes, " + label);
+      button.setAttribute("aria-controls", "map-detail");
+      const size = element("strong", "", count(item.body_bytes));
+      size.append(element("small", "", " B"));
+      const name = element("span", "tile-name", item.name.replace(/([a-z0-9])([A-Z])/g, "$1\u200b$2"));
+      button.append(element("span", "tile-index", indexLabel(index)), size, name);
+      button.addEventListener("click", () => select(index));
+      button.addEventListener("keydown", event => {
+        const move = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[event.key];
+        if (!move) return;
+        event.preventDefault();
+        select(index + move);
+        tiles[current].button.focus();
+      });
+      return { button, bytes: item.body_bytes };
     });
-    holder.append(svg);
-    $("scope-map-note").textContent = `${count(measured.length)} measured ${measured.length === 1 ? "function" : "functions"} · ${count(total)} body bytes. Tile areas are proportional only within the selected enrolled scope. Select a tile to inspect its record.`;
+
+    function select(index) {
+      current = (index + tiles.length) % tiles.length;
+      const item = measured[current];
+      selectedScopeId = item.id;
+      const [state, label] = scopeState(item.status);
+      const unit = progress?.units.find(u => u.target === item.target && u.name === item.name &&
+        u.body_bytes === item.body_bytes && u.source.path === item.source);
+      tiles.forEach(({button}, position) => button.setAttribute("aria-pressed", String(position === current)));
+      for (const row of $("scope-table").querySelectorAll("tr")) row.classList.toggle("highlight-row", row.dataset.scopeId === item.id);
+      setText("map-index", indexLabel(current) + " / " + indexLabel(tiles.length - 1));
+      setText("map-state", label);
+      $("map-state").className = state;
+      setText("map-name", item.name);
+      setText("map-size", count(item.body_bytes) + (item.body_bytes === 1 ? " byte" : " bytes"));
+      const facts = $("map-facts");
+      facts.replaceChildren();
+      proofRow(facts, "Share of mapped bytes", (item.body_bytes / total * 100).toFixed(2) + "%");
+      proofRow(facts, "Build", dashboard.targets.find(t => t.id === item.target)?.label || item.target);
+      if (unit) {
+        proofRow(facts, "Original RVA", unit.original_rva);
+        proofRow(facts, "Boundary", unit.boundary);
+      }
+      $("map-source").replaceChildren(unit ? sourceLink(item.source, "View C++ source ↗") : element("span", "", item.source || "Source pending"));
+    }
+
+    holder.replaceChildren(mapBranch(tiles, total));
+    $("map-prev").onclick = () => select(current - 1);
+    $("map-next").onclick = () => select(current + 1);
+    $("map-prev").disabled = $("map-next").disabled = tiles.length < 2;
+    select(Math.max(0, measured.findIndex(item => item.id === selectedScopeId)));
+    setText("scope-map-note", "Select a tile to inspect its function. Tile area shows its share of measured bytes in this selection." +
+      (items.length > measured.length ? " Unmeasured functions appear only in the inventory." : ""));
   }
 
   function renderAttribution(items, holder, kind) {
@@ -389,7 +434,12 @@
     setText("enrolled-percent", percent === null ? "No enrolled bytes" : `${new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(percent)}% of enrolled bytes`);
     if ($("scope-meter-fill")) $("scope-meter-fill").style.width = `${percent ?? 0}%`;
     setText("scope-meter-caption", `${count(scope.integrated_body_bytes)} of ${count(scope.enrolled_body_bytes)} enrolled body bytes integrated. ${count(scope.pending_units)} enrolled ${scope.pending_units === 1 ? "unit" : "units"} pending.`);
-    if ($("scope-target")) $("scope-target").replaceChildren(new Option("All enrolled targets", "all"), ...dashboard.targets.map((target) => new Option(target.label, target.id)));
+    const targetPicker = $("scope-target");
+    if (targetPicker) {
+      const current = targetPicker.value;
+      targetPicker.replaceChildren(new Option("All enrolled targets", "all"), ...dashboard.targets.map((target) => new Option(target.label, target.id)));
+      if (dashboard.targets.some(target => target.id === current)) targetPicker.value = current;
+    }
     renderTrend();
     renderScope();
     renderAttribution(dashboard.contributors, $("contributor-list"), "contributor");

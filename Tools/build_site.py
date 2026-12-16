@@ -208,21 +208,14 @@ def state(value):
 
 
 def scope_map(dashboard):
-    items = [item for item in dashboard["size_map"] if item["body_bytes"] and item["body_bytes"] > 0]
-    total = sum(item["body_bytes"] for item in items)
-    if not total:
+    """Provide a readable inventory even before the interactive map loads."""
+    records = sorted((item for item in dashboard["size_map"] if (item["body_bytes"] or 0) > 0),
+                     key=lambda item: (-item["body_bytes"], item["id"]))
+    if not records:
         return '<p class="report-placeholder">No measured function boundaries have been enrolled.</p>'
-    parts = [f'<svg class="scope-svg" viewBox="0 0 1000 210" role="img" aria-label="{len(items)} enrolled functions, {total} measured body bytes. Exact values follow in the scope table.">']
-    offset = 0
-    for item in items:
-        width = item["body_bytes"] / total * 1000
-        style, label = state(item["status"])
-        parts.append(f'<g class="scope-rect {style}"><rect class="scope-cell" x="{offset}" y="0" width="{width}" height="210"/><title>{esc(item["name"])} · {count(item["body_bytes"])} B · {label}</title>')
-        if width > 220:
-            parts.append(f'<text class="scope-svg-state" x="{offset+22}" y="34">{label.upper()}</text><text class="scope-svg-name" x="{offset+22}" y="88">{esc(item["name"])}</text><text class="scope-svg-target" x="{offset+22}" y="113">{esc(item["target"])}</text><text class="scope-svg-size" x="{offset+22}" y="185">{count(item["body_bytes"])} B</text>')
-        parts.append('</g>')
-        offset += width
-    return ''.join(parts) + '</svg>'
+    return '<div class="map-static">' + ''.join(
+        f'<span>{esc(item["name"])}<br>{count(item["body_bytes"])} B · {state(item["status"])[1]}</span>'
+        for item in records) + '</div>'
 
 
 def attribution(items):
@@ -280,7 +273,11 @@ def prerender(fragment, progress, dashboard):
         "history-table": table("Recorded publication dates from accepted integration records.", ["Date", "Total functions", "Total bytes", "New functions", "New bytes"], [[p["date"],p["cumulative_units"],p["cumulative_body_bytes"],p["accepted_units"],p["accepted_body_bytes"]] for p in dashboard["daily_trend"]]),
         "scope-target": '<option value="all">All enrolled targets</option>' + ''.join(f'<option value="{esc(target["id"])}">{esc(target["label"])}</option>' for target in dashboard["targets"]),
         "scope-map": scope_map(dashboard),
-        "scope-map-note": f'{count(scope["enrolled_units"])} measured functions · {count(scope["enrolled_body_bytes"])} enrolled body bytes. Areas represent the enrolled scope only; the complete engine remains unmeasured.',
+        "map-count": count(len(dashboard["size_map"])),
+        "map-bytes": count(scope["enrolled_body_bytes"]),
+        **{"map-" + status: count(sum(state(item["status"])[0] == status for item in dashboard["size_map"]))
+           for status in ("matched", "open", "blocked")},
+        "scope-map-note": 'Body sizes cover only the measured functions in the enrolled scope.',
         "scope-table": table("Enrolled function boundaries; this is not a complete engine inventory.", ["Function", "Target", "Body bytes", "State", "Source"], [[u["name"],u["target"],u["body_bytes"],state(u["status"])[1],u["source"]] for u in dashboard["size_map"]], [u["id"] for u in dashboard["size_map"]]),
         "contributor-list": contributor_table(dashboard["contributors"]), "model-list": attribution(dashboard["models"]),
         "attribution-note": "Assisted with C++ reconstruction and verification. These are the same matches credited to the contributor.",
