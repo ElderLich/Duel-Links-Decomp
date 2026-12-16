@@ -1004,6 +1004,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:positionColumn",
+      "name": "positionColumn",
+      "target": "steam-27397970",
+      "original_rva": "0x2bba00",
+      "body_bytes": 83,
+      "body_sha256": "399a241bf2d95ab6ba48708e1a6ab4596754ed6a656a95420375a6e89599622e",
+      "boundary": "position-column-helper-x64-v1",
+      "source": "Source/steam_27397970/position_column_helper.cpp",
+      "recipe": "config/recipes/steam_27397970_position_column_helper.local.json",
+      "recipe_template": "config/recipes/steam_27397970_position_column_helper.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "8719a1d65c799f445293fb727b9d969fcbbb04b8c55209593706d70faa3d06da",
+        "recorded_at": "2026-12-16T18:54:51.626114Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
