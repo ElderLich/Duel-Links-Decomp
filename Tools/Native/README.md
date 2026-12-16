@@ -10,14 +10,17 @@ Only the five production modules used by comparison or CN bridge verification re
 | `NativeJumpTables.py` | Exclude recognized PE switch-table data from instruction decoding. |
 | `ExtractWasm3Bindings.py` | Recover hash-pinned CN ARM64 wasm3 host registrations. |
 
-Run from the repository root:
+## Running the tools
+
+These modules import `Decomp.Tools.Native`. Use a checkout named `Decomp` and run Python from the directory containing it. In the local workspace that directory is `DLL Research`. Starting at the root of the `Decomp` checkout, run
 
 ```powershell
+Set-Location ..
 python -m Decomp.Tools.Native.InspectNativeBuild --help
 python -m Decomp.Tools.Native.ExtractWasm3Bindings --help
 python -m unittest Decomp.Tools.Native.test_native_jump_tables -v
 ```
 
-Instruction scanning and wasm3 registration recovery require `capstone`. The ELF/PE file readers use only Python's standard library. The CN registration range, link target and input SHA256 are pinned in `Decomp/Evidence/CN_10.10.1032/BuildAndBindingsSummary.json`.
+Instruction scanning and wasm3 registration recovery require `capstone`. The ELF/PE file readers use only Python's standard library. A private evidence file at `Decomp/Evidence/CN_10.10.1032/BuildAndBindingsSummary.json` pins the CN registration range, link target and input SHA-256.
 
 After the move, the ten switch-table regression tests pass and the retained CN extractor independently recovered all 3,969 main and 11 support bindings from the selected `libduel.so`. These are static callback mappings; they do not certify complete effects or identical Steam implementations.
