@@ -116,6 +116,31 @@ def check_ranges(units):
         ends[unit["target"]] = start + unit["body_bytes"]
 
 
+ACTIVATION = "activation-pair-x64-v1"
+LEAF = "leaf-return-u32"
+STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
+
+
+def validate_callbacks(root, units, targets):
+    """The reviewed table is inseparable from this build and its one recipe."""
+    callbacks = [unit for unit in units if unit["boundary"] == ACTIVATION]
+    if not callbacks:
+        return
+    gate = load_gate(root)
+    manifest = gate.activation_manifest()
+    expected = {(f["name"], f["original"]["rva"], f["original"]["size"]) for f in manifest}
+    actual = {(u["name"], u["original_rva"], u["body_bytes"]) for u in callbacks}
+    recipes = {(u["recipe"], u["recipe_template"]) for u in callbacks}
+    target = targets.get(gate.ACTIVATION_TARGET, {})
+    if (len(callbacks) != len(manifest) or expected != actual or len(recipes) != 1
+            or target.get("sha256") != gate.ACTIVATION_SHA256 or target.get("bytes") != gate.ACTIVATION_BYTES
+            or any(u["target"] != gate.ACTIVATION_TARGET for u in callbacks)):
+        raise IntegrationError("Expected the complete pinned activation scope")
+    template = read(relative_file(root, callbacks[0]["recipe_template"]))
+    if template.get("target") != gate.ACTIVATION_TARGET or template.get("functions") != manifest:
+        raise IntegrationError("Activation template differs from reviewed manifest")
+
+
 def load_scope(root, scope=None):
     scope = read(root / "config/scope.json") if scope is None else scope
     if set(scope) != {"schema_version", "name", "inventory_complete", "engine_total_units", "engine_total_body_bytes", "units"}:
@@ -133,7 +158,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] != "leaf-return-u32":
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION}:
             raise IntegrationError("Only the reviewed strict leaf boundary is enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -166,6 +191,7 @@ def load_scope(root, scope=None):
         for key in ("contributor", "model"):
             if unit[key] is not None and (not isinstance(unit[key], str) or not re.fullmatch(r"[A-Za-z0-9_. +@-]{1,100}", unit[key])):
                 raise IntegrationError("Invalid recorded attribution")
+    validate_callbacks(root, scope["units"], targets)
     check_ranges(scope["units"])
     return scope
 
@@ -306,7 +332,18 @@ def validate_snapshot(root, data):
 
 
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
-    if report.get("status") != "matched" or report.get("acceptancePolicy") != "leaf-return-u32-v2":
+    boundaries = {unit["boundary"] for unit in enrolled}
+    if boundaries not in ({LEAF}, {ACTIVATION}):
+        raise IntegrationError("A recipe must use one reviewed boundary")
+    callbacks = boundaries == {ACTIVATION}
+    policy = ACTIVATION if callbacks else "leaf-return-u32-v2"
+    if callbacks:
+        validate_callbacks(root, enrolled, targets)
+        gate = load_gate(root)
+        if (recipe.get("functions") != gate.activation_manifest() or recipe.get("target") != gate.ACTIVATION_TARGET
+                or len(report.get("compilerObjects", [])) != 1):
+            raise IntegrationError("Expected a single activation object and the complete reviewed recipe")
+    if report.get("status") != "matched" or report.get("acceptancePolicy") != policy:
         raise IntegrationError("Fresh strict matching failed or used an obsolete acceptance policy")
     if (report.get("buildProfile") != "msvc-x64-closed-v1" or report.get("declaredInputsClosed") is not True
             or not isinstance(report.get("dependencies"), list) or not report["dependencies"]):
@@ -361,8 +398,10 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         if (item["status"] != "matched" or item.get("firstDifferentByte") is not None
                 or original["rva"].lower() != unit["original_rva"] or original["size"] != unit["body_bytes"]
                 or original["sha256"] != unit["body_sha256"] or original["boundary"] != unit["boundary"]
-                or original.get("entryAnchor") not in {"pe-export", "pe-unwind", "elf-function-symbol"}
-                or rebuilt.get("entryAnchor") not in {"pe-export", "pe-unwind", "elf-function-symbol"}
+                or rebuilt.get("boundary") != unit["boundary"]
+                or original.get("entryAnchor") not in ({"pe-activation-pair"} if callbacks else STANDARD_ANCHORS)
+                or rebuilt.get("entryAnchor") not in ({"pe-export"} if callbacks else STANDARD_ANCHORS)
+                or len(bytes.fromhex(original["hex"])) != unit["body_bytes"]
                 or original["size"] != rebuilt["size"] or original["sha256"] != rebuilt["sha256"]
                 or digest(bytes.fromhex(original["hex"])) != original["sha256"] or original["hex"] != rebuilt["hex"]):
             raise IntegrationError("Fresh native result changed, shrank or failed its accepted body")

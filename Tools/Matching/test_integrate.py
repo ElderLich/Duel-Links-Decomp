@@ -111,6 +111,33 @@ class IntegrationTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
+    def test_receipt_rejects_pair_anchor_on_export_and_mixed_boundary(self):
+        for side, field, value in (("original", "entryAnchor", "pe-activation-pair"),
+                                   ("rebuilt", "boundary", "activation-pair-x64-v1")):
+            with self.subTest(side=side):
+                self.fixture.mutate = lambda r: r["functions"][0][side].update({field: value})
+                with self.assertRaises(integration.IntegrationError):
+                    self.fixture.run()
+
+    def test_activation_scope_rejects_subsets_and_different_targets(self):
+        gate = integration.load_gate(integration.ROOT)
+        manifest = gate.activation_manifest()
+        units = [dict(name=f["name"], original_rva=f["original"]["rva"], body_bytes=f["original"]["size"],
+                      target=gate.ACTIVATION_TARGET, boundary=gate.ACTIVATION_POLICY,
+                      recipe="pair.local.json", recipe_template="pair.json") for f in manifest]
+        targets = {gate.ACTIVATION_TARGET: dict(sha256=gate.ACTIVATION_SHA256, bytes=gate.ACTIVATION_BYTES)}
+        path = self.root / "pair.json"
+        integration.write(path, dict(target=gate.ACTIVATION_TARGET, functions=manifest))
+        with patch.object(integration, "load_gate", return_value=gate):
+            integration.validate_callbacks(self.root, units, targets)
+            for invalid in [units[:-1], [dict(units[0], target="steam-current"), *units[1:]],
+                            [dict(units[0], body_bytes=1), *units[1:]]]:
+                with self.assertRaises(integration.IntegrationError):
+                    integration.validate_callbacks(self.root, invalid, targets)
+            integration.write(path, dict(target=gate.ACTIVATION_TARGET, functions=manifest[:-1]))
+            with self.assertRaises(integration.IntegrationError):
+                integration.validate_callbacks(self.root, units, targets)
+
     def test_every_enrolled_recipe_is_freshly_run_even_after_failure(self):
         self.fixture.add_unit("second", "0x2000", recipe="second")
         first = self.fixture.run()
