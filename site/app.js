@@ -52,6 +52,12 @@
     list.append(cell);
   }
 
+  const matchFamilies = {
+    "leaf-return-u32": "Exported query",
+    "activation-pair-x64-v1": "Activation check",
+    "position-table-x64-v1": "Position check"
+  };
+
   function renderUnit(unit) {
     const card = element("article", "unit");
     const header = element("div", "unit-header");
@@ -63,7 +69,7 @@
     measure.append(element("strong", "", count(unit.body_bytes)), element("small", "", "bytes"));
     header.append(heading, measure);
     const meta = element("div", "unit-meta");
-    meta.append(element("span", "badge badge-cyan", "✓ Exact match"), element("span", "badge", unit.boundary === "activation-pair-x64-v1" ? "Activation check" : "Exported query"));
+    meta.append(element("span", "badge badge-cyan", "✓ Exact match"), element("span", "badge", matchFamilies[unit.boundary] || unit.boundary));
     const details = element("details");
     details.append(element("summary", "", "Inspect proof"));
     const proof = element("dl", "proof-grid");

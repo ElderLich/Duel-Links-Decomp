@@ -42,6 +42,17 @@
         "steam-27397970:opposingEvent7To9",
         "steam-27397970:positionAboveFour"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "Maintainer-approved position checks from the December 16 reconstruction. ElderLich leads the project. OpenAI Codex assisted with reconstruction and verification under the recorded project label 6.3 Astra.",
+      "receipt_sha256": "bfd256abd89f20fd73d4da8822565754aa89b2f8ca584af8a8c2372e2c8caf14",
+      "units": [
+        "steam-27397970:positionFiveOrSix",
+        "steam-27397970:positionTwelve",
+        "steam-27397970:signedPositionAtMostFour"
+      ]
     }
   ]
 }

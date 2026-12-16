@@ -122,6 +122,13 @@ def source_link(progress, path, label):
     return f'<a class="text-link" href="{esc(url)}">{esc(label)}</a>'
 
 
+MATCH_FAMILIES = {
+    "leaf-return-u32": "Exported query",
+    "activation-pair-x64-v1": "Activation check",
+    "position-table-x64-v1": "Position check",
+}
+
+
 def unit_cards(progress):
     units = [unit for unit in progress["units"] if unit["target"].startswith("steam-")]
     result = []
@@ -131,7 +138,7 @@ def unit_cards(progress):
         proof += [(item["path"], item["sha256"]) for item in unit["inputs"]]
         proof += [("Receipt SHA-256", unit["receipt_sha256"]), ("Gate SHA-256", unit["gate_sha256"]), ("Recipe SHA-256", unit["recipe_sha256"])]
         facts = ''.join(f'<dt>{esc(label)}</dt><dd><code>{esc(value)}</code></dd>' for label, value in proof)
-        result.append(f'''<article class="unit"><div class="unit-header"><div class="unit-heading"><div><h3>{esc(unit["name"])}</h3><p class="unit-subtitle">RVA {esc(unit["original_rva"])}</p></div></div><div class="unit-measure"><strong>{count(unit["body_bytes"])}</strong><small>bytes</small></div></div><div class="unit-meta"><span class="badge badge-cyan">✓ Exact match</span><span class="badge">{"Activation check" if unit["boundary"] == "activation-pair-x64-v1" else "Exported query"}</span></div><div class="unit-links">{source_link(progress, unit["source"]["path"], "View C++ ↗")}<details><summary>Inspect proof</summary><dl class="proof-grid">{facts}</dl><p class="proof-note">These hashes identify locally checked evidence. Public CI checks source and ledger consistency; it does not independently rebuild the private game binaries.</p></details></div></article>''')
+        result.append(f'''<article class="unit"><div class="unit-header"><div class="unit-heading"><div><h3>{esc(unit["name"])}</h3><p class="unit-subtitle">RVA {esc(unit["original_rva"])}</p></div></div><div class="unit-measure"><strong>{count(unit["body_bytes"])}</strong><small>bytes</small></div></div><div class="unit-meta"><span class="badge badge-cyan">✓ Exact match</span><span class="badge">{MATCH_FAMILIES[unit["boundary"]]}</span></div><div class="unit-links">{source_link(progress, unit["source"]["path"], "View C++ ↗")}<details><summary>Inspect proof</summary><dl class="proof-grid">{facts}</dl><p class="proof-note">These hashes identify locally checked evidence. Public CI checks source and ledger consistency. It does not independently rebuild the private game binaries.</p></details></div></article>''')
     return ''.join(result) or '<div class="empty-state"><h3>No verified Steam functions yet.</h3><p>No missing matches are estimated.</p></div>'
 
 

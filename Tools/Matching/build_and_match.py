@@ -3,8 +3,8 @@
 
 No byte masking, binary execution, copied-byte source generation, or inferred sizes.
 Python standard library only. PE32+/AMD64 and ELF64/AArch64 can be inspected.
-Acceptance supports the complete leaf-return-u32 grammar and one fixed set
-of Steam 27397970 activation callbacks. General PC-relative code is unsupported.
+Acceptance supports the complete leaf-return-u32 grammar and two fixed sets
+of Steam 27397970 table callbacks. General PC-relative code is unsupported.
 The closed build adapter currently supports MSVC x64 only. Source rejection rules
 are deliberately conservative heuristics, not proof of original source or a
 security boundary against a malicious compiler, operating system, or recipe.
@@ -344,6 +344,12 @@ def recipe_policy(recipe: dict) -> str:
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
+    if POSITION_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != position_manifest()
+                or recipe.get("inputs") != [POSITION_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete reviewed position manifest for Steam 27397970")
+        return POSITION_POLICY
     if (recipe.get("target") != ACTIVATION_TARGET or functions != activation_manifest()
             or any(type(item["original"]["size"]) is not int for item in functions)):
         raise GateError("Expected the complete reviewed activation manifest for Steam 27397970")
@@ -588,6 +594,190 @@ def compare_activation(originals: dict, rebuilt: Image, obj: bytes) -> list[dict
         right = activation_body(rebuilt, rebuilt.exports[name], size, original=False)
         require(len(bodies[name]) == size and bodies[name].hex() == right["hex"],
                 f"COFF/linked comparison differs for {name}")
+        results.append(comparison_result(name, originals[name], right))
+    return results
+
+
+POSITION_POLICY = "position-table-x64-v1"
+POSITION_SOURCE = "Source/steam_27397970/position_predicates.cpp"
+POSITION_TABLE = 0x1177F40
+POSITION_COUNT = 59
+# Inferred comparison name -> (zero-based pointer index, original RVA, size).
+POSITIONS = {
+    "signedPositionAtMostFour": (22, 0x2A8210, 9),
+    "positionFiveOrSix": (23, 0x2A8220, 12),
+    "positionTwelve": (25, 0x2A8230, 9),
+}
+
+
+def position_entries(image: Image):
+    """Check all base relocations, including references outside the table."""
+    table = image.base + POSITION_TABLE
+    end = table + 8 * POSITION_COUNT
+    image.offset(table, end - table)
+    require(not any(s["exec"] and s["va"] <= table < s["va"] + s["file_size"]
+                    for s in image.sections), "Executable position table")
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    require({va for va in sites if table - 8 <= va <= end} == set(range(table, end, 8)),
+            "Position table extent or relocation")
+    expected = {image.base + rva: table + index * 8 for index, rva, _ in POSITIONS.values()}
+    require(len(expected) == len(POSITIONS) and len(set(expected.values())) == len(POSITIONS),
+            "Repeated position or owner")
+    found = {}
+    for site in sites:
+        pointer, = image.unpack("Q", image.offset(site, 8))
+        if table <= site < end:
+            image.offset(pointer, 1, executable=True)
+        if (pointer & ~15) in expected:
+            require(pointer in expected and site == expected[pointer], "Interior or aliased reference")
+            found[pointer] = site
+    require(found == expected, "Missing position owner")
+
+
+def check_position_flow(code: bytes):
+    """Straight-line comparison from EDX. No branches, stack or memory access."""
+    require(len(code) in (9, 12), "Unexpected position body size")
+    require(code[0] == 0x33 and code[1] == 0xC0, "Expected zeroed EAX")
+    # Optional 32-bit index adjustment, LEA with RDX base and disp8 into ECX.
+    offset = 2
+    if len(code) == 12:
+        require(code[2] == 0x8D and code[3] == 0x4A, "Unsupported index adjustment")
+        offset += 3
+    # Compare that register with a sign-extended immediate. No RIP/stack operands.
+    register = 1 if offset == 5 else 2
+    require(code[offset] == 0x83 and code[offset + 1] == 0xF8 + register, "Expected register CMP")
+    require(code[-4] == 0x0F and code[-3] in (0x94, 0x96, 0x9E) and code[-2] == 0xC0,
+            "Expected equality, unsigned <= or signed <= into AL")
+    require(code[-1] == 0xC3, "Missing terminal return")
+
+
+def read_position_slot(image: Image, start: int, size: int, *, original: bool):
+    require(start % 16 == 0 and size in (9, 12), "Invalid position slot")
+    end = start + 16
+    off = image.offset(start, size, executable=True)
+    text = next(s for s in image.sections if s["va"] <= start < s["va"] + s["file_size"])
+    if not original and start + size == text["va"] + text["file_size"]:
+        end = start + size
+    image.offset(start, end - start, executable=True)
+    require(not any(a < end and start < a + w for a, w in image.unwind.items()), "Unwind overlap")
+    require(not any(a < end and start < a + w for a, w in image.relocations), "Relocation overlap")
+    exports = [a for a in image.exports.values() if start <= a < end]
+    require(exports == ([] if original else [start]), "Competing position entry")
+    if original or start != text["va"]:
+        require(image.unpack("B", image.offset(start - 1, 1, executable=True))[0] == 0xCC,
+                "Missing preceding padding")
+    require(all(b == 0xCC for b in image.span(off + size, end - start - size)), "Unexpected tail")
+    code = image.span(off, size)
+    check_position_flow(code)
+    return code
+
+
+def read_position_object(raw: bytes):
+    """Read the fixed MSVC /O2 layout with one unrelocated COMDAT per function."""
+    def unpack(fmt, offset):
+        require(0 <= offset <= len(raw) - struct.calcsize("<" + fmt), "Short COFF input")
+        return struct.unpack_from("<" + fmt, raw, offset)
+
+    machine, count, _, symbols, num, opt, flags = unpack("HHIIIHH", 0)
+    require(machine == 0x8664 and opt == flags == 0 and count == len(POSITIONS) + 3, "COFF header")
+    strings = symbols + 18 * num
+    length, = unpack("I", strings)
+    require(length >= 4 and strings + length == len(raw), "COFF string extent")
+    cursor = 20 + 40 * count
+    sections = {}
+    layout = [(b".drectve", 0x100A00), (b".debug$S", 0x42100040)]
+    layout += [(b".text$mn", 0x60501020)] * len(POSITIONS)
+    layout.append((b".chks64", 0xA00))
+    for i, (name, expected) in enumerate(layout):
+        label, vs, va, size, off, reloc, line, fixes, lines, flags = unpack("8sIIIIIIHHI", 20 + i * 40)
+        require(label.rstrip(b"\0") == name and flags == expected and not any((vs, va, reloc, line, fixes, lines)),
+                "Unsupported COFF section or fixup")
+        require(size > 0 and off == cursor and off + size <= symbols, "COFF section extent")
+        cursor += size
+        data = raw[off:cursor]
+        if name == b".drectve":
+            wanted = ["/EXPORT:" + key for key in POSITIONS]
+            require(sorted(data.decode("ascii").split()) == sorted(wanted), "Unexpected linker directives")
+        sections[i + 1] = (name, data)
+    require(cursor == symbols, "COFF section gap")
+    result, defined = {}, set()
+    index = 0
+    while index < num:
+        at = symbols + 18 * index
+        name, value, section, kind, storage, aux = unpack("8sIhHBB", at)
+        index += 1 + aux
+        if section == -1:
+            require(storage == 3 and kind == aux == 0, "Unexpected absolute symbol")
+            continue
+        require(section in sections and value == 0, "Invalid COFF section or offset")
+        label, data = sections[section]
+        if storage == 3:
+            require(aux == 1 and not kind and section not in defined and name.rstrip(b"\0") == label,
+                    "Unexpected section symbol")
+            n, fixups, lines, _, parent, selection, reserved, high = unpack("IHHIhBBH", at + 18)
+            require(n == len(data) and not any((fixups, lines, parent, reserved, high))
+                    and selection == int(label == b".text$mn"), "Invalid auxiliary section definition")
+            defined.add(section)
+            continue
+        require(kind == 32 and storage == 2 and not aux and label == b".text$mn", "Unexpected COFF symbol")
+        if name[:4] == bytes(4):
+            offset, = struct.unpack_from("<I", name, 4)
+            stop = raw.find(b"\0", strings + offset)
+            require(offset >= 4 and stop > strings + offset, "Invalid symbol name")
+            name = raw[strings + offset:stop]
+        symbol = name.rstrip(b"\0").decode("ascii")
+        require(symbol not in result and section not in result.values(), "COFF alias")
+        result[symbol] = section
+    require(index == num and defined == set(sections) and set(result) == set(POSITIONS),
+            "Incomplete COFF function or section set")
+    return {name: sections[section][1] for name, section in result.items()}
+
+
+def position_manifest() -> list[dict]:
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": POSITION_POLICY},
+         "rebuilt": {"export": name, "boundary": POSITION_POLICY}}
+        for name, (_, rva, size) in POSITIONS.items()
+    ]
+
+
+def position_body(image: Image, start: int, size: int, *, original: bool):
+    code = read_position_slot(image, start, size, original=original)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": POSITION_POLICY,
+            "entryAnchor": "pe-position-table" if original else "pe-export",
+            "sha256": sha(code), "hex": code.hex()}
+
+
+def position_originals(image: Image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    position_entries(image)
+    return {name: position_body(image, image.base + rva, size, original=True)
+            for name, (_, rva, size) in POSITIONS.items()}
+
+
+def compare_positions(originals: dict, output: Image, obj: bytes) -> list[dict]:
+    check_activation_image(output)
+    require(not (output.relocations or output.unwind or output.imports), "Unexpected linked metadata")
+    opt = output.unpack("I", 60)[0] + 24
+    require(output.unpack("I", opt + 16) == (0,), "Unexpected DLL entry point")
+    for index in range(1, 16):
+        if index != 6:  # MSVC may emit a debug directory.
+            require(output.unpack("II", opt + 112 + index * 8) == (0, 0), "Unsupported linked directory")
+    require(set(output.exports) == set(POSITIONS), "Wrong linked function set")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1 and sorted(output.exports.values()) ==
+            [text[0]["va"] + 16 * i for i in range(len(POSITIONS))], "Unexpected linked layout")
+    require(max(output.exports[k] + size for k, (_, _, size) in POSITIONS.items()) ==
+            text[0]["va"] + text[0]["file_size"], "Unexpected linked extent")
+    bodies = read_position_object(obj)
+    results = []
+    for name, (_, _, size) in POSITIONS.items():
+        right = position_body(output, output.exports[name], size, original=False)
+        require(bodies[name].hex() == right["hex"], f"Object and linked bytes disagree for {name}")
         results.append(comparison_result(name, originals[name], right))
     return results
 
@@ -873,13 +1063,13 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     source_policy = readable_source_policy(inputs)
     # Prove original boundaries before running any compiler. Duplicate entries
     # cannot inflate a receipt's matched count/bytes.
-    activation = None
-    if policy == ACTIVATION_POLICY:
-        require(len(source_paths) == 1, "Activation build needs one compiler object")
-        activation = activation_originals(original)
+    callbacks = None
+    if policy in (ACTIVATION_POLICY, POSITION_POLICY):
+        require(len(source_paths) == 1, "Table callback build needs one compiler object")
+        callbacks = position_originals(original) if policy == POSITION_POLICY else activation_originals(original)
     originals, names = set(), set()
     for function in recipe["functions"]:
-        body = activation[function["name"]] if activation is not None else original.function(function["original"])
+        body = callbacks[function["name"]] if callbacks is not None else original.function(function["original"])
         span = (number(body["va"]), number(body["va"]) + body["size"])
         if function["name"] in names or any(start < span[1] and span[0] < end for start, end in originals):
             raise GateError("Duplicate names/overlapping original function ranges are not independent matches")
@@ -947,13 +1137,14 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         raise GateError("Recipe changed during the build")
     validate_tool_dependencies(tools, toolchain_files, source_paths)
     rebuilt = Image(output.read_bytes())
-    if activation is None:
+    if callbacks is None:
         results = [compare_functions(original, rebuilt, item) for item in recipe["functions"]]
     else:
-        require(len(objects) == 1, "Expected one activation object")
+        require(len(objects) == 1, "Expected one callback object")
         obj = Path(objects[0]["path"]).read_bytes()
-        require(sha(obj) == objects[0]["sha256"], "Activation compiler object changed")
-        results = compare_activation(activation, rebuilt, obj)
+        require(sha(obj) == objects[0]["sha256"], "Callback compiler object changed")
+        compare = compare_positions if policy == POSITION_POLICY else compare_activation
+        results = compare(callbacks, rebuilt, obj)
     rebuilt_id = identity(output)
     if rebuilt_id["sha256"] != sha(rebuilt.data) or identity(Path(__file__)) != base_receipt["matchingGate"]:
         raise GateError("Output or matching gate changed during verification")

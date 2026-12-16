@@ -424,6 +424,66 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:signedPositionAtMostFour",
+      "name": "signedPositionAtMostFour",
+      "target": "steam-27397970",
+      "original_rva": "0x2a8210",
+      "body_bytes": 9,
+      "body_sha256": "8c0630862d89eb741c742d90f09d65e422953d4decb1096664754bfb412a0a97",
+      "boundary": "position-table-x64-v1",
+      "source": "Source/steam_27397970/position_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_positions.local.json",
+      "recipe_template": "config/recipes/steam_27397970_positions.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "bfd256abd89f20fd73d4da8822565754aa89b2f8ca584af8a8c2372e2c8caf14",
+        "recorded_at": "2026-12-16T12:24:16.023542Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:positionFiveOrSix",
+      "name": "positionFiveOrSix",
+      "target": "steam-27397970",
+      "original_rva": "0x2a8220",
+      "body_bytes": 12,
+      "body_sha256": "af46631bb45618620e8d767c6db227f6d1b6b657cc15f667dc680ba50e21a77f",
+      "boundary": "position-table-x64-v1",
+      "source": "Source/steam_27397970/position_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_positions.local.json",
+      "recipe_template": "config/recipes/steam_27397970_positions.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "bfd256abd89f20fd73d4da8822565754aa89b2f8ca584af8a8c2372e2c8caf14",
+        "recorded_at": "2026-12-16T12:24:16.023542Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:positionTwelve",
+      "name": "positionTwelve",
+      "target": "steam-27397970",
+      "original_rva": "0x2a8230",
+      "body_bytes": 9,
+      "body_sha256": "d8862a609b33093a4597a64a3de147329aa826b0c25ea12fe99a3e1e05550570",
+      "boundary": "position-table-x64-v1",
+      "source": "Source/steam_27397970/position_predicates.cpp",
+      "recipe": "config/recipes/steam_27397970_positions.local.json",
+      "recipe_template": "config/recipes/steam_27397970_positions.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "bfd256abd89f20fd73d4da8822565754aa89b2f8ca584af8a8c2372e2c8caf14",
+        "recorded_at": "2026-12-16T12:24:16.023542Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

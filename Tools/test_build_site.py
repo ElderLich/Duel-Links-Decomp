@@ -234,6 +234,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(expected), len({unit["original_rva"].lower() for unit in expected}))
         for unit in expected:
             self.assertEqual(1, sum(unit["name"] in proof and unit["body_sha256"] in proof
+                                    and self.builder.MATCH_FAMILIES[unit["boundary"]] in proof
                                     and "Inspect proof" in proof for proof in proofs))
 
         board = self.pages["site/progress/contributors/index.html"]

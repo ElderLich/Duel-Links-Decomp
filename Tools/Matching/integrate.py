@@ -122,17 +122,25 @@ def check_ranges(units):
 
 
 ACTIVATION = "activation-pair-x64-v1"
+POSITION = "position-table-x64-v1"
 LEAF = "leaf-return-u32"
 STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 
 def validate_callbacks(root, units, targets):
-    """The reviewed table is inseparable from this build and its one recipe."""
-    callbacks = [unit for unit in units if unit["boundary"] == ACTIVATION]
-    if not callbacks:
-        return
+    """Each reviewed table is inseparable from its target and one distinct recipe."""
+    for boundary in (ACTIVATION, POSITION):
+        group = [unit for unit in units if unit["boundary"] == boundary]
+        if not group:
+            continue
+        if any(u["boundary"] != boundary and u["recipe"] == group[0]["recipe"] for u in units):
+            raise IntegrationError("A callback recipe cannot mix boundary rules")
+        verify_callback_group(root, group, targets, boundary)
+
+
+def verify_callback_group(root, callbacks, targets, boundary):
     gate = load_gate(root)
-    manifest = gate.activation_manifest()
+    manifest = gate.position_manifest() if boundary == POSITION else gate.activation_manifest()
     expected = {(f["name"], f["original"]["rva"], f["original"]["size"]) for f in manifest}
     actual = {(u["name"], u["original_rva"], u["body_bytes"]) for u in callbacks}
     recipes = {(u["recipe"], u["recipe_template"]) for u in callbacks}
@@ -140,10 +148,15 @@ def validate_callbacks(root, units, targets):
     if (len(callbacks) != len(manifest) or expected != actual or len(recipes) != 1
             or target.get("sha256") != gate.ACTIVATION_SHA256 or target.get("bytes") != gate.ACTIVATION_BYTES
             or any(u["target"] != gate.ACTIVATION_TARGET for u in callbacks)):
-        raise IntegrationError("Expected the complete pinned activation scope")
+        raise IntegrationError("Expected the complete pinned callback scope")
     template = read(relative_file(root, callbacks[0]["recipe_template"]))
     if template.get("target") != gate.ACTIVATION_TARGET or template.get("functions") != manifest:
-        raise IntegrationError("Activation template differs from reviewed manifest")
+        raise IntegrationError("Callback template differs from reviewed manifest")
+    if boundary == POSITION:
+        if (any(u["source"] != gate.POSITION_SOURCE for u in callbacks)
+                or template.get("inputs") != [gate.POSITION_SOURCE]
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])):
+            raise IntegrationError("Position template or source differs from reviewed manifest")
 
 
 def load_scope(root, scope=None):
@@ -163,8 +176,8 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION}:
-            raise IntegrationError("Only the reviewed strict leaf boundary is enrolled")
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION}:
+            raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
             raise IntegrationError("Invalid enrolled source")
@@ -338,16 +351,22 @@ def validate_snapshot(root, data):
 
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
-    if boundaries not in ({LEAF}, {ACTIVATION}):
+    if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}):
         raise IntegrationError("A recipe must use one reviewed boundary")
-    callbacks = boundaries == {ACTIVATION}
-    policy = ACTIVATION if callbacks else "leaf-return-u32-v2"
+    boundary, = boundaries
+    callbacks = boundary != LEAF
+    policy = boundary if callbacks else "leaf-return-u32-v2"
+    anchors = STANDARD_ANCHORS
     if callbacks:
         validate_callbacks(root, enrolled, targets)
         gate = load_gate(root)
-        if (recipe.get("functions") != gate.activation_manifest() or recipe.get("target") != gate.ACTIVATION_TARGET
-                or len(report.get("compilerObjects", [])) != 1):
-            raise IntegrationError("Expected a single activation object and the complete reviewed recipe")
+        anchors = {"pe-position-table"} if boundary == POSITION else {"pe-activation-pair"}
+        try:
+            actual_policy = gate.recipe_policy(recipe)
+        except gate.GateError as exc:
+            raise IntegrationError("Callback recipe differs from the reviewed policy") from exc
+        if actual_policy != policy or len(report.get("compilerObjects", [])) != 1:
+            raise IntegrationError("Expected a single callback object and the complete reviewed recipe")
     if report.get("status") != "matched" or report.get("acceptancePolicy") != policy:
         raise IntegrationError("Fresh strict matching failed or used an obsolete acceptance policy")
     if (report.get("buildProfile") != "msvc-x64-closed-v1" or report.get("declaredInputsClosed") is not True
@@ -391,9 +410,25 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
     if not report.get("compilerObjects"):
         raise IntegrationError("Compiler-produced object evidence is required")
     for item in report["compilerObjects"]:
-        raw = Path(item["path"]).read_bytes()
-        if digest(raw) != item["sha256"] or len(raw) != item["bytes"]:
+        object_bytes = Path(item["path"]).read_bytes()
+        if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
+    if boundary == POSITION:
+        # Bind the enrollment and integration receipt to the exact linked output
+        # and rederive every claimed row from the retained artifacts.
+        linked = report.get("rebuilt", {})
+        if not linked.get("path"):
+            raise IntegrationError("Missing linked position output")
+        image = Path(linked["path"]).read_bytes()
+        if digest(image) != linked.get("sha256") or len(image) != linked.get("bytes"):
+            raise IntegrationError("Linked position output changed")
+        try:
+            originals = gate.position_originals(gate.Image(Path(report["target"]["path"]).read_bytes()))
+            rows = gate.compare_positions(originals, gate.Image(image), object_bytes)
+        except gate.GateError as exc:
+            raise IntegrationError("Position artifact verification failed") from exc
+        if report["functions"] != rows:
+            raise IntegrationError("Position receipt differs from retained artifacts")
     functions = {item["name"]: item for item in report["functions"]}
     if len(functions) != len(report["functions"]) or set(functions) != {u["name"] for u in enrolled}:
         raise IntegrationError("Fresh recipe omitted or duplicated an enrolled function")
@@ -404,7 +439,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                 or original["rva"].lower() != unit["original_rva"] or original["size"] != unit["body_bytes"]
                 or original["sha256"] != unit["body_sha256"] or original["boundary"] != unit["boundary"]
                 or rebuilt.get("boundary") != unit["boundary"]
-                or original.get("entryAnchor") not in ({"pe-activation-pair"} if callbacks else STANDARD_ANCHORS)
+                or original.get("entryAnchor") not in anchors
                 or rebuilt.get("entryAnchor") not in ({"pe-export"} if callbacks else STANDARD_ANCHORS)
                 or len(bytes.fromhex(original["hex"])) != unit["body_bytes"]
                 or original["size"] != rebuilt["size"] or original["sha256"] != rebuilt["sha256"]
