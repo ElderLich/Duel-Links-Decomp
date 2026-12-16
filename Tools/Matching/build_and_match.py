@@ -344,6 +344,13 @@ def recipe_policy(recipe: dict) -> str:
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
+    for policy, manifest, source in ((CHAIN_POLICY, chain_manifest, CHAIN_SOURCE),
+                                     (COLUMN_POLICY, column_manifest, COLUMN_SOURCE)):
+        if policy in sides:
+            if (recipe.get("target") != ACTIVATION_TARGET or functions != manifest()
+                    or recipe.get("inputs") != [source] or type(functions[0]["original"]["size"]) is not int):
+                raise GateError("Expected the reviewed single predicate for Steam 27397970")
+            return policy
     if SELECTION_KEY_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != selection_key_manifest()
                 or recipe.get("inputs") != SELECTION_KEY_INPUTS
@@ -1737,6 +1744,253 @@ def compare_selection_keys(originals: dict, output: Image, obj: bytes) -> list[d
     return [comparison_result(name, originals[name], linked[name]) for name in SELECTION_KEYS]
 
 
+# Two independently reviewed singletons. They have separate recipes and
+# original witnesses. Neither changes the position or registry manifest.
+CHAIN_POLICY = "chain-id-x64-v1"
+COLUMN_POLICY = "position-column-x64-v1"
+CHAIN_SOURCE = "Source/steam_27397970/chain_id.cpp"
+COLUMN_SOURCE = "Source/steam_27397970/position_column.cpp"
+CHAIN_UNIT = ("equals6210", 0x724F80, 12)
+COLUMN_UNIT = ("sameColumn", 0x2A8920, 67)
+
+# Original witnesses only. Each digest covers every listed unwind span.
+CHAIN_CALLERS = {
+    0x58B450: ((59, 212, 27), "692185c4e72dba70e700f40a7dc44ca49a109faf75f76bfa9c3149e93c53e45a"),
+    0x589B20: ((737,), "f9d95329805ab987b26425bb51f2c52f9f801afd1be84e9acceb81086d005a6c"),
+    0x585F10: ((422, 3355, 73, 500, 43, 57, 6162, 4754),
+               "571ad79a790e9ca3dbdba194d61e2d8ff1b23855fac5a8eda949b3e8155e93c0"),
+    0x724F90: ((38,), "91494fb7a3d8e9fb5fd8dc72f5995c7742721bc2918d6a20e263f836c1b87aa5"),
+    0x239550: ((213,), "e7265a6b9006bfcd38ef9b7c5fdc673fac4c6a43dedb401613c200f6ee6c5c35"),
+}
+COLUMN_CALLERS = {
+    0x2AC6C0: ((108, 1302, 1366), "87ef0b470b469c3fbdea73467e81376ec907aab96a244be00ffa2e0db4b7df50"),
+    0x2B0D90: ((290,), "b0dcab68290461059b82ff73b5fae086f4fad71075608e76e68a5bcf06571641"),
+    0x2B10A0: ((274,), "6be3f9e3b9eb498f5a37d48b89dd100617f446a7c837a04bdc7411445c970615"),
+    0x2B2CE0: ((989,), "73ce65eef2e2399ed7ea2553ba24ecf7d385d81c0ce5c73fe3894fe46d15dcbb"),
+    0x2C3480: ((3254,), "370b7732c972aaa0c843b0689ffc22b5aec353c6b8e0235821ac87413ca3ddc9"),
+}
+# RIP-relative base load, scaled R9 load, indirect call, EAX test.
+COLUMN_VISITS = (
+    (0x2ACA7C, 0x2ACB52, 0x2ACB5A, 0x2ACB5D),
+    (0x2ACD24, 0x2ACD30, 0x2ACD3A, 0x2ACD3D),
+    (0x2ACF7D, 0x2ACF8A, 0x2ACF94, 0x2ACF97),
+    (0x2B0E55, 0x2B0E62, 0x2B0E68, 0x2B0E6B),
+    (0x2B1151, 0x2B115E, 0x2B1164, 0x2B1167),
+    (0x2B2EC9, 0x2B2EDA, 0x2B2EE1, 0x2B2EE8),
+)
+
+
+def singleton_manifest(unit, policy):
+    name, rva, size = unit
+    return [{"name": name, "original": {"rva": hex(rva), "size": size, "boundary": policy},
+             "rebuilt": {"export": name, "boundary": policy}}]
+
+
+def chain_manifest():
+    return singleton_manifest(CHAIN_UNIT, CHAIN_POLICY)
+
+
+def column_manifest():
+    return singleton_manifest(COLUMN_UNIT, COLUMN_POLICY)
+
+
+def verify_witnesses(image, callers):
+    for rva, (spans, digest) in callers.items():
+        start, size = image.base + rva, sum(spans)
+        require(sha(image.span(image.offset(start, size, executable=True), size)) == digest,
+                "Changed callback witness")
+        for span in spans:
+            require(image.unwind.get(start) == span, "Changed witness extent")
+            start += span
+
+
+def singleton_owner(image, begin, end, entry, owner):
+    """Exclude aliases, including relocated references to internal aligned blocks."""
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    require(image.base + owner in sites, "Missing owner relocation")
+    for site in sites:
+        value = image.unpack("Q", image.offset(site, 8))[0] - image.base
+        if begin <= value < end or site == image.base + owner:
+            require(site == image.base + owner and value == entry, "Wrong, aliased or interior callback owner")
+    return sites
+
+
+def read_instruction(image, rva, fmt):
+    n = struct.calcsize("<" + fmt)
+    return image.unpack(fmt, image.offset(image.base + rva, n, executable=True))
+
+
+def require_call(image, site, target):
+    op, delta = read_instruction(image, site, "Bi")
+    require(op == 0xE8 and site + 5 + delta == target, "Wrong direct caller destination")
+
+
+def chain_entries(image):
+    verify_witnesses(image, CHAIN_CALLERS)
+    table, count, _ = REGISTRY_TABLES[3]
+    begin = image.base + table
+    offset = image.offset(begin, count * 48)
+    require(not any(s["exec"] and s["va"] <= begin < s["va"] + s["file_size"] for s in image.sections),
+            "Executable chain registry")
+    require(sha(image.span(offset, count * 48)) ==
+            "585bab34ac821f1f4cec3c18cede9f38435b116c5bc9f4c631d4b648260dd3e8", "Changed chain registry")
+    keys = [image.unpack("H", offset + 48 * i)[0] for i in range(count)]
+    # Only the first of two consecutive rows supplies this visitor.
+    require(keys == sorted(keys) and [i for i, key in enumerate(keys) if key == keys[353]] == [353, 354],
+            "Unexpected chain key ordinals")
+    owner = table + 353 * 48 + 24
+    wrapper, visitor = 0x724F90, 0x239550
+    _, entry, _ = CHAIN_UNIT
+    sites = singleton_owner(image, entry, wrapper + 48, wrapper, owner)
+    require(image.base + owner + 48 not in sites and
+            image.unpack("Q", image.offset(image.base + owner + 48, 8))[0] == 0, "Competing chain row")
+    for site in (0x58B46A, 0x58B4A1):
+        require_call(image, site, 0x589B20)
+    require_call(image, 0x589CAC, 0x585F10)
+    require(read_instruction(image, 0x58B500, "4B") == (0x48, 0x8B, 0x46, 24) and
+            read_instruction(image, 0x58B50F, "2B") == (0xFF, 0xD0), "Expected +24 dispatch")
+    lea = 0x724F98
+    rex, op, mode, delta = read_instruction(image, lea, "3Bi")
+    require((rex, op, mode) == (0x4C, 0x8D, 0x05) and lea + 7 + delta == entry, "Wrong R8 callback")
+    require_call(image, 0x724FA3, visitor)
+    require(read_instruction(image, 0x23955F, "3B") == (0x49, 0x8B, 0xE8), "Expected R8 saved in RBP")
+    require(read_instruction(image, 0x2395F4, "5B") == (0x0F, 0xB7, 0x4C, 0x01, 92) and
+            read_instruction(image, 0x2395F9, "2B") == (0xFF, 0xD5), "Expected unsigned word to ECX and RBP call")
+    require(read_instruction(image, 0x724FAA, "2B") == (0x85, 0xC0) and
+            read_instruction(image, 0x724FAC, "3B") == (0x0F, 0x94, 0xC1), "Expected zero count test")
+
+
+def column_entries(image):
+    verify_witnesses(image, COLUMN_CALLERS)
+    position_entries(image)
+    size = POSITION_COUNT * 8
+    offset = image.offset(image.base + POSITION_TABLE, size)
+    require(sha(image.span(offset, size)) ==
+            "44ad01abf62c881d92008718f7d7a9ecce883f426cb892f1d6f825c0bf97bd33", "Changed column table")
+    _, entry, n = COLUMN_UNIT
+    singleton_owner(image, entry, (entry + n + 15) & ~15, entry, POSITION_TABLE + 52 * 8)
+    for i, (base, load, call, test) in enumerate(COLUMN_VISITS):
+        rex, op, mode, delta = read_instruction(image, base, "3Bi")
+        require((rex, op, mode) == ((0x4C, 0x8D, 0x25) if i == 0 else (0x48, 0x8D, 0x0D)),
+                "Wrong column base")
+        address = base + 7 + delta
+        rex, op, mode, sib = read_instruction(image, load, "4B")
+        require((rex, op, mode, sib) == (0x4D if i == 0 else 0x4C, 0x8B, 0x8C if i < 3 else 0x0C,
+                                        0xC4 if i == 0 else 0xC1), "Wrong column index or scale")
+        if i < 3:
+            address += read_instruction(image, load + 4, "i")[0]
+        require(address == POSITION_TABLE, "Wrong column table address")
+        require(read_instruction(image, call, "3B") == (0x41, 0xFF, 0xD1) and
+                read_instruction(image, test, "2B") == (0x85, 0xC0), "Expected R9 call and EAX test")
+    # One upstream caller supplies the helper result and literal selector 52.
+    require_call(image, 0x2C3E0A, 0x2BBA00)
+    require(read_instruction(image, 0x2C3E30, "4B") == (0x89, 0x44, 0x24, 40) and
+            read_instruction(image, 0x2C3E37, "4BI") == (0xC7, 0x44, 0x24, 32, 52), "Wrong column arguments")
+    require_call(image, 0x2C3E3F, 0x2B2CE0)
+
+
+def check_chain_flow(code):
+    """No truncation of the ECX input. Only equality or its negative control."""
+    require(len(code) == 12, "Unexpected chain predicate length")
+    clear, cmp_op, _, set_op, condition, result, ret = struct.unpack("<HHI4B", code)
+    require(clear == 0xC033 and cmp_op == 0xF981, "Expected EAX clear and ECX compare")
+    require(set_op == 0x0F and condition in (0x94, 0x95) and result == 0xC0 and ret == 0xC3,
+            "Expected comparison in AL and a final return")
+
+
+def check_column_flow(code):
+    """Signed position partitions, register-only reflection and equality."""
+    require(len(code) == 67, "Unexpected column predicate length")
+    pos = 0
+    edges = {}
+
+    def instruction(fmt, *expected, destination=None, conditional=False):
+        nonlocal pos
+        start = pos
+        pos += struct.calcsize("<" + fmt)
+        require(pos <= len(code), "Short column instruction")
+        operands = struct.unpack_from("<" + fmt, code, start)
+        require(operands[:len(expected)] == expected, "Unexpected column operation or operand")
+        if destination is not None:
+            require(pos + operands[-1] == destination, "Wrong column branch target")
+            edges[start] = (pos, destination) if conditional else (destination,)
+        else:
+            edges[start] = () if pos == len(code) else (pos,)
+
+    instruction("3B", 0x44, 0x8B, 0xC9)  # R9D saves side
+    instruction("BI", 0xB8)              # EAX sentinel
+    instruction("3B", 0x83, 0xFA, 4)
+    instruction("Bb", 0x7F, destination=17, conditional=True)
+    instruction("2B", 0x8B, 0xC2)
+    instruction("Bb", 0xEB, destination=45)
+    instruction("3B", 0x83, 0xFA, 6)
+    instruction("Bb", 0x7F, destination=37, conditional=True)
+    instruction("BI", 0xB8)
+    instruction("BI", 0xB9)
+    instruction("3B", 0x0F, 0x44, 0xC1)
+    instruction("Bb", 0xEB, destination=45)
+    instruction("3B", 0x83, 0xFA, 11)
+    instruction("Bb", 0x7F, destination=45, conditional=True)
+    instruction("3B", 0x8D, 0x42, 0xF9)  # EAX = EDX - 7
+    instruction("BI", 0xB9)
+    instruction("2B", 0x2B, 0xC8)
+    instruction("3B", 0x45, 0x85, 0xC9)
+    instruction("3B", 0x0F, 0x44, 0xC8)
+    instruction("2B", 0x33, 0xC0)
+    instruction("3B", 0x41, 0x3B, 0xC8)
+    instruction("3B", 0x0F, 0x94, 0xC0)
+    instruction("B", 0xC3)
+    require(pos == len(code), "Trailing column code")
+    check_leaf_edges(edges)
+
+
+def singleton_body(image, start, unit, policy, anchor, flow, *, original):
+    size = unit[2]
+    raw = read_activation_slot(image, start, size, original=original, flow=flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": policy, "entryAnchor": anchor if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def singleton_original(image, unit, policy, anchor, flow, witnesses):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    witnesses(image)
+    name, rva, _ = unit
+    return {name: singleton_body(image, image.base + rva, unit, policy, anchor, flow, original=True)}
+
+
+def compare_singleton(originals, output, obj, unit, policy, flow):
+    name, _, size = unit
+    check_linked_predicates(output)
+    require(set(output.exports) == {name}, "Unexpected singleton exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1 and text[0]["va"] == output.exports[name] and text[0]["file_size"] == size,
+            "Unexpected singleton layout or size")
+    right = singleton_body(output, output.exports[name], unit, policy, None, flow, original=False)
+    bodies = read_predicate_object(obj, {name: unit})
+    require(bodies[name].hex() == right["hex"], "Object and linked singleton disagree")
+    return [comparison_result(name, originals[name], right)]
+
+
+def chain_originals(image):
+    return singleton_original(image, CHAIN_UNIT, CHAIN_POLICY, "pe-chain-id", check_chain_flow, chain_entries)
+
+
+def compare_chain(originals, output, obj):
+    return compare_singleton(originals, output, obj, CHAIN_UNIT, CHAIN_POLICY, check_chain_flow)
+
+
+def column_originals(image):
+    return singleton_original(image, COLUMN_UNIT, COLUMN_POLICY, "pe-position-column", check_column_flow, column_entries)
+
+
+def compare_column(originals, output, obj):
+    return compare_singleton(originals, output, obj, COLUMN_UNIT, COLUMN_POLICY, check_column_flow)
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -2030,6 +2284,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SELECTION_POLICY: (selection_originals, compare_selection),
         CONTEXT_POLICY: (context_originals, compare_contexts),
         SELECTION_KEY_POLICY: (selection_key_originals, compare_selection_keys),
+        CHAIN_POLICY: (chain_originals, compare_chain),
+        COLUMN_POLICY: (column_originals, compare_column),
     }
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
