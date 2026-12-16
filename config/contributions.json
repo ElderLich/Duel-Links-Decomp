@@ -103,6 +103,24 @@
         "steam-27397970:matchingCard",
         "steam-27397970:packedSelectionKey"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "ElderLich approved the separate equals6210 rule, recipe and scope. OpenAI Codex assisted with reconstruction and verification under the project credit 6.3 Astra.",
+      "receipt_sha256": "523bb93508fd1f46a9b10325362d549ea7259118c32ca58d9b1b3d02159ae51e",
+      "units": [
+        "steam-27397970:equals6210"
+      ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "ElderLich approved the separate sameColumn rule, recipe and scope. OpenAI Codex assisted with reconstruction and verification under the project credit 6.3 Astra.",
+      "receipt_sha256": "0ba6cfd88d8fbbd2416375ad6c71be37da119799af17ce4549f44e13fb11f860",
+      "units": [
+        "steam-27397970:sameColumn"
+      ]
     }
   ]
 }
