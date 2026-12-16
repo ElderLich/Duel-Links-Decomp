@@ -291,11 +291,26 @@ def prerender(fragment, progress, dashboard):
     return fragment
 
 
+# Compact line icons follow the same stroke weight and size as the header controls.
+PROGRESS_ICONS = {
+    "progress": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    "matches": "M3 5l1.5 1.5L7 3.5 M11 5h10 M3 12l1.5 1.5L7 10.5 M11 12h10 M3 19l1.5 1.5L7 17.5 M11 19h10",
+    "history": "M3 4v5h5 M3.5 9a9 9 0 1 1 1 8 M12 7v5l3 2",
+    "scope": "M3 4h18v16H3z M11 4v16 M11 11h10 M16 11v9",
+    "contributors": "M7 3h10v6a5 5 0 0 1-10 0z M7 5H3v2a5 5 0 0 0 5 5 M17 5h4v2a5 5 0 0 1-5 5 M12 14v4 M9 18h6v3H9z M7 21h10",
+}
+
+
 def nav(page, prefix):
     def link(key, label=None):
         target = next(item for item in PAGES if item["key"] == key)
         current = ' aria-current="page"' if page["key"] == key else ''
-        return f'<a href="{prefix}{target["route"]}"{current}>{esc(label or target["label"])}</a>'
+        icon = ""
+        if key in PROGRESS_ICONS:
+            icon = (f'<svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" '
+                    f'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
+                    f'stroke-linejoin="round"><path d="{PROGRESS_ICONS[key]}"/></svg>')
+        return f'<a href="{prefix}{target["route"]}"{current}>{icon}{esc(label or target["label"])}</a>'
     active = ' class="is-active"' if page["route"].startswith("progress/") else ''
     return '<nav class="main-nav" aria-label="Main navigation">' + link("home") + f'<details class="nav-dropdown"><summary{active}>Progress <span aria-hidden="true">▾</span></summary><div class="nav-dropdown-menu">' + ''.join(link(key, "Overview" if key == "progress" else None) for key in ("progress","matches","history","scope","contributors")) + '</div></details>' + link("how") + link("standards") + link("research") + link("join") + '<a class="nav-github repo-link" href="https://github.com/ElderLich/Duel-Links-Decomp">GitHub <span aria-hidden="true">↗</span></a></nav>'
 

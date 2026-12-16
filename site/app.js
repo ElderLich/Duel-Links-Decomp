@@ -491,6 +491,24 @@
     }
   });
   const menus = [...document.querySelectorAll(".nav-dropdown")];
+  for (const menu of menus) {
+    const links = [...menu.querySelectorAll("a")];
+    menu.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const direction = {ArrowDown: 1, ArrowUp: -1}[event.key];
+      if (!direction && (!menu.open || !["Home", "End"].includes(event.key))) return;
+      event.preventDefault();
+      menu.open = true;
+      const index = links.indexOf(event.target);
+      const next = index < 0 || !direction
+        ? (event.key === "End" || direction === -1 ? links.length - 1 : 0)
+        : (index + direction + links.length) % links.length;
+      links[next].focus();
+    });
+    menu.addEventListener("focusout", event => {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+  }
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") for (const menu of menus) {
       if (menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
