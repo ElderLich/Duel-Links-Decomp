@@ -225,6 +225,27 @@ class SiteTests(unittest.TestCase):
                 for damaged in ("\u00c2\u00b7", "\u00e2\u0153\u201c", "\u00e2\u2020", "\ufffd"):
                     self.assertNotIn(damaged, source, "UTF-8 text was decoded and encoded again incorrectly")
 
+    def test_each_match_has_one_proof_and_credits_count_the_same_work(self):
+        page = self.pages["site/progress/matches/index.html"]
+        units = json.loads(page.scripts["initial-progress"])["units"]
+        expected = [unit for unit in units if unit["target"] == "steam-27397970"]
+        proofs = [node["text"] for node in page.nodes if node["attrs"].get("class") == "unit"]
+        self.assertEqual(len(expected), len(proofs))
+        self.assertEqual(len(expected), len({unit["original_rva"].lower() for unit in expected}))
+        for unit in expected:
+            self.assertEqual(1, sum(unit["name"] in proof and unit["body_sha256"] in proof
+                                    and "Inspect proof" in proof for proof in proofs))
+
+        board = self.pages["site/progress/contributors/index.html"]
+        data = json.loads(board.scripts["initial-dashboard"])
+        visible = " ".join(node["text"] for node in board.nodes if node["tag"] == "main")
+        for group in ("contributors", "models"):
+            self.assertEqual(len(units), sum(row["units"] for row in data[group]))
+            self.assertEqual(sum(unit["body_bytes"] for unit in units),
+                             sum(row["body_bytes"] for row in data[group]))
+            for row in data[group]:
+                self.assertIn(row["label"], visible)
+
     def test_progress_uses_only_current_full_dll_inventory(self):
         page = self.rendered["site/progress/index.html"]
         data = json.loads((ROOT / "site/progress.json").read_bytes())
