@@ -318,3 +318,28 @@ body:before {
   .bridge-map .bridge-node>span:last-child { font-size:1rem }
   .page-main .roadmap li { gap:13px }
 }
+
+/* Contribute */
+.page-main .join-section { align-items:start; gap:clamp(34px,4vw,70px); padding-top:42px; border:0 }
+.page-main .join-copy h1 em { font:inherit; font-style:italic; color:var(--gold) }
+.page-main .join-steps { display:grid; grid-template-columns:1fr; gap:0; margin:24px 0 }
+.page-main .join-steps li { gap:16px; margin:0; padding:16px 0; border-top:1px solid #294866 }
+.page-main .join-steps li>span { display:grid; place-items:center; flex:none; height:36px; width:36px; font:600 1rem var(--mono); padding:0; color:var(--gold); border:1px solid #856e42; background:#282636 }
+.page-main .join-steps strong,.page-main .join-steps .text-link { font:650 1.125rem/1.45 var(--sans) }
+.page-main .join-steps p,.page-main .join-cli p { font:400 1rem/1.6 var(--sans); color:#c0d3eb }
+.page-main .join-terminal { border-color:#42668c; background:#081427; box-shadow:0 12px 38px #03102260 }
+.page-main .terminal-top { padding:16px 22px; background:#162b49; color:#d5e6f9; font:600 .8125rem/1.5 var(--mono); letter-spacing:.07em }
+.page-main .terminal-top>span { font:inherit; color:inherit }
+.page-main .agent-prompt,.page-main .join-cli { padding:clamp(18px,2vw,28px) }
+.page-main .agent-prompt textarea { margin:13px 0 18px; padding:14px; background:#051020; border:1px solid #365575; color:#f0f7ff; font:400 1rem/1.6 var(--mono); height:8.6em; max-height:none; resize:vertical; field-sizing:content; min-height:6.7em }
+@supports(field-sizing:content) { .page-main .agent-prompt textarea { height:auto } }
+.page-main #copy-agent-prompt { font:700 1rem/1.4 var(--sans); gap:18px; padding:14px 22px }
+.page-main .copy-status { color:#bcd2ed; font:400 .9375rem/1.5 var(--sans) }
+.page-main .join-cli pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:14px 0; color:#80e7ff }
+.page-main .join-cli :is(code,pre) { font:500 .9375rem/1.85 var(--mono) }
+@media(max-width:940px) { .page-main .join-section { grid-template-columns:1fr } }
+@media(max-width:520px) {
+  .page-main .terminal-top { padding:13px 14px; letter-spacing:0; font-size:.75rem }
+  .page-main .join-steps li { gap:12px }
+  .page-main #copy-agent-prompt { width:100%; justify-content:center }
+}
