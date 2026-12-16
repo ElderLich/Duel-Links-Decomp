@@ -16,7 +16,7 @@ python Tools/refresh.py --check
 
 This checks the tests and published evidence. To reproduce matches, use your own copies of the [current and regression inputs](config/targets.json) and the [pinned compiler](Tools/Matching/README.md). Configure all six local recipes, then run `python Tools/refresh.py`.
 
-Browse the [C++ source](Source/), [matching rules](docs/MatchingPolicy.md) or [agent guide](site/agents.md). This research repository contains no game binaries, assets or playable build.
+Browse the [C++ source](Source/), [matching rules](docs/MatchingPolicy.md), [fourteen source standards](docs/Standards.md) or [agent guide](site/agents.md). This research repository contains no game binaries, assets or playable build.
 
 ## Credits
 
