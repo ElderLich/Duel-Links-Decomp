@@ -311,6 +311,7 @@ class SiteTests(unittest.TestCase):
         code = (ROOT / "site/app.js").read_text(encoding="utf-8")
         units = json.loads(page.scripts["initial-progress"])["units"]
         for family, label in self.builder.MATCH_FAMILIES.items():
+            self.assertIn(f'<option value="{family}">', self.rendered["site/progress/matches/index.html"])
             for query in (label.upper(), "not-a-match"):
                 request = dict(nodes=page.nodes, scripts=page.scripts, code=code, data={},
                                url="https://example.test/progress/matches/", prefix="/",
