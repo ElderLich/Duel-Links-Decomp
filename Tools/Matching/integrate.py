@@ -125,13 +125,14 @@ ACTIVATION = "activation-pair-x64-v1"
 POSITION = "position-table-x64-v1"
 REGISTRY = "registry-condition-x64-v1"
 SELECTION = "selection-condition-x64-v1"
+CONTEXT = "activation-context-x64-v1"
 LEAF = "leaf-return-u32"
 STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 
 def validate_callbacks(root, units, targets):
     """Each reviewed table is inseparable from its target and one distinct recipe."""
-    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION):
+    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT):
         group = [unit for unit in units if unit["boundary"] == boundary]
         if not group:
             continue
@@ -143,7 +144,8 @@ def validate_callbacks(root, units, targets):
 def verify_callback_group(root, callbacks, targets, boundary):
     gate = load_gate(root)
     manifest = {ACTIVATION: gate.activation_manifest, POSITION: gate.position_manifest,
-                REGISTRY: gate.registry_manifest, SELECTION: gate.selection_manifest}[boundary]()
+                REGISTRY: gate.registry_manifest, SELECTION: gate.selection_manifest,
+                CONTEXT: gate.context_manifest}[boundary]()
     expected = {(f["name"], f["original"]["rva"], f["original"]["size"]) for f in manifest}
     actual = {(u["name"], u["original_rva"], u["body_bytes"]) for u in callbacks}
     recipes = {(u["recipe"], u["recipe_template"]) for u in callbacks}
@@ -155,6 +157,16 @@ def verify_callback_group(root, callbacks, targets, boundary):
     template = read(relative_file(root, callbacks[0]["recipe_template"]))
     if template.get("target") != gate.ACTIVATION_TARGET or template.get("functions") != manifest:
         raise IntegrationError("Callback template differs from reviewed manifest")
+    if boundary == CONTEXT:
+        if (any(u["source"] != gate.CONTEXT_SOURCE for u in callbacks)
+                or recipes != {("config/recipes/steam_27397970_contexts.local.json",
+                                "config/recipes/steam_27397970_contexts.example.json")}
+                or template.get("inputs") != gate.CONTEXT_INPUTS
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])
+                or digest(canonical(recipe_shape(template))) !=
+                "2de03ed2dfcc51500284c799056f93ff7fd1d805259bb58aaee770ae17e95970"
+                or file_identity(root, gate.CONTEXT_INPUTS[1])["sha256"] != gate.CONTEXT_HEADER_SHA256):
+            raise IntegrationError("Context recipe, source or shared descriptor differs from reviewed scope")
     if boundary == SELECTION:
         if (any(u["source"] != gate.SELECTION_SOURCE for u in callbacks)
                 or template.get("inputs") != gate.SELECTION_INPUTS
@@ -189,7 +201,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION}:
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT}:
             raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -364,7 +376,7 @@ def validate_snapshot(root, data):
 
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
-    if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}, {SELECTION}):
+    if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}, {SELECTION}, {CONTEXT}):
         raise IntegrationError("A recipe must use one reviewed boundary")
     boundary, = boundaries
     callbacks = boundary != LEAF
@@ -374,7 +386,8 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         validate_callbacks(root, enrolled, targets)
         gate = load_gate(root)
         anchors = {POSITION: {"pe-position-table"}, ACTIVATION: {"pe-activation-pair"},
-                   REGISTRY: {"pe-registry-condition"}, SELECTION: {"pe-selection-condition"}}[boundary]
+                   REGISTRY: {"pe-registry-condition"}, SELECTION: {"pe-selection-condition"},
+                   CONTEXT: {"pe-activation-context"}}[boundary]
         try:
             actual_policy = gate.recipe_policy(recipe)
         except gate.GateError as exc:
@@ -427,7 +440,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         object_bytes = Path(item["path"]).read_bytes()
         if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
-    if boundary in (POSITION, REGISTRY, SELECTION):
+    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT):
         # Bind the enrollment and integration receipt to the exact linked output
         # and rederive every claimed row from the retained artifacts.
         linked = report.get("rebuilt", {})
@@ -441,6 +454,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                 POSITION: (gate.position_originals, gate.compare_positions),
                 REGISTRY: (gate.registry_originals, gate.compare_registry),
                 SELECTION: (gate.selection_originals, gate.compare_selection),
+                CONTEXT: (gate.context_originals, gate.compare_contexts),
             }[boundary]
             originals = read_originals(gate.Image(Path(report["target"]["path"]).read_bytes()))
             rows = compare(originals, gate.Image(image), object_bytes)

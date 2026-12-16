@@ -344,6 +344,12 @@ def recipe_policy(recipe: dict) -> str:
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
+    if CONTEXT_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != context_manifest()
+                or recipe.get("inputs") != CONTEXT_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete reviewed context manifest for Steam 27397970")
+        return CONTEXT_POLICY
     if SELECTION_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != selection_manifest()
                 or recipe.get("inputs") != SELECTION_INPUTS
@@ -500,7 +506,13 @@ def read_activation_slot(image, start, size, *, original, flow=check_activation_
     require(not any(a < limit and start < a + w for a, w in image.relocations), "Relocation overlap")
     entries = [v for v in image.exports.values() if start <= v < limit]
     require(entries == ([] if original else [start]), "Competing entry")
-    if preceding is not None:
+    if preceding is not None and flow is check_context_flow:
+        require(not original and preceding in CONTEXT_JOINS and CONTEXT_CHECKS[preceding][1] == 16
+                and image.exports.get(preceding) == start - 16
+                and image.exports.get(CONTEXT_JOINS[preceding]) == start, "Invalid adjacent context export")
+        prior = image.offset(start - 16, 16, executable=True)
+        flow(image.span(prior, 16))
+    elif preceding is not None:
         # Only the checked selection export whose 16-byte body ends at this
         # exact address may replace a preceding padding byte in a linked DLL.
         require(not original and flow is check_selection_flow and preceding in SELECTION_CHECKS
@@ -982,6 +994,355 @@ def compare_registry(originals: dict, output: Image, obj: bytes) -> list[dict]:
     return results
 
 
+# Six activation callbacks. Table rows, field offsets and owner ordinals are fixed.
+CONTEXT_POLICY = "activation-context-x64-v1"
+CONTEXT_SOURCE = "Source/steam_27397970/activation_contexts.cpp"
+CONTEXT_INPUTS = [CONTEXT_SOURCE, "include/duel_activation.h"]
+CONTEXT_HEADER_SHA256 = "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
+CONTEXT_CHECKS = {
+    "event41SameCard": (0xE0A0C0, 53),
+    "word32Count": (0x73A610, 12),
+    "word40Present": (0xDDA700, 10),
+    "eventSixWithoutOther": (0xDDD340, 16),
+    "eventTwoWithoutOther": (0xDF56E0, 16),
+    "positionTwo": (0xDDC470, 11),
+}
+# Table name -> (RVA, rows, stride, digest). The owner records below give
+# the callback, table, row, field, duplicate-key ordinal and root registrations.
+CONTEXT_TABLES = {
+    "pairs": (0x11C2DB0, 6451, 24,
+            "3c6c42504e2ab83f227cc54279702f374566c0528dc1b7c8c92595f3652b52a1"),
+    "triples": (0x11B2470, 2006, 32,
+            "22eb3c1dc61e8fcb3677c03dce765e40fa971d9e4d09fbaa4967b24f68020954"),
+    "quad": (0x11E9E20, 291, 40,
+            "0afe06152b715dd6254a0b82f36b9f07eaee251216336f9af1f2dcd69d70eff4"),
+    "either": (0x11C2060, 142, 24,
+            "074186a5c888dbcf351d5525bec2f1f85c39c2d570ddfa857df1f2766682bc90"),
+}
+CONTEXT_DISPATCH = {
+    "pairs": (0x6CCC70, 0x6CCCE0), "triples": (0x6CD060, 0x6CD0E0),
+    "quad": (0x6CD220, 0x6CD2B0), "either": (0x6CCD50,),
+}
+# Three dispatchers are called from another callback row for the same key.
+CONTEXT_NESTED = {
+    ("quad", 183): ("pairs", 4228, 16),
+    ("either", 100): ("triples", 1780, 8),
+    ("either", 128): ("quad", 276, 8),
+}
+CONTEXT_OWNERS = (
+    ("event41SameCard", "triples", 79, 8, 0, (0x12EEB50,)),
+    ("event41SameCard", "triples", 390, 8, 0, (0x12FD220,)),
+    ("event41SameCard", "triples", 600, 8, 1, (0x13061F0,)),
+    ("event41SameCard", "triples", 649, 8, 0, (0x1308C20,)),
+    ("event41SameCard", "triples", 650, 8, 0, (0x1308C50,)),
+    ("event41SameCard", "triples", 651, 8, 0, (0x1308C80,)),
+    ("event41SameCard", "triples", 652, 8, 0, (0x1308CB0,)),
+    ("event41SameCard", "triples", 653, 8, 0, (0x1308D10,)),
+    ("event41SameCard", "triples", 654, 8, 0, (0x1308D40,)),
+    ("event41SameCard", "triples", 881, 8, 0, (0x13106C0,)),
+    ("event41SameCard", "triples", 1286, 8, 0, (0x131A530,)),
+    ("event41SameCard", "triples", 1870, 8, 0, (0x1328AE0,)),
+    ("event41SameCard", "triples", 1872, 8, 0, (0x1328B40,)),
+    ("event41SameCard", "triples", 1873, 8, 0, (0x1328B70,)),
+    ("event41SameCard", "triples", 1875, 8, 0, (0x1328BA0,)),
+    ("event41SameCard", "triples", 1876, 8, 0, (0x1328C00,)),
+    ("event41SameCard", "triples", 1884, 8, 0, (0x1328ED0,)),
+    ("event41SameCard", "quad", 183, 16, 0, (0x1318AF0,)),
+    ("event41SameCard", "either", 100, 8, 0, (0x13262C0,)),
+    ("event41SameCard", "either", 128, 8, 0, (0x132A2E0,)),
+    ("word32Count", "triples", 143, 24, 0, (0x12BB030,)),
+    ("word40Present", "triples", 1547, 8, 0, (0x135E5D0, 0x135E600)),
+    ("eventSixWithoutOther", "pairs", 4697, 8, 0, (0x131C8A0,)),
+    ("eventSixWithoutOther", "triples", 1165, 16, 0, (0x1318640,)),
+    ("eventSixWithoutOther", "triples", 1824, 8, 0, (0x1327520, 0x1327550)),
+    ("eventTwoWithoutOther", "triples", 455, 8, 0, (0x13001C0,)),
+    ("eventTwoWithoutOther", "quad", 140, 24, 0, (0x1312F10,)),
+    ("eventTwoWithoutOther", "quad", 282, 16, 0, (0x132AEB0,)),
+    ("positionTwo", "quad", 261, 8, 0, (0x12A21E0,)),
+)
+# Reviewed original code only. These dependencies receive no coverage.
+# Each record pins the full body and every constituent unwind span.
+CONTEXT_CALLERS = {
+    0x5F41A0: ((5963,), "cde4b4c1bec88c97389867b9d8db9bebde14b1e76f711b5ef5db96c7ce5ef333"),
+    0x4FEDB0: ((7023,), "178df1289f0188d81e00639d253d35c0bc15b8512aa9b15e48b3b9a137be3a88"),
+    0x6CCBB0: ((187,), "2c22082761172f6b57224faf538df34577863cff215a95c93484f9fbf46cc482"),
+    0x6CCC70: ((102,), "5cc323f8203f598219151037338b7956f85cb2304663a073662a2f0762dc5113"),
+    0x6CCCE0: ((105,), "d9e6d4eefdfc6a0e63ae1e2f7b0242960fc17acd2eadbec21beb2a8f50210fbe"),
+    0x6CCFA0: ((188,), "85cf465535a93bacf6c4af64e36705595e76e08048742e409de749b707cc7cd2"),
+    0x6CD060: ((118,), "d5f49208a8e7fc61dd69c5c96f625cc10f8f6e0bbe2956a57c85eb54a6e09ef6"),
+    0x6CD0E0: ((121,), "e54ef8a6ba897a1878dced7f6e420beda3d0d2f386b3307d23eafeddc80f1724"),
+    0x6CD160: ((187,), "257b33df73ddebc0b0920342234681d8e2518774111cb3bfb0087d7feb6e442f"),
+    0x6CD220: ((134,), "fa0e1eadb0898e049c933453d86c1db6d1b9882db74cf7d298dbc1fea3dc36a8"),
+    0x6CD2B0: ((137,), "2d4d7330196d2a55de87fb81400a6e05cfc6371c67f08011d4d2cf9f89006d6e"),
+    0x6CCD50: ((182,), "20ca18f6ed3a4213efe39a50fd19c3d9476af0f3c88759b976954855c7d3f69e"),
+    0x6C4550: ((23766,), "fd0a7940baf87163f210bf08a040ae468c2699d467248d1511772e273dd8ca4e"),
+    0xE1DFA0: ((143,), "a36d39c41476af072adabdefb900a629eb9a6d437175f6084a5d940604fa955f"),
+    0x6CE850: ((261, 133, 190), "6f9b60b68b98132fcbf2259d49ee6cddce845ee80f57ff939d21d1a38d81f3ee"),
+}
+# Each 16-byte predicate is followed by a separately owned original entry.
+# The second successor is an independent leaf without an unwind record.
+CONTEXT_NEXT = {
+    0xDDD350: (240, True, "65ebb76ad0c0ea88be8bc407add89eadc5a5a91490cc6e8903e41bec4590d5ad",
+               (0x11DB540,)),
+    0xDF56F0: (43, False, "6f80b505389b6c59a4b6a949d4fc1b49f97f40afd165e9f0e4c2074725972c03",
+               (0x11B5DB8, 0x11B5DD8, 0x11B5DF8, 0x11B9740, 0x11CD858, 0x11CF550, 0x11E2A50, 0x13D01D8)),
+}
+CONTEXT_JOINS = {"eventSixWithoutOther": "eventTwoWithoutOther", "eventTwoWithoutOther": "positionTwo"}
+
+
+def context_manifest() -> list[dict]:
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": CONTEXT_POLICY},
+         "rebuilt": {"export": name, "boundary": CONTEXT_POLICY}}
+        for name, (rva, size) in CONTEXT_CHECKS.items()
+    ]
+
+
+def context_callers(image: Image):
+    """Pin the complete argument producers, table searches and pointer comparison."""
+    def code(rva, size):
+        return image.span(image.offset(image.base + rva, size, executable=True), size)
+
+    for rva, (spans, expected) in CONTEXT_CALLERS.items():
+        require(sha(code(rva, sum(spans))) == expected, "Changed context caller or argument setup")
+        cursor = image.base + rva
+        for size in spans:
+            require(image.unwind.get(cursor) == size, "Context caller extent")
+            cursor += size
+
+    def call(site, target):
+        op, delta = struct.unpack("<Bi", code(site, 5))
+        require(op == 0xE8 and site + 5 + delta == target, "Wrong context call destination")
+
+    def address(site, register, target):
+        rex, op, mode, delta = struct.unpack("<BBBi", code(site, 7))
+        require((rex, op, mode) == (0x48, 0x8D, 5 + register * 8) and site + 7 + delta == target,
+                "Wrong context address reference")
+
+    for group, lookup in (("pairs", 0x6CCBB0), ("triples", 0x6CCFA0), ("quad", 0x6CD160)):
+        first, second = CONTEXT_DISPATCH[group]
+        call(first + 26, lookup)
+        call(second + 29, lookup)
+        address(lookup + 23, 6, CONTEXT_TABLES[group][0])
+    # Both first and second paths pass the context in RCX. The first call
+    # retains incoming RDX and the second restores it from RBP. The full
+    # dispatcher hash above covers the intervening instructions.
+    either, = CONTEXT_DISPATCH["either"]
+    address(either + 24, 3, CONTEXT_TABLES["either"][0])
+    # A separate equality check takes the callback address, not its result.
+    address(0xE1E002, 2, CONTEXT_CHECKS["positionTwo"][0])
+    call(0xE1E00C, 0x6CE850)
+    # The option resolver supplies both arguments to the third row entry.
+    call(0x5F5230, 0x4FEDB0)
+    call(0x4FEDD4, 0x4FEBF0)
+    require(sha(code(0x4FEBF0, 433)) == "8074a01c3c2eb468860ffdf7c84a531856d7d3d1fab851d6264759242ff13448",
+            "Changed option word selection")
+
+
+def context_tables(image: Image, sites: set[int]):
+    """Resolve the keyed tables independently of the manifest's owner slots."""
+    def table(rva, count, stride, expected):
+        start = image.base + rva
+        size = count * stride
+        require(not any(s["exec"] and s["va"] <= start < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable context table")
+        raw = image.span(image.offset(start, size), size)
+        require(sha(raw) == expected, "Context table identity")
+        return raw
+
+    keys = {}
+    for group, spec in CONTEXT_TABLES.items():
+        rva, count, stride, _ = spec
+        data = table(*spec)
+        items = [row[0] for row in struct.iter_unpack("<Q" + str(stride - 8) + "x", data)]
+        require(0 < items[0] and items[-1] <= 65535 and items == sorted(items), "Context key order")
+        for i in range(count):
+            for field in range(8, stride, 8):
+                require(image.base + rva + stride * i + field in sites, "Missing context table relocation")
+        keys[group] = items
+    options = table(0x11A1DC0, 98, 32, "c951c64e59a76aad0969e17be6a9f928b4a2e1cb6ece8e2bf174f48f64bdbcff")
+    # A sibling consuming the second pointer in the first either slot
+    # independently corroborates the register convention.
+    selectors = table(0x11ECBA0, 763, 6, "ab262470b2b6a36d513669a11e9d23ca24e8c008ab06f26a9b0e72cb0db143a5")
+    choices = {k: selector for k, selector, _ in struct.iter_unpack("<Hhh", selectors)}
+    sibling_keys = []
+    for i, key in enumerate(keys["either"]):
+        site = image.base + CONTEXT_TABLES["either"][0] + 24 * i + 8
+        if image.unpack("Q", image.offset(site, 8))[0] == image.base + 0x6C4550:
+            sibling_keys.append(key)
+    require(len(sibling_keys) == 17 and sum(choices.get(k) == 4 for k in sibling_keys) == 8,
+            "Missing first-slot second-context witnesses")
+    return keys, struct.unpack_from("<H", options, 76 * 32)[0]
+
+
+def context_owners(image: Image, sites: set[int], keys, option_key):
+    owners = {}
+
+    def pointer(rva, expected):
+        va = image.base + rva
+        require(va in sites and image.unpack("Q", image.offset(va, 8))[0] == image.base + expected,
+                "Wrong context path or missing relocation")
+
+    def slot(group, index, field, ordinal):
+        base, count, stride, _ = CONTEXT_TABLES[group]
+        require(0 <= index < count and 8 <= field < stride and field % 8 == 0, "Invalid context row")
+        key = keys[group][index]
+        require(0 <= ordinal < len(CONTEXT_DISPATCH[group]) and index >= ordinal
+                and keys[group][index - ordinal] == key
+                and (index == ordinal or keys[group][index - ordinal - 1] != key), "Context row ordinal")
+        return key, base + stride * index + field, CONTEXT_DISPATCH[group][ordinal]
+
+    for name, group, index, field, ordinal, roots in CONTEXT_OWNERS:
+        key, site, dispatch = slot(group, index, field, ordinal)
+        require(roots and site not in owners, "Missing root or repeated context slot")
+        owners[site] = CONTEXT_CHECKS[name][0]
+        pointer(site, owners[site])
+        root_field = 24
+        if (group, index) in CONTEXT_NESTED:
+            outer_key, outer_site, outer = slot(*CONTEXT_NESTED[group, index], 0)
+            require(outer_key == key, "Nested context key mismatch")
+            pointer(outer_site, dispatch)
+            dispatch = outer
+        elif name == "word40Present":
+            require(key == option_key, "Option context key mismatch")
+            pointer(0x11A1DC0 + 76 * 32 + 24, dispatch)
+            root_field, dispatch = 8, 0x5F41A0
+        for root in roots:
+            require(image.unpack("H", image.offset(image.base + root, 2))[0] == key, "Wrong context root key")
+            pointer(root + root_field, dispatch)
+    require(set(owners.values()) == {rva for rva, _ in CONTEXT_CHECKS.values()}, "Unowned context predicate")
+    return owners
+
+
+def context_entries(image: Image):
+    context_callers(image)
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    owners = context_owners(image, sites, *context_tables(image, sites))
+    occupied = set()
+
+    def reserve(rva, size):
+        require(rva % 16 == 0 and size > 0, "Invalid context extent")
+        for block in range(rva, rva + size, 16):
+            require(block not in occupied, "Overlapping context predicates")
+            occupied.add(block)
+
+    for rva, size in CONTEXT_CHECKS.values():
+        reserve(rva, size)
+    require({a + n for a, n in CONTEXT_CHECKS.values() if n % 16 == 0} == set(CONTEXT_NEXT),
+            "Unproven adjacent context boundary")
+    for rva, (size, has_unwind, expected, references) in CONTEXT_NEXT.items():
+        reserve(rva, size)
+        start = image.base + rva
+        body = image.span(image.offset(start, size, executable=True), size)
+        require(references and sha(body) == expected, "Changed following context entry")
+        unwind = {a: n for a, n in image.unwind.items() if a < start + size and a + n > start}
+        require(unwind == ({start: size} if has_unwind else {}), "Wrong following context unwind")
+        for site in references:
+            require(site not in owners, "Repeated following context reference")
+            owners[site] = rva
+    actual = {}
+    for va in sites:
+        value = image.unpack("Q", image.offset(va, 8))[0] - image.base
+        if (value & ~15) in occupied:
+            actual[va - image.base] = value
+    require(actual == owners, "Missing, aliased or interior context reference")
+
+
+def check_context_flow(code: bytes):
+    """Decode read-only RCX fields, an RDX null test and local integer operations."""
+    require(0 < len(code) <= 53, "Context length")
+    edges = {}
+    pos = 0
+
+    def byte():
+        nonlocal pos
+        require(pos < len(code), "Short context instruction")
+        pos += 1
+        return code[pos - 1]
+
+    while pos < len(code):
+        start, op = pos, byte()
+        if op == 0xC3:
+            edges[start] = ()
+            continue
+        arg = byte()
+        if op in (0x74, 0x75):
+            require(0 < arg < 128, "Invalid context branch")
+            edges[start] = (pos, pos + arg)
+            continue
+        if op == 0x66:
+            mode = byte()
+            if (arg, mode) == (0x83, 0x79):
+                require(byte() in (4, 6), "Unknown context comparison")
+                byte()
+            elif (arg, mode) == (0x39, 0x41):
+                require(byte() in (6, 32, 40), "Unknown context word")
+            elif (arg, mode) == (0x3B, 0x41):
+                require(byte() == 2, "Unknown player field")
+            elif (arg, mode) == (0x3B, 0x51):
+                require(byte() == 22, "Unknown context data field")
+            else:
+                require((arg, mode) == (0x3B, 1), "Unsupported context word operation")
+        elif op == 0x0F:
+            require(arg in (0x94, 0x95) and byte() == 0xC0, "Expected AL result")
+        elif (op, arg) == (0x48, 0x85):
+            require(byte() == 0xD2, "Expected second-context null test")
+        elif (op, arg) == (0x8B, 0x51):
+            require(byte() == 48, "Unknown event data access")
+        elif (op, arg) == (0xC1, 0xE8):
+            require(0 < byte() < 32, "Invalid context shift")
+        elif (op, arg) == (0x83, 0xE0):
+            byte()
+        elif (op, arg) == (0x81, 0xE2):
+            require(pos + 4 <= len(code), "Missing context mask")
+            pos += 4
+        else:
+            require((op, arg) in ((0x33, 0xC0), (0x8B, 0xC2), (0xFF, 0xC0)), "Unsupported context operation")
+        edges[start] = (pos,)
+    check_leaf_edges(edges)
+
+
+def context_body(image, start, size, *, original, preceding=None):
+    raw = read_activation_slot(image, start, size, original=original,
+                               flow=check_context_flow, preceding=preceding)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": CONTEXT_POLICY,
+            "entryAnchor": "pe-activation-context" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def context_originals(image: Image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    context_entries(image)
+    return {name: context_body(image, image.base + rva, size, original=True)
+            for name, (rva, size) in CONTEXT_CHECKS.items()}
+
+
+def compare_contexts(originals: dict, output: Image, obj: bytes) -> list[dict]:
+    check_linked_predicates(output)
+    require(set(output.exports) == set(CONTEXT_CHECKS), "Wrong context export set")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Expected one linked context code section")
+    bodies = read_predicate_object(obj, CONTEXT_CHECKS)
+    cursor = text[0]["va"]
+    linked = {}
+    previous = None
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Unexpected linked context layout")
+        size = CONTEXT_CHECKS[name][1]
+        right = context_body(output, start, size, original=False, preceding=previous)
+        require(bodies[name].hex() == right["hex"], f"Object and linked bytes disagree for {name}")
+        linked[name] = right
+        cursor = start + size
+        previous = name if size % 16 == 0 else None
+    require(previous is None and cursor == text[0]["va"] + text[0]["file_size"], "Unexpected context extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in CONTEXT_CHECKS]
+
+
 SELECTION_POLICY = "selection-condition-x64-v1"
 SELECTION_SOURCE = "Source/steam_27397970/selection.cpp"
 SELECTION_INPUTS = [SELECTION_SOURCE, "include/duel_selection.h"]
@@ -1438,6 +1799,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
+    if policy == CONTEXT_POLICY:
+        require(inputs[1]["sha256"] == CONTEXT_HEADER_SHA256, "Changed activation descriptor")
     declared = {Path(item["path"]) for item in inputs}
     source_paths = {path for path in declared if path.suffix.lower() in SOURCE_EXTENSIONS}
     if not source_paths or len(declared) != len(inputs):
@@ -1453,6 +1816,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         POSITION_POLICY: (position_originals, compare_positions),
         REGISTRY_POLICY: (registry_originals, compare_registry),
         SELECTION_POLICY: (selection_originals, compare_selection),
+        CONTEXT_POLICY: (context_originals, compare_contexts),
     }
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
