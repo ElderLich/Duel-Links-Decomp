@@ -27,6 +27,8 @@ The `selection-key-x64-v1` rule covers [two selection key comparisons](Selection
 
 The [three scalar predicate rules](VisitorPredicates.md) are independent. `chain-id-x64-v1` requires one bounded chain visitor and its unique wrapper. `position-column-x64-v1` requires slot 52 and all six dispatch sites. `field-id-x64-v1` requires both reviewed owners, the replacement decision and all seven positions. Each rule pins the complete source and recipe. No additional predicate may share these manifests.
 
+The [position column helper](VisitorPredicates.md#column-helper) has its own `position-column-helper-x64-v1` rule. Require all 14 calls in seven parents, absence of incoming pointers, the full signed domain and the observed reflection and return semantics. Keep this 83-byte body distinct from the 67-byte column predicate.
+
 The [signed position score](VisitorPredicates.md) has its own `position-score-x64-v1` rule. The complete owner and alias tables, both side paths, primary wrapper, visitor mode, argument widths and signed ranking are required for its single 11-byte function. No visitor or alternative score is enrolled by this rule.
 
 The [skill and option rules](SkillAndOptionPredicates.md) have separate manifests. `skill-range-x64-v1` requires both skill contexts, both lists and the alternate routes. `option-seventh-x64-v1` requires the four row owners, alias exclusions, all dispatcher callers and full dword forwarding. These scopes contain one and two functions respectively.
