@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T101533Z-e10e2416015348989c153fb108a1769f",
-    "completed_at": "2026-12-16T10:15:36.315654Z",
+    "id": "20261216T110355Z-6daf7ce363f34d81b74a55ac2938a4cf",
+    "completed_at": "2026-12-16T11:03:59.871313Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "3bc3a8a11b237c6756fca2d8b67f2abe33c9f69bae07177aaa258152ffe264a9"
+    "snapshot_sha256": "c4393138e3bcba3486dcc13e79efe563772fff8d001c8b7bbc9940196413c570"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 3,
-    "enrolled_body_bytes": 18,
-    "integrated_units": 3,
-    "integrated_body_bytes": 18,
+    "enrolled_units": 6,
+    "enrolled_body_bytes": 36,
+    "integrated_units": 6,
+    "integrated_body_bytes": 36,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -39,8 +39,20 @@
       "pending_body_bytes": 0
     },
     {
+      "id": "steam-27397970",
+      "label": "Steam / 27397970",
+      "platform": "steam",
+      "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
+      "enrolled_units": 3,
+      "enrolled_body_bytes": 18,
+      "integrated_units": 3,
+      "integrated_body_bytes": 18,
+      "pending_units": 0,
+      "pending_body_bytes": 0
+    },
+    {
       "id": "steam-current",
-      "label": "Steam / current",
+      "label": "Steam / 26718015",
       "platform": "steam",
       "sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
       "enrolled_units": 3,
@@ -64,6 +76,42 @@
     }
   ],
   "units": [
+    {
+      "id": "steam-27397970:DLL_CardRareGetBufferSize",
+      "name": "DLL_CardRareGetBufferSize",
+      "target": "steam-27397970",
+      "source": "Source/buffer_sizes.cpp",
+      "original_rva": "0x5de0",
+      "body_bytes": 6,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:DLL_DuelGetBackupSize",
+      "name": "DLL_DuelGetBackupSize",
+      "target": "steam-27397970",
+      "source": "Source/buffer_sizes.cpp",
+      "original_rva": "0x4fc0",
+      "body_bytes": 6,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:DLL_GetRevision",
+      "name": "DLL_GetRevision",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/revision.cpp",
+      "original_rva": "0x2060",
+      "body_bytes": 6,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": null,
+      "model": null
+    },
     {
       "id": "steam-current:DLL_CardRareGetBufferSize",
       "name": "DLL_CardRareGetBufferSize",
@@ -108,9 +156,40 @@
       "accepted_body_bytes": 18,
       "cumulative_units": 3,
       "cumulative_body_bytes": 18
+    },
+    {
+      "date": "2026-12-16",
+      "accepted_units": 3,
+      "accepted_body_bytes": 18,
+      "cumulative_units": 6,
+      "cumulative_body_bytes": 36
     }
   ],
   "size_map": [
+    {
+      "id": "steam-27397970:DLL_CardRareGetBufferSize",
+      "name": "DLL_CardRareGetBufferSize",
+      "target": "steam-27397970",
+      "source": "Source/buffer_sizes.cpp",
+      "body_bytes": 6,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:DLL_DuelGetBackupSize",
+      "name": "DLL_DuelGetBackupSize",
+      "target": "steam-27397970",
+      "source": "Source/buffer_sizes.cpp",
+      "body_bytes": 6,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:DLL_GetRevision",
+      "name": "DLL_GetRevision",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/revision.cpp",
+      "body_bytes": 6,
+      "status": "integrated"
+    },
     {
       "id": "steam-current:DLL_CardRareGetBufferSize",
       "name": "DLL_CardRareGetBufferSize",
@@ -140,16 +219,16 @@
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 3,
-      "body_bytes": 18
+      "units": 6,
+      "body_bytes": 36
     }
   ],
   "models": [
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 3,
-      "body_bytes": 18
+      "units": 6,
+      "body_bytes": 36
     }
   ],
   "milestones": [
@@ -157,8 +236,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-16",
       "label": "All enrolled units rebuilt and matched",
-      "units": 3,
-      "body_bytes": 18
+      "units": 6,
+      "body_bytes": 36
     }
   ],
   "limitations": [
