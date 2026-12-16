@@ -484,6 +484,106 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:event32SamePlayer",
+      "name": "event32SamePlayer",
+      "target": "steam-27397970",
+      "original_rva": "0xdbc050",
+      "body_bytes": 31,
+      "body_sha256": "120b83365320ba03cd01c8e0ce74104676f32b6a3ecdce60076da9897d58fb5e",
+      "boundary": "registry-condition-x64-v1",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "recipe": "config/recipes/steam_27397970_registry.local.json",
+      "recipe_template": "config/recipes/steam_27397970_registry.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ac20da7fd8a95f585b62073457dc461cb52fed1023d06c6ed2618e8ec11ba783",
+        "recorded_at": "2026-12-16T13:38:00.974720Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:positionAtMostFour",
+      "name": "positionAtMostFour",
+      "target": "steam-27397970",
+      "original_rva": "0xdfe7c0",
+      "body_bytes": 11,
+      "body_sha256": "0cd7ad8ef91045ed5cde65085f9f1aac28242328ef04d2d6e6188940f9cd04d8",
+      "boundary": "registry-condition-x64-v1",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "recipe": "config/recipes/steam_27397970_registry.local.json",
+      "recipe_template": "config/recipes/steam_27397970_registry.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ac20da7fd8a95f585b62073457dc461cb52fed1023d06c6ed2618e8ec11ba783",
+        "recorded_at": "2026-12-16T13:38:00.974720Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event22MainPosition",
+      "name": "event22MainPosition",
+      "target": "steam-27397970",
+      "original_rva": "0xdf9930",
+      "body_bytes": 28,
+      "body_sha256": "72a8d78f769638e6a3d0ebf6dba4d4b92608b92d43302ea6d0563276a553f767",
+      "boundary": "registry-condition-x64-v1",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "recipe": "config/recipes/steam_27397970_registry.local.json",
+      "recipe_template": "config/recipes/steam_27397970_registry.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ac20da7fd8a95f585b62073457dc461cb52fed1023d06c6ed2618e8ec11ba783",
+        "recorded_at": "2026-12-16T13:38:00.974720Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event12OpponentFlags",
+      "name": "event12OpponentFlags",
+      "target": "steam-27397970",
+      "original_rva": "0xdb9a20",
+      "body_bytes": 58,
+      "body_sha256": "79f325de740de83ad7b96d8232f7c91c58c5ca67a19a09e80ac5a3bbcdc2a5a5",
+      "boundary": "registry-condition-x64-v1",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "recipe": "config/recipes/steam_27397970_registry.local.json",
+      "recipe_template": "config/recipes/steam_27397970_registry.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ac20da7fd8a95f585b62073457dc461cb52fed1023d06c6ed2618e8ec11ba783",
+        "recorded_at": "2026-12-16T13:38:00.974720Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:event27OpposingPlayers",
+      "name": "event27OpposingPlayers",
+      "target": "steam-27397970",
+      "original_rva": "0x737720",
+      "body_bytes": 59,
+      "body_sha256": "c604290b96fa04117f439177fda9aee9502a5e0b1949c555b0601fe8b39d9a29",
+      "boundary": "registry-condition-x64-v1",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "recipe": "config/recipes/steam_27397970_registry.local.json",
+      "recipe_template": "config/recipes/steam_27397970_registry.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ac20da7fd8a95f585b62073457dc461cb52fed1023d06c6ed2618e8ec11ba783",
+        "recorded_at": "2026-12-16T13:38:00.974720Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

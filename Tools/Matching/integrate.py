@@ -123,13 +123,14 @@ def check_ranges(units):
 
 ACTIVATION = "activation-pair-x64-v1"
 POSITION = "position-table-x64-v1"
+REGISTRY = "registry-condition-x64-v1"
 LEAF = "leaf-return-u32"
 STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 
 def validate_callbacks(root, units, targets):
     """Each reviewed table is inseparable from its target and one distinct recipe."""
-    for boundary in (ACTIVATION, POSITION):
+    for boundary in (ACTIVATION, POSITION, REGISTRY):
         group = [unit for unit in units if unit["boundary"] == boundary]
         if not group:
             continue
@@ -140,7 +141,8 @@ def validate_callbacks(root, units, targets):
 
 def verify_callback_group(root, callbacks, targets, boundary):
     gate = load_gate(root)
-    manifest = gate.position_manifest() if boundary == POSITION else gate.activation_manifest()
+    manifest = {ACTIVATION: gate.activation_manifest, POSITION: gate.position_manifest,
+                REGISTRY: gate.registry_manifest}[boundary]()
     expected = {(f["name"], f["original"]["rva"], f["original"]["size"]) for f in manifest}
     actual = {(u["name"], u["original_rva"], u["body_bytes"]) for u in callbacks}
     recipes = {(u["recipe"], u["recipe_template"]) for u in callbacks}
@@ -152,6 +154,11 @@ def verify_callback_group(root, callbacks, targets, boundary):
     template = read(relative_file(root, callbacks[0]["recipe_template"]))
     if template.get("target") != gate.ACTIVATION_TARGET or template.get("functions") != manifest:
         raise IntegrationError("Callback template differs from reviewed manifest")
+    if boundary == REGISTRY:
+        if (any(u["source"] != gate.REGISTRY_SOURCE for u in callbacks)
+                or template.get("inputs") != gate.REGISTRY_INPUTS
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])):
+            raise IntegrationError("Registry template or source differs from reviewed manifest")
     if boundary == POSITION:
         if (any(u["source"] != gate.POSITION_SOURCE for u in callbacks)
                 or template.get("inputs") != [gate.POSITION_SOURCE]
@@ -176,7 +183,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION}:
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY}:
             raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -351,7 +358,7 @@ def validate_snapshot(root, data):
 
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
-    if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}):
+    if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}):
         raise IntegrationError("A recipe must use one reviewed boundary")
     boundary, = boundaries
     callbacks = boundary != LEAF
@@ -360,7 +367,8 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
     if callbacks:
         validate_callbacks(root, enrolled, targets)
         gate = load_gate(root)
-        anchors = {"pe-position-table"} if boundary == POSITION else {"pe-activation-pair"}
+        anchors = {POSITION: {"pe-position-table"}, ACTIVATION: {"pe-activation-pair"},
+                   REGISTRY: {"pe-registry-condition"}}[boundary]
         try:
             actual_policy = gate.recipe_policy(recipe)
         except gate.GateError as exc:
@@ -413,22 +421,26 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         object_bytes = Path(item["path"]).read_bytes()
         if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
-    if boundary == POSITION:
+    if boundary in (POSITION, REGISTRY):
         # Bind the enrollment and integration receipt to the exact linked output
         # and rederive every claimed row from the retained artifacts.
         linked = report.get("rebuilt", {})
         if not linked.get("path"):
-            raise IntegrationError("Missing linked position output")
+            raise IntegrationError("Missing linked callback output")
         image = Path(linked["path"]).read_bytes()
         if digest(image) != linked.get("sha256") or len(image) != linked.get("bytes"):
-            raise IntegrationError("Linked position output changed")
+            raise IntegrationError("Linked callback output changed")
         try:
-            originals = gate.position_originals(gate.Image(Path(report["target"]["path"]).read_bytes()))
-            rows = gate.compare_positions(originals, gate.Image(image), object_bytes)
+            read_originals, compare = {
+                POSITION: (gate.position_originals, gate.compare_positions),
+                REGISTRY: (gate.registry_originals, gate.compare_registry),
+            }[boundary]
+            originals = read_originals(gate.Image(Path(report["target"]["path"]).read_bytes()))
+            rows = compare(originals, gate.Image(image), object_bytes)
         except gate.GateError as exc:
-            raise IntegrationError("Position artifact verification failed") from exc
+            raise IntegrationError("Callback artifact verification failed") from exc
         if report["functions"] != rows:
-            raise IntegrationError("Position receipt differs from retained artifacts")
+            raise IntegrationError("Callback receipt differs from retained artifacts")
     functions = {item["name"]: item for item in report["functions"]}
     if len(functions) != len(report["functions"]) or set(functions) != {u["name"] for u in enrolled}:
         raise IntegrationError("Fresh recipe omitted or duplicated an enrolled function")

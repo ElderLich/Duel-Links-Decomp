@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T122700Z-ee279be200ba4eba9cc7762406deed8c",
-    "completed_at": "2026-12-16T12:27:08.153918Z",
+    "id": "20261216T133822Z-e75cbcb7844544ed8f2226abaaf49151",
+    "completed_at": "2026-12-16T13:38:30.424809Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "b0eda0172c103ef00d858f1d6e42a22cce1438f15e8b0c05663da345ab0bd66b"
+    "snapshot_sha256": "e68e3881d0f5244358a73adebe9a5dce8e689b2c04415f501caa1e41e7712667"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 21,
-    "enrolled_body_bytes": 452,
-    "integrated_units": 21,
-    "integrated_body_bytes": 452,
+    "enrolled_units": 26,
+    "enrolled_body_bytes": 639,
+    "integrated_units": 26,
+    "integrated_body_bytes": 639,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 21,
-      "enrolled_body_bytes": 452,
-      "integrated_units": 21,
-      "integrated_body_bytes": 452,
+      "enrolled_units": 26,
+      "enrolled_body_bytes": 639,
+      "integrated_units": 26,
+      "integrated_body_bytes": 639,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -125,12 +125,36 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:event12OpponentFlags",
+      "name": "event12OpponentFlags",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "original_rva": "0xdb9a20",
+      "body_bytes": 58,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
       "id": "steam-27397970:event18FlagClear",
       "name": "event18FlagClear",
       "target": "steam-27397970",
       "source": "Source/steam_27397970/activation_predicates.cpp",
       "original_rva": "0x73b3f0",
       "body_bytes": 22,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
+      "id": "steam-27397970:event22MainPosition",
+      "name": "event22MainPosition",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "original_rva": "0xdf9930",
+      "body_bytes": 28,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
       "contributor": "ElderLich",
@@ -161,11 +185,35 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:event27OpposingPlayers",
+      "name": "event27OpposingPlayers",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "original_rva": "0x737720",
+      "body_bytes": 59,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
       "id": "steam-27397970:event28SamePlayer",
       "name": "event28SamePlayer",
       "target": "steam-27397970",
       "source": "Source/steam_27397970/activation_predicates.cpp",
       "original_rva": "0xdbc030",
+      "body_bytes": 31,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
+      "id": "steam-27397970:event32SamePlayer",
+      "name": "event32SamePlayer",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "original_rva": "0xdbc050",
       "body_bytes": 31,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
@@ -269,6 +317,18 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:positionAtMostFour",
+      "name": "positionAtMostFour",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "original_rva": "0xdfe7c0",
+      "body_bytes": 11,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
       "id": "steam-27397970:positionFiveOrSix",
       "name": "positionFiveOrSix",
       "target": "steam-27397970",
@@ -308,10 +368,10 @@
   "daily_trend": [
     {
       "date": "2026-12-16",
-      "accepted_units": 21,
-      "accepted_body_bytes": 452,
-      "cumulative_units": 21,
-      "cumulative_body_bytes": 452
+      "accepted_units": 26,
+      "accepted_body_bytes": 639,
+      "cumulative_units": 26,
+      "cumulative_body_bytes": 639
     }
   ],
   "size_map": [
@@ -364,11 +424,27 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:event12OpponentFlags",
+      "name": "event12OpponentFlags",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "body_bytes": 58,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:event18FlagClear",
       "name": "event18FlagClear",
       "target": "steam-27397970",
       "source": "Source/steam_27397970/activation_predicates.cpp",
       "body_bytes": 22,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event22MainPosition",
+      "name": "event22MainPosition",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "body_bytes": 28,
       "status": "integrated"
     },
     {
@@ -388,10 +464,26 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:event27OpposingPlayers",
+      "name": "event27OpposingPlayers",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "body_bytes": 59,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:event28SamePlayer",
       "name": "event28SamePlayer",
       "target": "steam-27397970",
       "source": "Source/steam_27397970/activation_predicates.cpp",
+      "body_bytes": 31,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:event32SamePlayer",
+      "name": "event32SamePlayer",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
       "body_bytes": 31,
       "status": "integrated"
     },
@@ -460,6 +552,14 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:positionAtMostFour",
+      "name": "positionAtMostFour",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/registry_conditions.cpp",
+      "body_bytes": 11,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:positionFiveOrSix",
       "name": "positionFiveOrSix",
       "target": "steam-27397970",
@@ -488,16 +588,16 @@
     {
       "id": "3f9cbaa1f3aaaddc",
       "label": "ElderLich",
-      "units": 21,
-      "body_bytes": 452
+      "units": 26,
+      "body_bytes": 639
     }
   ],
   "models": [
     {
       "id": "1463e8c00b6ea60d",
       "label": "OpenAI Codex · 6.3 Astra",
-      "units": 21,
-      "body_bytes": 452
+      "units": 26,
+      "body_bytes": 639
     }
   ],
   "milestones": [
@@ -505,8 +605,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-16",
       "label": "All current Steam matches verified",
-      "units": 21,
-      "body_bytes": 452
+      "units": 26,
+      "body_bytes": 639
     }
   ],
   "limitations": [

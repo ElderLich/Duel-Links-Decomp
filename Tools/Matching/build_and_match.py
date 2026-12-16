@@ -344,6 +344,12 @@ def recipe_policy(recipe: dict) -> str:
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
+    if REGISTRY_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != registry_manifest()
+                or recipe.get("inputs") != REGISTRY_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete reviewed registry manifest for Steam 27397970")
+        return REGISTRY_POLICY
     if POSITION_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != position_manifest()
                 or recipe.get("inputs") != [POSITION_SOURCE]
@@ -432,6 +438,10 @@ def check_activation_flow(code: bytes):
         require(pos <= len(code), "Truncated immediate")
         edges[start] = (pos,)
 
+    check_leaf_edges(edges)
+
+
+def check_leaf_edges(edges):
     complete = set()
 
     def visit(at, path):
@@ -470,7 +480,7 @@ def check_activation_image(image):
     require(bool(pdata) == bool(size) and size == len(image.unwind) * 12, "Unwind directory")
 
 
-def read_activation_slot(image, start, size, *, original):
+def read_activation_slot(image, start, size, *, original, flow=check_activation_flow):
     require(start % 16 == 0, "Unaligned entry")
     end = start + size
     sections = [s for s in image.sections if s["exec"] and s["va"] <= start < s["va"] + s["file_size"]]
@@ -490,7 +500,7 @@ def read_activation_slot(image, start, size, *, original):
     offset = image.offset(start, limit - start, executable=True)
     require(image.span(offset + size, limit - end) == bytes([0xCC]) * (limit - end), "Unexpected tail")
     result = image.span(offset, size)
-    check_activation_flow(result)
+    flow(result)
     return result
 
 
@@ -673,21 +683,21 @@ def read_position_slot(image: Image, start: int, size: int, *, original: bool):
     return code
 
 
-def read_position_object(raw: bytes):
+def read_predicate_object(raw: bytes, functions):
     """Read the fixed MSVC /O2 layout with one unrelocated COMDAT per function."""
     def unpack(fmt, offset):
         require(0 <= offset <= len(raw) - struct.calcsize("<" + fmt), "Short COFF input")
         return struct.unpack_from("<" + fmt, raw, offset)
 
     machine, count, _, symbols, num, opt, flags = unpack("HHIIIHH", 0)
-    require(machine == 0x8664 and opt == flags == 0 and count == len(POSITIONS) + 3, "COFF header")
+    require(machine == 0x8664 and opt == flags == 0 and count == len(functions) + 3, "COFF header")
     strings = symbols + 18 * num
     length, = unpack("I", strings)
     require(length >= 4 and strings + length == len(raw), "COFF string extent")
     cursor = 20 + 40 * count
     sections = {}
     layout = [(b".drectve", 0x100A00), (b".debug$S", 0x42100040)]
-    layout += [(b".text$mn", 0x60501020)] * len(POSITIONS)
+    layout += [(b".text$mn", 0x60501020)] * len(functions)
     layout.append((b".chks64", 0xA00))
     for i, (name, expected) in enumerate(layout):
         label, vs, va, size, off, reloc, line, fixes, lines, flags = unpack("8sIIIIIIHHI", 20 + i * 40)
@@ -697,7 +707,7 @@ def read_position_object(raw: bytes):
         cursor += size
         data = raw[off:cursor]
         if name == b".drectve":
-            wanted = ["/EXPORT:" + key for key in POSITIONS]
+            wanted = ["/EXPORT:" + key for key in functions]
             require(sorted(data.decode("ascii").split()) == sorted(wanted), "Unexpected linker directives")
         sections[i + 1] = (name, data)
     require(cursor == symbols, "COFF section gap")
@@ -729,9 +739,13 @@ def read_position_object(raw: bytes):
         symbol = name.rstrip(b"\0").decode("ascii")
         require(symbol not in result and section not in result.values(), "COFF alias")
         result[symbol] = section
-    require(index == num and defined == set(sections) and set(result) == set(POSITIONS),
+    require(index == num and defined == set(sections) and set(result) == set(functions),
             "Incomplete COFF function or section set")
     return {name: sections[section][1] for name, section in result.items()}
+
+
+def read_position_object(raw: bytes):
+    return read_predicate_object(raw, POSITIONS)
 
 
 def position_manifest() -> list[dict]:
@@ -759,7 +773,7 @@ def position_originals(image: Image):
             for name, (_, rva, size) in POSITIONS.items()}
 
 
-def compare_positions(originals: dict, output: Image, obj: bytes) -> list[dict]:
+def check_linked_predicates(output: Image):
     check_activation_image(output)
     require(not (output.relocations or output.unwind or output.imports), "Unexpected linked metadata")
     opt = output.unpack("I", 60)[0] + 24
@@ -767,6 +781,10 @@ def compare_positions(originals: dict, output: Image, obj: bytes) -> list[dict]:
     for index in range(1, 16):
         if index != 6:  # MSVC may emit a debug directory.
             require(output.unpack("II", opt + 112 + index * 8) == (0, 0), "Unsupported linked directory")
+
+
+def compare_positions(originals: dict, output: Image, obj: bytes) -> list[dict]:
+    check_linked_predicates(output)
     require(set(output.exports) == set(POSITIONS), "Wrong linked function set")
     text = [s for s in output.sections if s["exec"]]
     require(len(text) == 1 and sorted(output.exports.values()) ==
@@ -777,6 +795,174 @@ def compare_positions(originals: dict, output: Image, obj: bytes) -> list[dict]:
     results = []
     for name, (_, _, size) in POSITIONS.items():
         right = position_body(output, output.exports[name], size, original=False)
+        require(bodies[name].hex() == right["hex"], f"Object and linked bytes disagree for {name}")
+        results.append(comparison_result(name, originals[name], right))
+    return results
+
+
+REGISTRY_POLICY = "registry-condition-x64-v1"
+REGISTRY_SOURCE = "Source/steam_27397970/registry_conditions.cpp"
+REGISTRY_INPUTS = [REGISTRY_SOURCE, "include/duel_activation.h"]
+# Table type -> (first row RVA, total rows, first searchable index).
+REGISTRY_TABLES = {
+    0: (0x132C620, 4982, 4),
+    1: (0x12A9A50, 5383, 0),
+    3: (0x1259940, 6832, 0),  # primary only
+}
+# Name -> (table type, row index, entry RVA, complete body length).
+REGISTRY_CHECKS = {
+    "event32SamePlayer":      (0,  199, 0xDBC050, 31),
+    "positionAtMostFour":     (3, 2955, 0xDFE7C0, 11),
+    "event22MainPosition":    (1, 3325, 0xDF9930, 28),
+    "event12OpponentFlags":   (0,  130, 0xDB9A20, 58),
+    "event27OpposingPlayers": (0,  739, 0x737720, 59),
+}
+
+
+def registry_manifest() -> list[dict]:
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": REGISTRY_POLICY},
+         "rebuilt": {"export": name, "boundary": REGISTRY_POLICY}}
+        for name, (_, _, rva, size) in REGISTRY_CHECKS.items()
+    ]
+
+
+def registry_entries(image: Image):
+    """Resolve the single +24 owner and exclude aliases across all relocation sites."""
+    tables = {}
+    for kind, (rva, count, first) in REGISTRY_TABLES.items():
+        table = image.base + rva
+        offset = image.offset(table, count * 48)
+        require(not any(s["exec"] and s["va"] <= table < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable registry")
+        keys = [image.unpack("H", offset + 48 * i)[0] for i in range(count)]
+        require(keys[first:] == sorted(keys[first:]), "Unsorted registry")
+        tables[kind] = table, keys, first
+    owners, occupied = {}, {}
+    for name, (kind, index, rva, size) in REGISTRY_CHECKS.items():
+        table, keys, first = tables[kind]
+        require(first <= index < len(keys) and keys.count(keys[index]) == 1, "Missing or ambiguous key")
+        start = image.base + rva
+        image.offset(start, size, executable=True)
+        for block in range(start, start + size, 16):
+            require(block not in occupied, "Overlapping registry entries")
+            occupied[block] = start
+        owners[start] = table + 48 * index + 24
+    require(len(set(owners.values())) == len(REGISTRY_CHECKS), "Repeated registry owner")
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    found = {}
+    for site in sites:
+        pointer, = image.unpack("Q", image.offset(site, 8))
+        if (pointer & ~15) in occupied:
+            require(pointer in owners and site == owners[pointer], "Interior or aliased registry reference")
+            found[pointer] = site
+    require(found == owners, "Missing +24 registry owner")
+
+
+def check_registry_flow(code: bytes):
+    """Decode only observations from the five leaf predicates.
+
+    All memory reads use the RCX prefix. ModRM forms are restricted to
+    register operations or four proven fields. Calls, writes, SIB, stack
+    accesses, RIP references and arbitrary prefixes are unsupported.
+    """
+    require(0 < len(code) <= 59, "Unexpected registry body length")
+    edges = {}
+    pos = 0
+
+    def byte():
+        nonlocal pos
+        require(pos < len(code), "Short registry instruction")
+        value = code[pos]
+        pos += 1
+        return value
+
+    while pos < len(code):
+        start = pos
+        op = byte()
+        if op == 0xC3:
+            edges[start] = ()
+            continue
+        if op in (0x72, 0x73, 0x75):  # JB, JAE, JNE
+            delta = byte()
+            require(delta < 128, "Backward registry branch")
+            edges[start] = (pos, pos + delta)
+            continue
+        if op in (0xB8, 0xBA):  # MOV EAX/EDX, imm32
+            pos += 4
+        else:
+            prefix = op if op in (0x66, 0x41, 0x44) else 0
+            if prefix:
+                op = byte()
+            if op == 0x0F:
+                op = 0x0F00 + byte()
+            modrm = byte()
+            if prefix == 0x66:
+                if op == 0x83:
+                    require(modrm == 0x79 and byte() in (4, 6), "Expected position or event comparison")
+                    pos += 1
+                else:
+                    require(op == 0x3B and modrm == 0x41 and byte() == 2, "Expected player comparison")
+            elif op == 0x0FB7:
+                require(prefix in (0, 0x44) and modrm == 0x41 and byte() == 2, "Expected player load")
+            elif op == 0x8B and modrm < 0xC0:
+                require((prefix, modrm) in {(0, 0x41), (0, 0x49), (0, 0x51), (0x44, 0x41)}
+                        and byte() == 48, "Expected event data load")
+            elif op == 0x0FBA:
+                require((prefix, modrm) in {(0x41, 0xE0), (0, 0xE2)} and byte() < 32, "Invalid bit test")
+            elif op in (0x0F94, 0x0F96):
+                require(not prefix and modrm == 0xC0, "Expected AL result")
+            elif op == 0x81:
+                require(not prefix and modrm in (0xE1, 0xF9), "Unsupported immediate operation")
+                pos += 4
+            elif op in (0x83, 0xC1):
+                base = 0xE0 if op == 0x83 else 0xE8  # AND or SHR
+                require(not prefix and base <= modrm <= base + 2, "Unsupported mask or shift")
+                pos += 1
+            else:
+                require((prefix, op, modrm) in {
+                    (0, 0x33, 0xC0), (0, 0x2B, 0xD0), (0x41, 0x2B, 0xC0),
+                    (0, 0x8B, 0xCA), (0x41, 0x8B, 0xC8), (0, 0x3B, 0xCA),
+                    (0, 0x3B, 0xC8), (0x44, 0x3B, 0xC2),
+                }, "Unsupported registry register operation")
+        require(pos <= len(code), "Truncated registry immediate")
+        edges[start] = (pos,)
+
+    check_leaf_edges(edges)
+
+
+def registry_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_registry_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": REGISTRY_POLICY,
+            "entryAnchor": "pe-registry-condition" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def registry_originals(image: Image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    registry_entries(image)
+    return {name: registry_body(image, image.base + rva, size, original=True)
+            for name, (_, _, rva, size) in REGISTRY_CHECKS.items()}
+
+
+def compare_registry(originals: dict, output: Image, obj: bytes) -> list[dict]:
+    check_linked_predicates(output)
+    require(set(output.exports) == set(REGISTRY_CHECKS), "Wrong registry function set")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Expected one linked code section")
+    cursor = text[0]["va"]
+    bodies = read_predicate_object(obj, REGISTRY_CHECKS)
+    for name in sorted(output.exports, key=output.exports.get):
+        require(output.exports[name] == (cursor + 15) & ~15, "Unexpected linked registry layout")
+        cursor = output.exports[name] + REGISTRY_CHECKS[name][3]
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected registry extent")
+    results = []
+    for name, (_, _, _, size) in REGISTRY_CHECKS.items():
+        right = registry_body(output, output.exports[name], size, original=False)
         require(bodies[name].hex() == right["hex"], f"Object and linked bytes disagree for {name}")
         results.append(comparison_result(name, originals[name], right))
     return results
@@ -1064,9 +1250,15 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     # Prove original boundaries before running any compiler. Duplicate entries
     # cannot inflate a receipt's matched count/bytes.
     callbacks = None
-    if policy in (ACTIVATION_POLICY, POSITION_POLICY):
+    callbacks_by_policy = {
+        ACTIVATION_POLICY: (activation_originals, compare_activation),
+        POSITION_POLICY: (position_originals, compare_positions),
+        REGISTRY_POLICY: (registry_originals, compare_registry),
+    }
+    if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
-        callbacks = position_originals(original) if policy == POSITION_POLICY else activation_originals(original)
+        inspect, compare = callbacks_by_policy[policy]
+        callbacks = inspect(original)
     originals, names = set(), set()
     for function in recipe["functions"]:
         body = callbacks[function["name"]] if callbacks is not None else original.function(function["original"])
@@ -1143,7 +1335,6 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         require(len(objects) == 1, "Expected one callback object")
         obj = Path(objects[0]["path"]).read_bytes()
         require(sha(obj) == objects[0]["sha256"], "Callback compiler object changed")
-        compare = compare_positions if policy == POSITION_POLICY else compare_activation
         results = compare(callbacks, rebuilt, obj)
     rebuilt_id = identity(output)
     if rebuilt_id["sha256"] != sha(rebuilt.data) or identity(Path(__file__)) != base_receipt["matchingGate"]:

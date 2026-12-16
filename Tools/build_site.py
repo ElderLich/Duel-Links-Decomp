@@ -126,6 +126,7 @@ MATCH_FAMILIES = {
     "leaf-return-u32": "Exported query",
     "activation-pair-x64-v1": "Activation check",
     "position-table-x64-v1": "Position check",
+    "registry-condition-x64-v1": "Registry condition",
 }
 
 
