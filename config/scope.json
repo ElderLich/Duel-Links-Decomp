@@ -984,6 +984,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:signedThresholdSix",
+      "name": "signedThresholdSix",
+      "target": "steam-27397970",
+      "original_rva": "0x93a8d0",
+      "body_bytes": 11,
+      "body_sha256": "b1cbf0513aabc0e2c6dd3ba630c852eb2ccdf87554c70adc29c4bb0da953836a",
+      "boundary": "position-score-x64-v1",
+      "source": "Source/steam_27397970/position_score.cpp",
+      "recipe": "config/recipes/steam_27397970_position_score.local.json",
+      "recipe_template": "config/recipes/steam_27397970_position_score.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "6a6fb64132abbfbba5b12f8d0bca9d184e8b5188df7cc447ec7aaccfd56f924f",
+        "recorded_at": "2026-12-16T18:42:41.119146Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
