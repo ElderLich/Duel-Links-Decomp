@@ -804,6 +804,46 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:matchingCard",
+      "name": "matchingCard",
+      "target": "steam-27397970",
+      "original_rva": "0x756610",
+      "body_bytes": 21,
+      "body_sha256": "a5416a86e491697eb7576b542a31ca428903ef34d061fe8259e135c6e4323220",
+      "boundary": "selection-key-x64-v1",
+      "source": "Source/steam_27397970/selection_keys.cpp",
+      "recipe": "config/recipes/steam_27397970_selection_keys.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection_keys.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "5aa4804998bee99ec765101c60945398e682ea3fc3c63d995a3f4b55e23c3493",
+        "recorded_at": "2026-12-16T15:53:25.811136Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:packedSelectionKey",
+      "name": "packedSelectionKey",
+      "target": "steam-27397970",
+      "original_rva": "0x7697d0",
+      "body_bytes": 33,
+      "body_sha256": "77e836614e76c5d089bf00118bac903f970e6e42db02e26b8df0251f727b8fce",
+      "boundary": "selection-key-x64-v1",
+      "source": "Source/steam_27397970/selection_keys.cpp",
+      "recipe": "config/recipes/steam_27397970_selection_keys.local.json",
+      "recipe_template": "config/recipes/steam_27397970_selection_keys.example.json",
+      "first_recorded_date": "2026-12-16",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "5aa4804998bee99ec765101c60945398e682ea3fc3c63d995a3f4b55e23c3493",
+        "recorded_at": "2026-12-16T15:53:25.811136Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
