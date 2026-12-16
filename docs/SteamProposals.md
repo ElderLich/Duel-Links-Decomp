@@ -1,8 +1,10 @@
-# Steam export proposals
+# Steam 26718015 export proposals
 
-These examples are outside the enrolled scope. The pinned target is `steam-current`. The pinned MSVC toolchain compiled the sources with the closed x64 build profile. Its revision control passed and an intentionally changed revision failed at byte index 1.
+These proposals use the November Steam build **26718015**, stored under the historical key `steam-current` in [targets.json](../config/targets.json). They remain outside the enrolled scope and earn no credit on the December build 27397970.
 
-| Export | Steam RVA | Observation |
+The pinned MSVC toolchain compiled the sources with the closed x64 build profile. Its revision control passed and an intentionally changed revision failed at byte index 1.
+
+| Export | Steam 26718015 RVA | Observation |
 | --- | --- | --- |
 | `DLL_SetDbgPrint` | `0x7f20` | Returns immediately. All three instruction bytes equal the optimized candidate’s body. The approved matcher cannot certify this instruction. |
 | `DLL_DuelSkillSetDueltainMeter` | `0x63c0` | Stores the larger of zero and the signed input. The first difference is at byte index 9. |
@@ -17,7 +19,7 @@ The two meter functions reference the same storage within each image. The compil
 From the repository root, with the original target configured and a locally compiled DLL containing the proposed export, run
 
 ```powershell
-python Tools/Matching/probe_empty_export.py path/to/local-build.dll
+python Tools/Matching/probe_empty_export.py path/to/local-build.dll --target steam-current
 python -m unittest discover -s Tools/Matching -p 'test_probe_empty_export.py' -v
 ```
 
