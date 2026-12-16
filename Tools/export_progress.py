@@ -22,7 +22,7 @@ LABELS = {
 }
 STEAM_CALLBACKS = {
     integrate.ACTIVATION, integrate.POSITION, integrate.REGISTRY, integrate.SELECTION,
-    integrate.CONTEXT, integrate.SELECTION_KEY, integrate.CHAIN, integrate.COLUMN,
+    integrate.CONTEXT, integrate.SELECTION_KEY, integrate.CHAIN, integrate.COLUMN, integrate.FIELD_ID,
 }
 BOUNDARIES = {integrate.LEAF, *STEAM_CALLBACKS}
 

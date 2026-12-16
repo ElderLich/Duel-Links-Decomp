@@ -351,6 +351,12 @@ def recipe_policy(recipe: dict) -> str:
                     or recipe.get("inputs") != [source] or type(functions[0]["original"]["size"]) is not int):
                 raise GateError("Expected the reviewed single predicate for Steam 27397970")
             return policy
+    if FIELD_ID_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
+                or recipe.get("inputs") != [FIELD_ID_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete field ID pair for Steam 27397970")
+        return FIELD_ID_POLICY
     if SELECTION_KEY_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != selection_key_manifest()
                 or recipe.get("inputs") != SELECTION_KEY_INPUTS
@@ -1991,6 +1997,178 @@ def compare_column(originals, output, obj):
     return compare_singleton(originals, output, obj, COLUMN_UNIT, COLUMN_POLICY, check_column_flow)
 
 
+# Two comparisons of the full 32-bit field lookup result.
+FIELD_ID_POLICY = "field-id-x64-v1"
+FIELD_ID_SOURCE = "Source/steam_27397970/field_ids.cpp"
+# Entry, size, wrapper, skill row, pointer offset, RDX load and visit.
+FIELD_IDS = {
+    "either5094Or5097": (0x1E4100, 25, 0x1E4120, 423, 0, 0x1E41AA, 0x1E41B9),
+    "equals7581": (0x215960, 12, 0x215970, 413, 24, 0x215A58, 0x215A76),
+}
+FIELD_ID_TABLE = (0x115C2E0, 2201, "be6b5a95ea6525d28e92dc855437e166d71d81255b1a2e5b813f642616b212bc")
+FIELD_ID_CALLERS = {
+    0x1E4120: ((181,), "8aa1bad493f143e514934e68f62105959c01646005e8914acd962a06a5bfba49"),
+    0x215970: ((185, 204, 247), "d8283b74c8ef85f0cd0e0a095bd469fd970f22cb6b9d4bebf7fb7b006468ae19"),
+    0x2B2670: ((778,), "0be4e96d5fd4e4b95bef32c5d251e6ccbe95246039fe410990671c0eb74dfd46"),
+    0x246000: ((2334,), "68e3f72161d304e0790560d4af5b6a8233c4f52fc78bfd66c608f8f6b3759293"),
+    0x245EC0: ((298,), "b973b21c6f3d27b7573e746a4f37171d64d59db6b564b203da0050b8d74ac0f6"),
+    0xD390: ((644,), "958ca2a10253ad2c8e6d6c4d76455da49b016ba4a2daf3c0a2d90ee9aae72b63"),
+    0xCEB0: ((138,), "ff24de0f5940e4aef6246c93211890bf9193b12201579c75861f286d141365af"),
+    0xCF40: ((167,), "ca53fc091f57c2777fb1b94f0225d28a72654516e882610f072ebacfda09eb4f"),
+    0xCBB0: ((488,), "d6c0e37a9bebff49f66e7fbcf017889b102cabc4c29b161dc104dfed2bf88b12"),
+    0x4D440: ((37, 764, 95, 112, 515), "dbef6e4f7b29901378ce9e8885f075752c866ca30881395488fa88700789abcc"),
+    0xB3B0: ((28, 1808, 2479), "ec58c02d6a9c803da5f9a92145bc7ed32cea0050ebb23097e7b2b374b3cf1a52"),
+}
+# Other dependencies have no unwind entry. These original-only hashes
+# include the secondary skill selector's two-level switch data.
+FIELD_ID_REFERENCES = {
+    0x2474E0: (224, "06c3052b0cf1e57cebe53fbb0031de7187bf528af6f975acf22b54e39629b1b7"),
+    0x245FF0: (8, "e45240ad725da1cc91bc39da63ab3b4e69ab3ae714dadf9e05bb336e43b41d2f"),
+    0xC900: (216, "7f27532f41406038420016525fbc3621b36191e411b002548acf8a5cd664b6b4"),
+    0xC9D8: (243, "d25d6a3f8eeef2fe1042facefb63303bcbc093c6fde4626f6f78f1645f2cc77c"),
+    0x2FE060: (173, "b3c15c067387787403b29ecf4fc97043abca16b742592eca7ebdc9737db66ce5"),
+}
+# Lookup, capture of EAX, substitution test, alternate call and direct predicate.
+FIELD_ID_VISITS = (
+    (0x2B26BA, 0x2B26BF, 0x2B26F9, 0x2B2702, 0x2B2708),
+    (0x2B2716, 0x2B271B, 0x2B2756, 0x2B2760, 0x2B2764),
+    (0x2B2774, 0x2B2779, 0x2B27B7, 0x2B27C3, 0x2B27C7),
+    (0x2B27D7, 0x2B27DC, 0x2B281A, 0x2B2826, 0x2B282A),
+    (0x2B283A, 0x2B283F, 0x2B287D, 0x2B2889, 0x2B288D),
+    (0x2B289D, 0x2B28A2, 0x2B28E0, 0x2B28EC, 0x2B28F0),
+    (0x2B2900, 0x2B294F, 0x2B293F, 0x2B294B, 0x2B2951),
+)
+
+
+def field_id_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": FIELD_ID_POLICY},
+         "rebuilt": {"export": name, "boundary": FIELD_ID_POLICY}}
+        for name, (rva, size, *_) in FIELD_IDS.items()
+    ]
+
+
+def field_id_visits(image):
+    """Both supplied predicates survive the visitor's optional replacement lookup."""
+    require(read_instruction(image, 0x2B2697, "3B") == (0x4C, 0x8B, 0xFA) and
+            read_instruction(image, 0x2B26A1, "3B") == (0x48, 0x8B, 0xF0), "Expected R15 and RSI saves")
+    require_call(image, 0x2B269C, 0x2474E0)
+    # Ten early comparisons and the final conditional move all miss.
+    for site in (*range(0x2474E0, 0x2475A8, 20), 0x2475AA):
+        rex, op, mode, delta = read_instruction(image, site, "3Bi")
+        require((rex, op, mode) == (0x48, 0x8D, 0x15 if site == 0x2475AA else 0x05) and
+                all(site + 7 + delta != unit[0] for unit in FIELD_IDS.values()), "Field predicate substituted")
+    op, delta = read_instruction(image, 0x245FF3, "Bi")
+    require(op == 0xE9 and 0x245FF8 + delta == 0x246000, "Wrong field lookup")
+    require_call(image, 0x246025, 0x245EC0)
+    for i, (lookup, move, test, alternate, direct) in enumerate(FIELD_ID_VISITS):
+        require_call(image, lookup, 0x245FF0)
+        # Position zero briefly holds the value in EDX. Position six keeps
+        # it in EAX through the branch. All other paths save ECX immediately.
+        require(read_instruction(image, move, "2B") == (0x8B, 0xD0 if i == 0 else 0xC8), "Field result width")
+        if i == 0:
+            require(read_instruction(image, direct - 2, "2B") == (0x8B, 0xCA), "First field result")
+        rex, op, mode, branch, jump = read_instruction(image, test, "4Bb")
+        require((rex, op, mode, branch) == (0x48, 0x85, 0xF6, 0x74) and
+                test + 5 + jump == (direct - 2 if i in (0, 6) else direct), "Wrong field fork")
+        require(read_instruction(image, alternate, "2B") == (0xFF, 0xD6) and
+                read_instruction(image, direct, "3B") == (0x41, 0xFF, 0xD7) and
+                read_instruction(image, direct + 3, "2B") == (0x85, 0xC0), "Field callback or return width")
+
+
+def field_id_entries(image):
+    verify_witnesses(image, FIELD_ID_CALLERS)
+    for rva, (n, digest) in FIELD_ID_REFERENCES.items():
+        start = image.base + rva
+        require(sha(image.span(image.offset(start, n, executable=True), n)) == digest,
+                "Changed field lookup dependency")
+        require(not any(a < start + n and start < a + w for a, w in image.unwind.items()),
+                "Unrecognized field lookup extent")
+    table, count, digest = FIELD_ID_TABLE
+    start = image.base + table
+    n = 32 * count
+    require(not any(s["exec"] and s["va"] <= start < s["va"] + s["file_size"] for s in image.sections),
+            "Executable skill table")
+    raw = image.span(image.offset(start, n), n)
+    require(sha(raw) == digest, "Changed skill table")
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    slots = set()
+    for i, (value,) in enumerate(struct.iter_unpack("<Q", raw)):
+        if value:
+            image.offset(value, 1, executable=True)
+            slots.add(start + 8 * i)
+    require(slots == {site for site in sites if start <= site < start + n}, "Skill pointer relocations")
+    # Six event calls use +24. The activation tail uses +0. The secondary
+    # tail has a separate eligibility filter before it can load that slot.
+    for load in (0xD3F4, 0xD451, 0xD4B0, 0xD50F, 0xD56E, 0xD5CE, 0xCEF9, 0xCF9A):
+        require(read_instruction(image, load + 4, "I") == (table + (24 if load >= 0xD390 else 0),),
+                "Wrong skill column")
+    for call, target in ((0xCEBC, 0x2FE060), (0xCF12, 0x4D440), (0xCF8A, 0xCBB0),
+                         (0xCBC7, 0xC900), (0xCFB5, 0x4D440)):
+        require_call(image, call, target)
+    for entry, size, wrapper, index, field, load, call in FIELD_IDS.values():
+        require(0 <= index < count and field in (0, 24) and wrapper == (entry + size + 15) & ~15,
+                "Invalid field callback layout")
+        end = wrapper + sum(FIELD_ID_CALLERS[wrapper][0])
+        singleton_owner(image, entry, (end + 15) & ~15, wrapper, table + 32 * index + field)
+        rex, op, mode, delta = read_instruction(image, load, "3Bi")
+        require((rex, op, mode) == (0x48, 0x8D, 0x15) and load + 7 + delta == entry, "Wrong RDX predicate")
+        require_call(image, call, 0x2B2670)
+    field_id_visits(image)
+
+
+def check_field_id_flow(code):
+    if len(code) == 12:
+        check_chain_flow(code)
+        return
+    require(len(code) == 25, "Unexpected field predicate size")
+    for pos in (0, 8):
+        cmp_op, _, je, jump = struct.unpack_from("<HIBb", code, pos)
+        require(cmp_op == 0xF981 and je == 0x74 and pos + 8 + jump == 19,
+                "Expected full ECX comparison and local success branch")
+    clear, early, move, value, ret = struct.unpack_from("<HBBIB", code, 16)
+    require(clear == 0xC033 and early == ret == 0xC3 and move == 0xB8 and value == 1,
+            "Expected zero and one returns")
+
+
+def field_id_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_field_id_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": FIELD_ID_POLICY,
+            "entryAnchor": "pe-field-id" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def field_id_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    field_id_entries(image)
+    return {name: field_id_body(image, image.base + rva, size, original=True)
+            for name, (rva, size, *_) in FIELD_IDS.items()}
+
+
+def compare_field_ids(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(FIELD_IDS), "Wrong field predicate exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected field code sections")
+    bodies = read_predicate_object(obj, FIELD_IDS)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Field predicate layout")
+        size = FIELD_IDS[name][1]
+        right = field_id_body(output, start, size, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked field predicates disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected field code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in FIELD_IDS]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -2286,6 +2464,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SELECTION_KEY_POLICY: (selection_key_originals, compare_selection_keys),
         CHAIN_POLICY: (chain_originals, compare_chain),
         COLUMN_POLICY: (column_originals, compare_column),
+        FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
     }
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
