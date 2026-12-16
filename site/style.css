@@ -439,6 +439,12 @@ body:before {
 .ledger-section .platform-context { padding-block:21px; font:500 .9375rem/1.55 var(--mono); color:#d5e6f9; flex-wrap:wrap; gap:8px }
 .ledger-section .platform-context>span { max-width:none; text-align:left }
 .ledger-section .platform-context>span:first-child { color:#84edff }
+.unit-filter select { color:#e7f7ff; background:#07172c; border:1px solid #466a91; min-height:44px; padding:7px 12px; font:500 1rem/1.45 var(--sans); cursor:pointer }
+.unit-filter select:focus-visible { outline:2px solid var(--cyan); outline-offset:3px }
+@media (max-width:680px) {
+  .ledger-section .platform-context { align-items:flex-start; flex-direction:column }
+  .unit-filter,.unit-filter select { width:100% }
+}
 .ledger-section .unit-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start }
 .ledger-section .unit { margin:0; padding:23px; border:1px solid #325271; background:linear-gradient(120deg,#102440,#0b192c); min-width:0 }
 .ledger-section .unit:hover,.ledger-section .unit:focus-within { border-color:#609ac7 }

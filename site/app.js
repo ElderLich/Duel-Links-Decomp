@@ -94,16 +94,23 @@
     const ids = new Set(targets.map((target) => target.id));
     const units = progress.units.filter((unit) => ids.has(unit.target));
     const query = $("unit-search").value.trim().toLowerCase();
-    const shown = units.filter((unit) => `${unit.name} ${unit.source.path} ${unit.target} ${unit.original_rva} ${unit.boundary}`.toLowerCase().includes(query));
+    const family = $("unit-family").value;
+    const shown = units.filter(unit => (!family || unit.boundary === family) &&
+      [unit.name, unit.source.path, unit.target, unit.original_rva, unit.boundary, matchFamilies[unit.boundary]]
+        .some(value => value.toLowerCase().includes(query)));
+    const filtering = units.length > 0 && (query || family);
+    const bytes = list => list.reduce((sum, unit) => sum + unit.body_bytes, 0);
     $("platform-panel").setAttribute("aria-labelledby", `${platform}-tab`);
     $("platform-title").textContent = platform === "steam" ? "Steam / 27397970" : "China / ARM64";
-    $("platform-status").textContent = (query ? `${count(shown.length)} of ` : "") + `${count(units.length)} verified ${units.length === 1 ? "function" : "functions"} · ${count(units.reduce((sum, unit) => sum + unit.body_bytes, 0))} matched bytes`;
+    $("platform-status").textContent = filtering
+      ? `${count(shown.length)} of ${count(units.length)} functions · ${count(bytes(shown))} of ${count(bytes(units))} bytes`
+      : `${count(units.length)} verified ${units.length === 1 ? "function" : "functions"} · ${count(bytes(units))} matched bytes`;
     $("unit-list").replaceChildren(...shown.map(renderUnit));
     if (!shown.length) {
       const empty = element("div", "empty-state");
       const glyph = element("span", "empty-glyph", "◇");
       glyph.setAttribute("aria-hidden", "true");
-      empty.append(glyph, element("h3", "", query && units.length ? "No matching function" : "The next match is still ahead."), element("p", "", query && units.length ? "Try a function name, source file or address." : "This target has no compiled function match yet. CN bindings and shared contracts are research anchors; they do not count as reconstructed code."));
+      empty.append(glyph, element("h3", "", filtering ? "No matching function" : "The next match is still ahead."), element("p", "", filtering ? "Change the function type or try another name, source file or address." : "This target has no compiled function match yet. CN bindings and shared contracts are research anchors; they do not count as reconstructed code."));
       $("unit-list").append(empty);
     }
     $("target-list").replaceChildren(...targets.map((target) => {
@@ -155,6 +162,7 @@
     renderLedger();
   });
   $("unit-search")?.addEventListener("input", renderLedger);
+  $("unit-family")?.addEventListener("change", renderLedger);
 
   function publicTable(caption, headings, rows, ids = []) {
     const table = element("table", "report-table");

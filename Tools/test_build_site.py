@@ -87,7 +87,7 @@ class Node {
   replaceChildren(...nodes){this.children=[]; this.append(...nodes); if(this.tagName==="SELECT"&&nodes[0]) this.value=nodes[0].value;}
   setAttribute(key,value){this.attrs[key]=String(value);}
   getAttribute(key){return this.attrs[key] ?? null;}
-  addEventListener(){} focus(){} select(){} scrollIntoView(){}
+  addEventListener(name, fn){this["on"+name]=fn;} focus(){} select(){} scrollIntoView(){}
   querySelectorAll(){return [];}
   querySelector(){return null;}
   closest(){return new Node("details");}
@@ -121,6 +121,11 @@ context.window=context; context.addEventListener=()=>{};
 vm.createContext(context);
 try{vm.runInContext(input.code,context,{filename:"app.js",timeout:3000});}catch(error){failures.push(String(error.stack||error));}
 setTimeout(()=>{
+  if(input.filter) {
+    const family=ids.get("unit-family"), search=ids.get("unit-search");
+    family.value=input.filter; family.onchange();
+    search.value=input.query; search.oninput();
+  }
   const visible={};for(const [id,node] of ids) visible[id]={text:node.textContent,children:node.children.length};
   process.stdout.write(JSON.stringify({failures,requests,visible,state:html.dataset}));
 },25);
@@ -172,7 +177,7 @@ class SiteTests(unittest.TestCase):
 
     def test_page_widgets_and_accessible_references_are_complete(self):
         groups = {
-            "progress/matches/": {"unit-search", "platform-panel", "platform-title", "platform-status", "unit-list", "target-list", "steam-tab", "cn-tab"},
+            "progress/matches/": {"unit-search", "unit-family", "platform-panel", "platform-title", "platform-status", "unit-list", "target-list", "steam-tab", "cn-tab"},
             "progress/history/": {"trend-bytes-chart", "trend-functions-chart", "daily-model-chart", "trend-note", "history-table"},
             "progress/scope/": {"scope-target", "scope-map", "scope-map-note", "scope-table"},
             "progress/contributors/": {"contributor-list", "model-list", "attribution-note"},
@@ -295,6 +300,26 @@ class SiteTests(unittest.TestCase):
             self.builder.build(root)
             self.assertNotEqual(original, (root / "site/progress/matches/index.html").read_text(encoding="utf-8"))
             self.builder.build(root, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the runtime contract checks")
+    def test_filtered_ledger_counts_only_visible_bytes(self):
+        page = self.pages["site/progress/matches/index.html"]
+        code = (ROOT / "site/app.js").read_text(encoding="utf-8")
+        units = json.loads(page.scripts["initial-progress"])["units"]
+        for family, label in self.builder.MATCH_FAMILIES.items():
+            for query in (label.upper(), "not-a-match"):
+                request = dict(nodes=page.nodes, scripts=page.scripts, code=code, data={},
+                               url="https://example.test/progress/matches/", prefix="/",
+                               filter=family, query=query, failFetch=True)
+                result = subprocess.run(["node", "-e", DOM_RUNNER], input=json.dumps(request), text=True,
+                                        capture_output=True, timeout=10, encoding="utf-8", check=True)
+                outcome = json.loads(result.stdout)
+                self.assertEqual([], outcome["failures"])
+                shown = [u for u in units if u["boundary"] == family and query == label.upper()]
+                self.assertEqual(f'{len(shown)} of {len(units)} functions · '
+                                 f'{sum(u["body_bytes"] for u in shown)} of '
+                                 f'{sum(u["body_bytes"] for u in units)} bytes',
+                                 outcome["visible"]["platform-status"]["text"])
 
     def test_inconsistent_counts_and_invented_engine_percentage_cannot_render(self):
         with tempfile.TemporaryDirectory() as directory:
