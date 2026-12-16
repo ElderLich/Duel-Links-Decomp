@@ -79,6 +79,20 @@
         "steam-27397970:selectionBitThree",
         "steam-27397970:selectionBitTwo"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "ElderLich approved these six activation checks. OpenAI Codex assisted with reconstruction and verification under the recorded project label 6.3 Astra.",
+      "receipt_sha256": "a3d89106dfdeca9b1677e0a5332540e92e37a5d6814c843e7ccef100a434f344",
+      "units": [
+        "steam-27397970:event41SameCard",
+        "steam-27397970:eventSixWithoutOther",
+        "steam-27397970:eventTwoWithoutOther",
+        "steam-27397970:positionTwo",
+        "steam-27397970:word32Count",
+        "steam-27397970:word40Present"
+      ]
     }
   ]
 }
