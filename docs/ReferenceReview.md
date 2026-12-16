@@ -14,7 +14,7 @@ In November the Duel Links matcher accepted only complete, address-independent c
 
 The [Fallout 3 report](https://f3decomp.com/how) records the close of contributions on November 21 and links to the [published source](https://github.com/momusdigital/f3_decomp). The [Fallout 4 checklist](https://f4decomp.com/standards) also informed our [source standards](https://elderlich.github.io/Duel-Links-Decomp/standards/).
 
-On Steam 27397970 the pinned MSVC 14.44.35229 toolchain matched three constant queries plus [15 activation callbacks](ActivationPredicates.md) and [three position checks](PositionPredicates.md). The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **21 functions and 452 bytes**. The November build remains a separate regression check.
+On Steam 27397970 the pinned MSVC 14.44.35229 toolchain matched three constant queries plus [15 activation callbacks](ActivationPredicates.md) and [three position checks](PositionPredicates.md). Those first 21 matches covered 452 bytes. See the [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the latest verified totals. The November build remains a separate regression check.
 
 | Observed mechanism | Duel Links implementation |
 | --- | --- |

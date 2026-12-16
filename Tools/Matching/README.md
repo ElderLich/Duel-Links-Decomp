@@ -26,7 +26,7 @@ Private receipts record the source and header hashes, tool identities, commands,
 
 ## Recipes and limits
 
-Copy each of the ten [recipe templates](../../config/recipes/) from `*.example.json` to `*.local.json`. Replace the placeholder paths for the compiler, linker and `toolchainFiles` with local paths. Keep the pinned SHA-256 values. The November templates contain older example directory names. The gate checks file hashes and rejects missing or changed tools. The exact original compiler and flags remain uncertain.
+Copy each of the [recipe templates](../../config/recipes/) from `*.example.json` to `*.local.json`. Replace the placeholder paths for the compiler, linker and `toolchainFiles` with local paths. Keep the pinned SHA-256 values. The November templates contain older example directory names. The gate checks file hashes and rejects missing or changed tools. The exact original compiler and flags remain uncertain.
 
 Each recipe declares:
 

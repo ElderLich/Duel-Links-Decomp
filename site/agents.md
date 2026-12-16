@@ -38,7 +38,7 @@ The status command reads the public ledger, target digest, IDA inventory, integr
 
 Use your own authorized copy of the exact target. Read [the build guide](https://github.com/ElderLich/Duel-Links-Decomp/blob/main/Tools/Matching/README.md), `config/targets.json` and `config/recipes/`. The current Steam target is `steam-27397970`. The legacy key `steam-current` selects a regression binary. Never overwrite an older target to accommodate an update.
 
-Use Windows x64 and the specified MSVC 14.44.35229 tools for the native recipes. Configure the ten ignored `.local.json` files from their `.example.json` templates. Change installation paths only. Confirm compiler, linker and backend digests. Preserve inputs, flags, headers, include order and environment restrictions. The original developer toolchain remains under investigation.
+Use Windows x64 and the specified MSVC 14.44.35229 tools for the native recipes. Configure an ignored `.local.json` file for each `.example.json` template. Change installation paths only. Confirm compiler, linker and backend digests. Preserve inputs, flags, headers, include order and environment restrictions. The original developer toolchain remains under investigation.
 
 ```powershell
 python Tools/Matching/build_and_match.py verify-targets
