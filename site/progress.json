@@ -7,8 +7,8 @@
     "branch": "main"
   },
   "summary": {
-    "verified_functions": 21,
-    "matched_body_bytes": 440,
+    "verified_functions": 18,
+    "matched_body_bytes": 422,
     "engine_total_functions": null,
     "engine_total_bytes": null,
     "completion_percent": null,
@@ -25,26 +25,6 @@
       "sha256": "b3a348dbf1e2be1bbbd243bbf1dcf4287abf611688c831e86a5bbf75ca501621",
       "image_bytes": 23213296,
       "toolchain_note": "Android ARM64. Exact compiler and link recipe unresolved."
-    },
-    {
-      "id": "steam-current",
-      "label": "Steam / 26718015",
-      "platform": "steam",
-      "format": "pe",
-      "architecture": "amd64",
-      "sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
-      "image_bytes": 22406656,
-      "toolchain_note": "MSVC 14.44 bootstrap; original compiler flags unresolved."
-    },
-    {
-      "id": "steam-previous",
-      "label": "Steam / previous",
-      "platform": "steam",
-      "format": "pe",
-      "architecture": "amd64",
-      "sha256": "c42d35d34ceb543b159c9b8c3d4e9a55243a5898d75a09efc0bf7d73b3cb5b26",
-      "image_bytes": 22266880,
-      "toolchain_note": "Historical target. Addresses and matches are version-specific."
     },
     {
       "id": "steam-27397970",
@@ -81,7 +61,7 @@
           "sha256": "ec6172718f5569a27dbdd46cb61d72a489c7daa68bc89ccfb8da0cd62c664ab3"
         }
       ],
-      "receipt_sha256": "0270db514bad639dd46c787614864ebbc768e503cef6ddb50686ba1cc346eb0e",
+      "receipt_sha256": "f0a9aed0c4584389616cd4170de7b813c59c9e16a46c40965516e000ca965cb6",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "fbde0311cd3a28b8494561ecacc94c710f6fa71a977ac6e50dd6b6ab0b0d246e"
     },
@@ -104,7 +84,7 @@
           "sha256": "8394aff91a029caefa3658dd9883d69188bfe493c668c4765463274e7919e8e5"
         }
       ],
-      "receipt_sha256": "fb7663c8c24ddf9d7683e209abb0098ae4766a5a16d3fc925d86bc272e1cf0b0",
+      "receipt_sha256": "4041058b4b3a172e7a6ab8d73a5a9512c04adec847ea461f0d531ce1ee5cb67f",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "3040d362430b82a6ea75877d69bb08545a34a0dfa0768f9c235333df563ffa05"
     },
@@ -127,7 +107,7 @@
           "sha256": "8394aff91a029caefa3658dd9883d69188bfe493c668c4765463274e7919e8e5"
         }
       ],
-      "receipt_sha256": "fb7663c8c24ddf9d7683e209abb0098ae4766a5a16d3fc925d86bc272e1cf0b0",
+      "receipt_sha256": "4041058b4b3a172e7a6ab8d73a5a9512c04adec847ea461f0d531ce1ee5cb67f",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "3040d362430b82a6ea75877d69bb08545a34a0dfa0768f9c235333df563ffa05"
     },
@@ -154,7 +134,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -181,7 +161,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -208,7 +188,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -235,7 +215,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -262,7 +242,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -289,7 +269,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -316,7 +296,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -343,7 +323,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -370,7 +350,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -397,7 +377,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -424,7 +404,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -451,7 +431,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -478,7 +458,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -505,7 +485,7 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
     },
@@ -532,82 +512,9 @@
           "sha256": "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
         }
       ],
-      "receipt_sha256": "49178a00c8233d1acedfa2c15c7f1449ffe42a30cbacb780ea36c3834418e21c",
+      "receipt_sha256": "abf58538982a5dfa5374b7bdf764dffff37cf650a6505aa6118d3bdd1dfa3a2a",
       "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
       "recipe_sha256": "80a68a32455c8ac5c1c68e0d31f2d62e6b4352fbf277b844db3f3b70a0b3d0ad"
-    },
-    {
-      "name": "DLL_GetRevision",
-      "target": "steam-current",
-      "status": "matched",
-      "body_bytes": 6,
-      "boundary": "leaf-return-u32",
-      "original_rva": "0x2060",
-      "body_sha256": "e0eb3a7561c4076d7bec30953d095dcf3fa0b2a68f8eb60961258e95e548a201",
-      "target_sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
-      "source": {
-        "path": "Source/revision.cpp",
-        "sha256": "0a36a897b0fa03c80577fc7685ca4a226dff5363f795685b96e373e6fc8e8950"
-      },
-      "inputs": [
-        {
-          "path": "Source/revision.cpp",
-          "sha256": "0a36a897b0fa03c80577fc7685ca4a226dff5363f795685b96e373e6fc8e8950"
-        },
-        {
-          "path": "include/duel_exports.h",
-          "sha256": "ec6172718f5569a27dbdd46cb61d72a489c7daa68bc89ccfb8da0cd62c664ab3"
-        }
-      ],
-      "receipt_sha256": "46493a349b48950b25e3698f14a045aea39922ef963a43bb1f7b012606304269",
-      "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
-      "recipe_sha256": "310cbb64e9c813030cbcdf2767e4c5692fad53ce5199e6a41956e05d325195a4"
-    },
-    {
-      "name": "DLL_DuelGetBackupSize",
-      "target": "steam-current",
-      "status": "matched",
-      "body_bytes": 6,
-      "boundary": "leaf-return-u32",
-      "original_rva": "0x4f70",
-      "body_sha256": "ef7aec72c36cec2dad9ae2e678899b0a16697372c40e57bb0f0f9df7b24b8901",
-      "target_sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
-      "source": {
-        "path": "Source/buffer_sizes.cpp",
-        "sha256": "8394aff91a029caefa3658dd9883d69188bfe493c668c4765463274e7919e8e5"
-      },
-      "inputs": [
-        {
-          "path": "Source/buffer_sizes.cpp",
-          "sha256": "8394aff91a029caefa3658dd9883d69188bfe493c668c4765463274e7919e8e5"
-        }
-      ],
-      "receipt_sha256": "ce2fe89e8146b4575fa051619fb1f2cb7cf1940fff8e99296156d34d5a3ddf6c",
-      "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
-      "recipe_sha256": "ce51c6f0095c14ba5da1c960e091240d1d1a54f8fc6bace2a624cc1ed879bf6f"
-    },
-    {
-      "name": "DLL_CardRareGetBufferSize",
-      "target": "steam-current",
-      "status": "matched",
-      "body_bytes": 6,
-      "boundary": "leaf-return-u32",
-      "original_rva": "0x5d90",
-      "body_sha256": "157950e51457f98e1c693180599aae14a966188c3e845be18366a7e62777935f",
-      "target_sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
-      "source": {
-        "path": "Source/buffer_sizes.cpp",
-        "sha256": "8394aff91a029caefa3658dd9883d69188bfe493c668c4765463274e7919e8e5"
-      },
-      "inputs": [
-        {
-          "path": "Source/buffer_sizes.cpp",
-          "sha256": "8394aff91a029caefa3658dd9883d69188bfe493c668c4765463274e7919e8e5"
-        }
-      ],
-      "receipt_sha256": "ce2fe89e8146b4575fa051619fb1f2cb7cf1940fff8e99296156d34d5a3ddf6c",
-      "gate_sha256": "0f8b53cc02afde2e776208b1d2c263ebeea92be71956eef70463b1e7fb762a16",
-      "recipe_sha256": "ce51c6f0095c14ba5da1c960e091240d1d1a54f8fc6bace2a624cc1ed879bf6f"
     }
   ],
   "references": {

@@ -225,10 +225,15 @@ class SiteTests(unittest.TestCase):
                 for damaged in ("\u00c2\u00b7", "\u00e2\u0153\u201c", "\u00e2\u2020", "\ufffd"):
                     self.assertNotIn(damaged, source, "UTF-8 text was decoded and encoded again incorrectly")
 
-    def test_progress_uses_separate_full_dll_inventories(self):
+    def test_progress_uses_only_current_full_dll_inventory(self):
         page = self.rendered["site/progress/index.html"]
         data = json.loads((ROOT / "site/progress.json").read_bytes())
-        for key in ("steam-27397970", "steam-current"):
+        for html in self.rendered.values():
+            self.assertNotIn("26718015", html)
+            self.assertNotIn("steam-current", html)
+            self.assertNotIn("steam-previous", html)
+        self.assertEqual({"steam-27397970"}, {u["target"] for u in data["units"]})
+        for key in ("steam-27397970",):
             inv = json.loads((ROOT / "site" / (key + "-inventory.json")).read_bytes())
             units = [u for u in data["units"] if u["target"] == key and u["status"] == "matched"]
             for field, done in (("functions", len(units)), ("body_bytes", sum(u["body_bytes"] for u in units))):
@@ -238,7 +243,7 @@ class SiteTests(unittest.TestCase):
             path = Path(directory)
             shutil.copytree(ROOT / "site", path / "site")
             inv["target_sha256"] = "0"*64
-            (path / "site/steam-current-inventory.json").write_text(json.dumps(inv))
+            (path / "site/steam-27397970-inventory.json").write_text(json.dumps(inv))
             with self.assertRaisesRegex(ValueError, "inventory"):
                 self.builder.render_pages(path)
 

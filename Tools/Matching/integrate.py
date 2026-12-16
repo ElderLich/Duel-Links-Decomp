@@ -107,6 +107,11 @@ def recipe_shape(recipe):
     return result
 
 
+def report_targets(config):
+    """Keep archived targets in every full regression run, outside current progress."""
+    return set(config) - {"steam-current", "steam-previous"} if "steam-27397970" in config else set(config)
+
+
 def check_ranges(units):
     ends = {}
     for unit in sorted(units, key=lambda u: (u["target"], int(u["original_rva"], 16))):

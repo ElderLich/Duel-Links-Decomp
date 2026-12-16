@@ -154,7 +154,10 @@ def integrated_units(root):
     """Map only validated integration evidence to the compact public match ledger."""
     accepted = integrate.validate_snapshot(root, read(root / "config/integration.json"))
     result = []
+    active = integrate.report_targets(read(root / "config/targets.json")["targets"])
     for unit in accepted["units"]:
+        if unit["target"] not in active:
+            continue
         inputs = [{"path": item["path"], "sha256": item["sha256"]} for item in unit["inputs"]]
         source = next(item for item in inputs if item["path"] == unit["source"])
         result.append(dict(name=unit["name"], target=unit["target"], status="matched",
@@ -172,7 +175,7 @@ def export(root: Path, repo_url: str):
     config = read(root / "config/targets.json")["targets"]
     targets = []
     for name, spec in config.items():
-        if name not in LABELS:
+        if name not in LABELS or name not in integrate.report_targets(config):
             continue
         label, platform, note = LABELS[name]
         if spec["format"] not in {"pe", "elf"} or spec["architecture"] not in {"amd64", "arm64"}:
@@ -268,7 +271,7 @@ def validate_checkout(data, root):
     """
     config = read(root / "config/targets.json")["targets"]
     public_ids = {item["id"] for item in data["targets"]}
-    if public_ids != set(config).intersection(LABELS):
+    if public_ids != integrate.report_targets(config).intersection(LABELS):
         raise ValueError("Public target inventory is stale")
     for target in data["targets"]:
         spec = config[target["id"]]

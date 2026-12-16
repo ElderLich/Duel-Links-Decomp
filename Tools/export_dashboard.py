@@ -33,16 +33,19 @@ def attribution(units, field):
 
 def build_dashboard(root, snapshot):
     integration.validate_snapshot(root, snapshot)
-    enrolled = integration.load_scope(root)
+    config = integration.read(root / "config/targets.json")["targets"]
+    active = integration.report_targets(config)
+    enrolled = [u for u in integration.load_scope(root)["units"] if u["target"] in active]
     units = [{"id": u["id"], "name": u["name"], "target": u["target"], "source": u["source"],
               "original_rva": u["original_rva"], "body_bytes": u["body_bytes"], "status": "integrated",
               "first_accepted_date": u["first_recorded_date"], "contributor": u["contributor"], "model": u["model"]}
-             for u in snapshot["units"]]
+             for u in snapshot["units"] if u["target"] in active]
     total_bytes = sum(u["body_bytes"] for u in units)
     targets = []
-    for name, target in sorted(integration.read(root / "config/targets.json")["targets"].items()):
+    for name in sorted(active):
+        target = config[name]
         own = [u for u in units if u["target"] == name]
-        scoped = [u for u in enrolled["units"] if u["target"] == name]
+        scoped = [u for u in enrolled if u["target"] == name]
         label, platform = LABELS.get(name, (name, target["architecture"]))
         targets.append({"id": name, "label": label, "platform": platform, "sha256": target["sha256"],
                         "enrolled_units": len(scoped), "enrolled_body_bytes": sum(u["body_bytes"] for u in scoped),
@@ -63,18 +66,18 @@ def build_dashboard(root, snapshot):
             "integration": {"id": snapshot["id"], "completed_at": snapshot["completed_at"], "status": "passed",
                             "verification": snapshot["verification"], "ci_verification": "consistency-only-no-native-binaries",
                             "snapshot_sha256": integration.digest(integration.canonical(snapshot))},
-            "scope": {"inventory_complete": False, "enrolled_units": len(enrolled["units"]),
-                      "enrolled_body_bytes": sum(u["body_bytes"] for u in enrolled["units"]),
+            "scope": {"inventory_complete": False, "enrolled_units": len(enrolled),
+                      "enrolled_body_bytes": sum(u["body_bytes"] for u in enrolled),
                       "integrated_units": len(units), "integrated_body_bytes": total_bytes,
-                      "pending_units": len(enrolled["units"]) - len(units),
-                      "pending_body_bytes": sum(u["body_bytes"] for u in enrolled["units"]) - total_bytes,
+                      "pending_units": len(enrolled) - len(units),
+                      "pending_body_bytes": sum(u["body_bytes"] for u in enrolled) - total_bytes,
                       "engine_total_units": None, "engine_total_body_bytes": None, "engine_completion_percent": None},
             "targets": targets, "units": units, "daily_trend": daily,
             "size_map": [{key: u[key] for key in ("id", "name", "target", "source", "body_bytes", "status")} for u in units],
             "contributors": attribution(units, "contributor"), "models": attribution(units, "model"),
             "milestones": [{"id": "full-enrolled-integration", "date": snapshot["completed_at"].split("T")[0],
-                            "label": "All enrolled units rebuilt and matched", "units": len(units), "body_bytes": total_bytes}],
-            "limitations": ["Full enrolled-scope success is not whole-engine completion; the native inventory denominator is unknown.",
+                            "label": "All current Steam matches verified", "units": len(units), "body_bytes": total_bytes}],
+            "limitations": ["Progress shows the active build. The separate IDA inventory provides estimates of function coverage.",
                             "CI validates committed source, recipe, toolchain pins and ledger consistency. It cannot independently match private native binaries.",
                             "First recorded dates retain their evidence basis: the initial pilot uses its historical publication day; later units use a fresh verified local enrollment timestamp. Rebuilds do not add progress again.",
                             "Contributor and model attribution are unknown where no historical evidence was recorded. Token, cost and visitor data are not collected."]}

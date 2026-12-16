@@ -14,8 +14,8 @@
 
 <!-- fragment:stats -->
 <section id="stats" class="section-shell counters" aria-label="Verified project progress">
-  <a href="{{ROOT}}progress/matches/"><span id="function-count">—</span><div>Verified function<span id="function-plural">s</span><small>Explore matches ↗</small></div></a>
-  <a href="{{ROOT}}progress/history/"><span id="byte-count">—</span><div>Matched bytes<small>View history ↗</small></div></a>
+  <a href="{{ROOT}}progress/matches/"><span id="function-count">—</span><div>Steam function<span id="function-plural">s</span><small>Explore matches ↗</small></div></a>
+  <a href="{{ROOT}}progress/history/"><span id="byte-count">—</span><div>Steam bytes<small>View history ↗</small></div></a>
   <a href="{{ROOT}}progress/scope/"><span id="target-count">—</span><div>Pinned builds<small>Steam &amp; CN ↗</small></div></a>
   <div class="run"><small>Last full build · UTC</small><time id="run-date"></time></div>
 </section>
@@ -67,9 +67,9 @@
     <li><div><span>01 / Identify</span></div><h3>Start with a card ID</h3><p>The activation table links CID 13238 to a function at <code>0x72b660</code>. We check the pointer and its relocation. Other cards can share that function.</p></li>
     <li><div><span>02 / Read</span></div><h3>What does the function do?</h3><p>It tests the event field. We call it <code>event8</code> and write <code>return context-&gt;event == 8;</code> in C++. Both names are inferred.</p></li>
     <li><div><span>03 / Compare</span></div><h3>Check all 11 bytes</h3><p>The original, compiler object and linked DLL must agree through every return. Changing the event to 9 fails at byte offset 6. The test catches even that one-byte difference.</p></li>
-    <li><div><span>04 / Integrate</span></div><h3>Rebuild every enrolled function</h3><p>All 15 callbacks must pass together with both builds’ constant queries. A failed rebuild blocks a new report. The <a href="{{ROOT}}progress/matches/">match ledger</a> links each entry to its source.</p></li>
+    <li><div><span>04 / Integrate</span></div><h3>Rebuild every enrolled function</h3><p>All 15 callbacks must pass together with the three constant queries. A failed rebuild blocks a new report. The <a href="{{ROOT}}progress/matches/">match ledger</a> links each entry to its source.</p></li>
   </ol>
-  <div class="guide-footer"><p>The same query verified on two builds earns one entry per build. A shared callback earns one entry per address on a given build, however many cards use it. A match proves that body only.</p><a class="text-link" href="{{ROOT}}standards/">Review the standards →</a></div>
+  <div class="guide-footer"><p>The dashboard counts matches for Steam 27397970. A shared callback earns one entry per address on a given build, however many cards use it. A match proves that body only.</p><a class="text-link" href="{{ROOT}}standards/">Review the standards →</a></div>
 </section>
 
 <!-- fragment:ledger -->

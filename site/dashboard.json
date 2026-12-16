@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T111545Z-ef7e56bca8014820a3a68cfe8b621cdb",
-    "completed_at": "2026-12-16T11:15:49.463267Z",
+    "id": "20261216T113520Z-4377fd61a1774bc0a1d503a573726dc3",
+    "completed_at": "2026-12-16T11:35:24.858296Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "e8c2b64d86821a9527f5a08a298b18d92729891f6ba662b4727f0fccae79857d"
+    "snapshot_sha256": "66989151af48976673ce0ade2ec8fa9fc6444710238fd7ee39f95cb613b11ac4"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 21,
-    "enrolled_body_bytes": 440,
-    "integrated_units": 21,
-    "integrated_body_bytes": 440,
+    "enrolled_units": 18,
+    "enrolled_body_bytes": 422,
+    "integrated_units": 18,
+    "integrated_body_bytes": 422,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -47,30 +47,6 @@
       "enrolled_body_bytes": 422,
       "integrated_units": 18,
       "integrated_body_bytes": 422,
-      "pending_units": 0,
-      "pending_body_bytes": 0
-    },
-    {
-      "id": "steam-current",
-      "label": "Steam / 26718015",
-      "platform": "steam",
-      "sha256": "66193d0d12f5fb5ef2fb9f5df1dfd6defae1432c9336ce6880e44190f7eb1ca7",
-      "enrolled_units": 3,
-      "enrolled_body_bytes": 18,
-      "integrated_units": 3,
-      "integrated_body_bytes": 18,
-      "pending_units": 0,
-      "pending_body_bytes": 0
-    },
-    {
-      "id": "steam-previous",
-      "label": "Steam / previous",
-      "platform": "steam",
-      "sha256": "c42d35d34ceb543b159c9b8c3d4e9a55243a5898d75a09efc0bf7d73b3cb5b26",
-      "enrolled_units": 0,
-      "enrolled_body_bytes": 0,
-      "integrated_units": 0,
-      "integrated_body_bytes": 0,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -291,58 +267,15 @@
       "first_accepted_date": "2026-12-16",
       "contributor": null,
       "model": null
-    },
-    {
-      "id": "steam-current:DLL_CardRareGetBufferSize",
-      "name": "DLL_CardRareGetBufferSize",
-      "target": "steam-current",
-      "source": "Source/buffer_sizes.cpp",
-      "original_rva": "0x5d90",
-      "body_bytes": 6,
-      "status": "integrated",
-      "first_accepted_date": "2026-11-17",
-      "contributor": null,
-      "model": null
-    },
-    {
-      "id": "steam-current:DLL_DuelGetBackupSize",
-      "name": "DLL_DuelGetBackupSize",
-      "target": "steam-current",
-      "source": "Source/buffer_sizes.cpp",
-      "original_rva": "0x4f70",
-      "body_bytes": 6,
-      "status": "integrated",
-      "first_accepted_date": "2026-11-17",
-      "contributor": null,
-      "model": null
-    },
-    {
-      "id": "steam-current:DLL_GetRevision",
-      "name": "DLL_GetRevision",
-      "target": "steam-current",
-      "source": "Source/revision.cpp",
-      "original_rva": "0x2060",
-      "body_bytes": 6,
-      "status": "integrated",
-      "first_accepted_date": "2026-11-17",
-      "contributor": null,
-      "model": null
     }
   ],
   "daily_trend": [
     {
-      "date": "2026-11-17",
-      "accepted_units": 3,
-      "accepted_body_bytes": 18,
-      "cumulative_units": 3,
-      "cumulative_body_bytes": 18
-    },
-    {
       "date": "2026-12-16",
       "accepted_units": 18,
       "accepted_body_bytes": 422,
-      "cumulative_units": 21,
-      "cumulative_body_bytes": 440
+      "cumulative_units": 18,
+      "cumulative_body_bytes": 422
     }
   ],
   "size_map": [
@@ -489,59 +422,35 @@
       "source": "Source/steam_27397970/activation_predicates.cpp",
       "body_bytes": 11,
       "status": "integrated"
-    },
-    {
-      "id": "steam-current:DLL_CardRareGetBufferSize",
-      "name": "DLL_CardRareGetBufferSize",
-      "target": "steam-current",
-      "source": "Source/buffer_sizes.cpp",
-      "body_bytes": 6,
-      "status": "integrated"
-    },
-    {
-      "id": "steam-current:DLL_DuelGetBackupSize",
-      "name": "DLL_DuelGetBackupSize",
-      "target": "steam-current",
-      "source": "Source/buffer_sizes.cpp",
-      "body_bytes": 6,
-      "status": "integrated"
-    },
-    {
-      "id": "steam-current:DLL_GetRevision",
-      "name": "DLL_GetRevision",
-      "target": "steam-current",
-      "source": "Source/revision.cpp",
-      "body_bytes": 6,
-      "status": "integrated"
     }
   ],
   "contributors": [
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 21,
-      "body_bytes": 440
+      "units": 18,
+      "body_bytes": 422
     }
   ],
   "models": [
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 21,
-      "body_bytes": 440
+      "units": 18,
+      "body_bytes": 422
     }
   ],
   "milestones": [
     {
       "id": "full-enrolled-integration",
       "date": "2026-12-16",
-      "label": "All enrolled units rebuilt and matched",
-      "units": 21,
-      "body_bytes": 440
+      "label": "All current Steam matches verified",
+      "units": 18,
+      "body_bytes": 422
     }
   ],
   "limitations": [
-    "Full enrolled-scope success is not whole-engine completion; the native inventory denominator is unknown.",
+    "Progress shows the active build. The separate IDA inventory provides estimates of function coverage.",
     "CI validates committed source, recipe, toolchain pins and ledger consistency. It cannot independently match private native binaries.",
     "First recorded dates retain their evidence basis: the initial pilot uses its historical publication day; later units use a fresh verified local enrollment timestamp. Rebuilds do not add progress again.",
     "Contributor and model attribution are unknown where no historical evidence was recorded. Token, cost and visitor data are not collected."
