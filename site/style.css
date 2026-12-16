@@ -239,3 +239,44 @@ body:before {
   .page-main .eyebrow { font-size:.75rem; letter-spacing:.07em }
   .site-footer p,.site-footer a:not(.wordmark) { overflow-wrap:anywhere }
 }
+
+/* Interactive matching steps and evidence notes */
+.page-main .method-grid { border-color:#426181; background:#0b1c34 }
+.page-main .method-step { min-width:0; color:#f5f8ff; gap:0; padding:24px; border-color:#375471 }
+.page-main .method-step:hover { background:#143251 }
+.page-main .method-step.active { background:linear-gradient(130deg,#174672,#102741) }
+.page-main .method-step.active::after { height:4px; background:var(--gold) }
+.method-step .step-icon { display:block; width:31px; height:31px; margin-bottom:16px; color:#80e7ff }
+.method-step .step-icon svg { width:100%; height:100% }
+.method-step.active .step-icon { color:var(--gold) }
+.method-step .step-index { color:#b0c9df; font:600 1rem var(--mono) }
+.page-main .method-step strong { font:700 1.25rem/1.35 var(--sans); margin:0 0 5px }
+.page-main .method-step>span:last-child { color:#c8d9ed; font:400 1rem/1.5 var(--sans); max-width:none }
+.page-main .method-detail { background:#081427; border-color:#426181; padding:24px; min-height:158px; align-content:center; gap:12px 24px }
+.page-main .method-detail p,.page-main .repro-note p,.page-main .evidence-ledger details p {
+  color:#c5d6eb; font:400 1rem/1.65 var(--sans); max-width:76ch
+}
+.page-main .method-detail code { font:500 .9375rem/1.6 var(--mono); overflow-wrap:anywhere }
+.page-main .repro-note { align-items:center; padding:26px 0 }
+.page-main .repro-note strong { font-size:1rem; color:#fff }
+.page-main .evidence-ledger summary { font:650 1.125rem/1.45 var(--sans); gap:18px; padding:22px 0 }
+.page-main .evidence-ledger .badge { width:120px; flex:none; padding:6px; font:600 .8125rem var(--mono) }
+.page-main .evidence-ledger details p { padding:0 0 24px; margin-left:138px }
+.page-main .evidence-ledger a { color:var(--cyan); text-decoration:underline }
+.page-main .evidence-ledger .expand-icon { font-size:1.55rem; color:var(--gold) }
+@media(max-width:800px) {
+  .page-main .method-grid { grid-template-columns:1fr }
+  .page-main .method-step { padding:20px 46px 20px 65px; border:0; border-bottom:1px solid #375471 }
+  .page-main .method-step.active:after { inset:0 auto 0 0; width:4px; height:auto }
+  .method-step .step-icon { position:absolute; left:18px; top:21px; width:27px; height:27px }
+  .method-step .step-index { top:22px; right:14px; font-size:.875rem }
+  .page-main .method-step strong { font-size:1.125rem }
+  .page-main .method-detail { display:flex; flex-direction:column; padding:20px; min-height:0 }
+  .page-main .repro-note { display:block }
+  .page-main .repro-note > span { display:none }
+  .page-main .repro-note a { margin-top:14px }
+  .page-main .evidence-ledger summary { display:grid; grid-template-columns:1fr auto; gap:10px }
+  .page-main .evidence-ledger .badge { grid-column:1; width:max-content; padding-inline:12px }
+  .page-main .evidence-ledger .expand-icon { grid-area:1/2/3/3 }
+  .page-main .evidence-ledger details p { margin-left:0 }
+}
