@@ -348,7 +348,8 @@ def recipe_policy(recipe: dict) -> str:
                                      (COLUMN_POLICY, column_manifest, COLUMN_SOURCE),
                                      (COLUMN_HELPER_POLICY, column_helper_manifest, COLUMN_HELPER_SOURCE),
                                      (SCORE_COMPLEMENT_POLICY, score_complement_manifest, SCORE_COMPLEMENT_SOURCE),
-                                     (SKILL_RANGE_POLICY, skill_range_manifest, SKILL_RANGE_SOURCE)):
+                                     (SKILL_RANGE_POLICY, skill_range_manifest, SKILL_RANGE_SOURCE),
+                                     (TUNER_MODE_POLICY, tuner_mode_manifest, TUNER_MODE_SOURCE)):
         if policy in sides:
             if (recipe.get("target") != ACTIVATION_TARGET or functions != manifest()
                     or recipe.get("inputs") != [source] or type(functions[0]["original"]["size"]) is not int):
@@ -3587,9 +3588,9 @@ def tuner_flow(code):
     check_leaf_edges(edges)
 
 
-def tuner_check_transfers(image):
+def tuner_transfers(image, unit):
     """Conservative scan includes operands that resemble control transfers."""
-    _, start, size = TUNER_UNIT
+    _, start, size = unit
     end = (start + size + 15) & ~15
     far, near = set(), set()
     for sec in image.sections:
@@ -3619,6 +3620,12 @@ def tuner_check_transfers(image):
                 dest = a+2 + struct.unpack_from("<b", data, i+1)[0]
                 if start <= dest < end:
                     near.add((a, dest))
+    return far, near
+
+
+def tuner_check_transfers(image):
+    _, start, _ = TUNER_UNIT
+    far, near = tuner_transfers(image, TUNER_UNIT)
     # The only interior near-jump candidate starts on the ModRM byte of a subtract.
     require(read_instruction(image, 0x310F82, "2BI") == (0x81, 0xE9, 22549),
                  "Changed false near jump")
@@ -3680,6 +3687,151 @@ def tuner_originals(image):
 
 def compare_tuner(originals, output, obj):
     return compare_singleton(originals, output, obj, TUNER_UNIT, TUNER_POLICY, tuner_flow)
+
+
+# One signed mode switch, distinct from the tuner count.
+TUNER_MODE_UNIT = ("tunerOnlyMode", 0x3167F0, 120)
+TUNER_MODE_POLICY = "tuner-mode-x64-v1"
+TUNER_MODE_SOURCE = "Source/steam_27397970/tuner_mode.cpp"
+TUNER_MODE_SOURCE_SHA256 = "a1b219b1bb9397397a576504dca75f7cd717097dda782daa16059be54f21d116"
+# ECX producer, call site, first result use.
+TUNER_MODE_USES = {
+    0x319BF0: (0x31AA78, 0x31AE8C, 0x31AE91),
+    0x31DF10: (0x31DF6F, 0x31DF71, 0x31DF81),
+    0x33D1D0: (0x33E798, 0x33E79A, 0x33E79F),
+    0x4A97C0: (0x4A9CF2, 0x4A9CF4, 0x4A9CF9),
+    0x76FCF0: (0x76FEE4, 0x76FEE6, 0x76FEEB),
+}
+TUNER_MODE_PARENTS = {
+    0x136430: ((3611,), "16cb36bbb02f585800a032027e06f8ab64a007f8efeb3983738dd873138b7203"),
+    0x319BF0: TUNER_PARENTS[0x319BF0],
+    0x31DF10: ((944,), "c397f44240c9e0288393bb60cece804cca2d68a6429d444863bddd49ac04e75e"),
+    0x33D1D0: TUNER_PARENTS[0x33D1D0],
+    0x4A97C0: ((2169,), "2b3871e255bb8afb2e69a1379c84b67ee394a4a6d4b471d52e695e24e7f20dcc"),
+    0x76FCF0: ((1389,), "2731b5df1983469d68bc7c4c0b2041504baea39460270df9bf5213c1025310be"),
+    0x316870: ((253,), "f0256f1afeb8b0c18875a5ed0803b47256a9f3d01a2a7fe8620b9490a7a9dd6c"),
+}
+
+
+def tuner_mode_flow(code):
+    require(len(code) == TUNER_MODE_UNIT[2], "Invalid mode length")
+    pos = 0
+    edges = {}
+
+    def op(fmt, *expected, destination=None, terminal=False):
+        nonlocal pos
+        start = pos
+        pos += struct.calcsize("<" + fmt)
+        require(pos <= len(code), "Short mode instruction")
+        operands = struct.unpack_from("<" + fmt, code, start)
+        if destination is not None:
+            require(pos + operands[-1] == destination, "Mode branch target")
+            operands = operands[:-1]
+            edges[start] = (destination,) if expected == (0xEB,) else (pos, destination)
+        else:
+            edges[start] = () if terminal else (pos,)
+        require(operands == expected, "Mode operation, card ID or class")
+
+    def cmp(card):
+        op("2Bi", 0x81, 0xF9, card)
+
+    def sub(card):
+        op("2Bi", 0x81, 0xE9, card)
+
+    def jump(cond, offset):
+        op("Bb", cond, destination=offset)
+
+    def ret():
+        op("B", 0xC3, terminal=True)
+
+    cmp(21960)
+    jump(0x7F, 63)
+    jump(0x74, 57)
+    cmp(21957)
+    jump(0x7F, 44)
+    jump(0x74, 57)
+    cmp(8334)
+    jump(0x74, 114)
+    cmp(18506)
+    jump(0x74, 114)
+    cmp(18826)
+    jump(0xEB, 89)
+    sub(21958)
+    jump(0x74, 57)
+    op("3B", 0x83, 0xF9, 1)
+    jump(0x75, 91)
+    op("BI", 0xB8, 2)
+    ret()
+    cmp(22550)
+    jump(0x7F, 94)
+    jump(0x74, 57)
+    sub(22145)
+    jump(0x74, 114)
+    op("3B", 0x83, 0xE9, 48)
+    jump(0x74, 114)
+    op("3B", 0x83, 0xF9, 1)
+    jump(0x74, 114)
+    op("2B", 0x33, 0xC0)
+    ret()
+    cmp(22551)
+    jump(0x74, 114)
+    op("2B", 0x33, 0xC0)
+    cmp(25635)
+    op("3B", 0x0F, 0x94, 0xC0)
+    ret()
+    op("BI", 0xB8, 1)
+    ret()
+    require(pos == len(code), "Mode trailing code")
+    check_leaf_edges(edges)
+
+
+def tuner_mode_callers(image):
+    _, start, size = TUNER_MODE_UNIT
+    end = (start + size + 15) & ~15
+    verify_witnesses(image, TUNER_MODE_PARENTS)
+    # At 0x31AA78 the caller sets ECX before the preceding switch, which preserves it.
+    read_activation_slot(image, image.base + 0x316780, 104, original=True, flow=tuner_flow)
+    require_call(image, 0x31AA7A, 0x316780)
+    require_call(image, 0x33E7A5, 0x316780)
+    for owner, (producer, site, read) in TUNER_MODE_USES.items():
+        limit = owner + sum(TUNER_MODE_PARENTS[owner][0])
+        require(owner <= producer < site < site + 5 <= read < limit, "Mode caller extent")
+        require_call(image, site, start)
+        require(read_instruction(image, producer, "2B") ==
+                (0x8B, 0xCA if owner in (0x319BF0, 0x33D1D0) else 0xCB), "Mode source register")
+    for addr in (0x33E79F, 0x4A9CF9):
+        require(read_instruction(image, addr, "2B") == (0x85, 0xC0), "Mode zero test")
+    require(read_instruction(image, 0x31AE91, "3B") == (0x83, 0xF8, 2) and
+            read_instruction(image, 0x31DF81, "3BI") == (0x89, 0x84, 0x24, 128) and
+            read_instruction(image, 0x76FEEB, "2B") == (0x8B, 0xF0) and
+            read_instruction(image, 0x76FF90, "3B") == (0x83, 0xFE, 1) and
+            read_instruction(image, 0x76FF95, "3B") == (0x83, 0xFE, 2), "Mode result widths")
+    for va, width in image.relocations:
+        require(width == 8, "Unknown mode relocation")
+        target = image.unpack("Q", image.offset(va, width))[0] - image.base
+        require(not start <= target < end, "Mode alias or interior pointer")
+    # Two transfer-shaped operands are part of an immediate store and a comparison.
+    require(read_instruction(image, 0x1366B1, "4BII") ==
+            (0x43, 0xC7, 0x84, 0x2C, 0x14DE988, 30), "Changed store")
+    require(read_instruction(image, 0x3167B8, "2Bi") ==
+            (0x81, 0xF9, 20607), "Changed adjacent comparison")
+    far, near = tuner_transfers(image, TUNER_MODE_UNIT)
+    expected = {(call, start) for _, call, _ in TUNER_MODE_USES.values()}
+    expected.add((0x1366B6, 0x316808))
+    require(far == expected and near == {(0x3167BA, 0x31680C)}, "Unexpected tuner mode transfer")
+
+
+def tuner_mode_manifest():
+    return singleton_manifest(TUNER_MODE_UNIT, TUNER_MODE_POLICY)
+
+
+def tuner_mode_originals(image):
+    return singleton_original(image, TUNER_MODE_UNIT, TUNER_MODE_POLICY,
+                              "pe-tuner-mode-direct", tuner_mode_flow, tuner_mode_callers)
+
+
+def compare_tuner_mode(originals, output, obj):
+    return compare_singleton(originals, output, obj, TUNER_MODE_UNIT, TUNER_MODE_POLICY, tuner_mode_flow)
 
 
 # One pair of searches with a shared two-save unwind description.
@@ -4246,6 +4398,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
+    if policy == TUNER_MODE_POLICY:
+        require(inputs[0]["sha256"] == TUNER_MODE_SOURCE_SHA256, "Changed tuner mode source")
     if policy == TUNER_POLICY:
         require(inputs[0]["sha256"] == "eac50b54397b62a3aa8e0b84e6e78fc115e3cd7717f4c22f455331a208682848", "Changed tuner source")
     if policy == CARD_SEARCH_POLICY:
@@ -4282,6 +4436,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         COLUMN_HELPER_POLICY: (column_helper_originals, compare_column_helper),
         SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
         TUNER_POLICY: (tuner_originals, compare_tuner),
+        TUNER_MODE_POLICY: (tuner_mode_originals, compare_tuner_mode),
         CARD_SEARCH_POLICY: (card_search_originals, compare_card_search),
         RECURSIVE_FILTER_POLICY: (recursive_filter_originals, compare_recursive_filters),
         SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
