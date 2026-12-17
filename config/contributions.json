@@ -177,6 +177,16 @@
       "units": [
         "steam-27397970:complementWithFloor"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "ElderLich approved the recursive filter rule, recipe and scope. OpenAI Codex assisted with reconstruction and verification under the project credit 6.3 Astra.",
+      "receipt_sha256": "401f6e38792904871abe6eb24eeffde395803c80f94e3a197e2a8abab2bb3f81",
+      "units": [
+        "steam-27397970:atMostSixWithZero",
+        "steam-27397970:secondNotThirteen"
+      ]
     }
   ]
 }
