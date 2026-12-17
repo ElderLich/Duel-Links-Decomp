@@ -366,6 +366,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete position score for Steam 27397970")
         return POSITION_SCORE_POLICY
+    if RECURSIVE_FILTER_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != recursive_filter_manifest()
+                or recipe.get("inputs") != [RECURSIVE_FILTER_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete recursive filter pair for Steam 27397970")
+        return RECURSIVE_FILTER_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -2785,6 +2791,201 @@ def compare_score_complement(originals, output, obj):
                              check_score_complement_flow)
 
 
+# Two filters passed through the same tenth argument, one also through a fifth.
+RECURSIVE_FILTER_POLICY = "recursive-filter-x64-v1"
+RECURSIVE_FILTER_SOURCE = "Source/steam_27397970/recursive_filter.cpp"
+RECURSIVE_FILTERS = {
+    "atMostSixWithZero": (0x8EA540, 19),
+    "secondNotThirteen": (0x95AF20, 9),
+}
+RECURSIVE_FILTER_CALLERS = {
+    0x964790: ((51864,), "c7bbe2928f74eb06ba61784707e8da8e9fd6ade4f3f85bd3350be42a1fdfe014"),
+    0x972900: ((667, 10010, 34), "66d8b097d832c1710cfadad32f65227cb9df50a83400eccaf3377dca0d98aa9e"),
+    0xA07180: ((27019,), "4b23c354e240435c3ac126ccc49799a0abc8119a89a55ab233a6908469e65fb5"),
+    0x8E4170: ((131, 14, 3284, 236, 91), "3798dd1daeab06ff5238e36587ed81094dfaa881e64892342a075818676d1065"),
+    0xA0DE60: ((131,), "777b117766a0d41dea5e11d3a71c15861b06a9eb9763c266cad1a0f62ea59248"),
+    0xA0DB10: ((841,), "c15c007349ff2629061b85180d18f724a351285c7424cc339ce6615e9c847295"),
+    0x8E5020: ((211,), "d52e43a3df78f66bcb79d624284ca52df420ce7093eef0a104c833ab41c960cc"),
+    0x8E5290: ((782,), "5371ac8b8f9a8d00e83a26a3cb880573007fa1e76411fa71be119c2940609702"),
+    0x963350: ((291,), "1a4be4bc27899fbe8be6620d879f63ed8ca6282e23c860eb8ef6dce7b0496942"),
+    0xA06F10: ((618,), "b6bc1432e40ec8ef89686516dea2661d0d8dfbaa484ad95b075cfab24af57b53"),
+    0x8E3B50: ((160,), "a0847db13ea5a700f07c95b5fea14340db7db6ffdd9231276708dd76cf5e870d"),
+    0x643140: ((143,), "1e220a69fcbc12b5d7a23e41fb9d8003a7d2f641232dd86c89434da7bf0e0441"),
+    0x114D250: ((904,), "322c240572f1834e8d99599d2f6099cfeec8186902f2f92aac924c9678b82a5e"),
+    0x114D610: ((1645,), "ceade4e65f9e994f08ff041c9166279b8dfb782d1e67dbe43e018314b5881243"),
+    0xAE0A60: ((44, 101, 243, 37), "e920d8c45ccfa38c9a22ed495af869de8056bef4f764f779edf4a4042ac8be24"),
+    0x11413B0: ((30,), "88d809d5cbea3212e449cd454d0bd66f0cec5c9e19447c896dac2f818703c4f9"),
+}
+
+# Both recursive consumers, the three forwards of an existing filter, and
+# the downstream transfers to other helpers. No caller receives match credit.
+RECURSIVE_FILTER_TRANSFERS = {
+    0x964790: (0x966408, 0x966FD6, 0x967697, 0x96779E, 0x9678A6, 0x967942, 0x967BE3),
+    0x972900: (0x973934,),
+    0x8E5290: (0x9680DD, 0x968463, 0x968560, 0x968872, 0x9688FC, 0x96898C, 0x968A1A, 0x968B36),
+    0x963350: (0x968B7B,),
+    0xA0DE60: (0x968D02,),
+    0xA0DB10: (0x97109C, 0x9711F7, 0xA0DEB9),
+    0xA07180: (0xA0DE16,),
+    0xA06F10: (0xA075D2, 0xA07787, 0xA07CDE, 0xA07DAD, 0xA08355, 0xA086D4, 0xA08B58,
+               0xA096E7, 0xA09BF3, 0xA0A0CA, 0xA0A28B, 0xA0A529, 0xA0C193),
+    0x8E5020: (0x97524A,),
+    0x8E4170: (0x8E5087,),
+}
+
+# The three dword producers precede each indirect call in this order.
+# Columns give the start, the call, and the callback register number.
+RECURSIVE_FILTER_VISITS = (
+    (0x96498B, 0x964995, 0), (0x964A0B, 0x964A12, 0), (0x964A97, 0x964AA1, 0),
+    (0x964B1B, 0x964B22, 0), (0x96830A, 0x968314, 0),
+    (0x972BCD, 0x972BD4, 15), (0x9743C5, 0x9743CF, 0), (0x9744B5, 0x9744BF, 13),
+    (0x9745E0, 0x9745E7, 0), (0x9746F1, 0x9746FB, 0), (0x974906, 0x974910, 15),
+    (0x974D78, 0x974D82, 15), (0x974F23, 0x974F2D, 0),
+    (0x8E5493, 0x8E549E, 10), (0x963406, 0x963410, 14), (0xA07A2B, 0xA07A34, 0),
+    (0xA06F82, 0xA06F8C, 0), (0x8E4757, 0x8E4762, 0), (0x8E48C7, 0x8E48D2, 0),
+    (0x8E4A05, 0x8E4A10, 0), (0x8E4DA9, 0x8E4DB0, 9),
+)
+
+
+def recursive_filter_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": RECURSIVE_FILTER_POLICY},
+         "rebuilt": {"export": name, "boundary": RECURSIVE_FILTER_POLICY}}
+        for name, (rva, size) in RECURSIVE_FILTERS.items()
+    ]
+
+
+def recursive_filter_visit(image, start, call, register):
+    # The enclosing digests also bind each source register and branch target.
+    third = read_instruction(image, start, "3B")
+    require(third in ((0x45, 0x33, 0xC0), (0x44, 0x8B, 0xC3), (0x44, 0x8B, 0xC6),
+                      (0x44, 0x8B, 0xC7)), "Expected a dword index")
+    pos = start + 3
+    for target in (2, 1):
+        if target == 2 and read_instruction(image, pos, "B") == (0xBA,):
+            require(read_instruction(image, pos + 1, "I")[0] in (13, 14, 16), "Unexpected position")
+            pos += 5
+        else:
+            if read_instruction(image, pos, "B") == (0x41,):
+                pos += 1
+            op, mode = read_instruction(image, pos, "2B")
+            require(op == 0x8B and mode >> 3 == 24 + target, "Wrong dword argument")
+            pos += 2
+    require(pos == call, "Wrong indirect call offset")
+    if register >= 8:
+        require(read_instruction(image, pos, "B") == (0x41,), "Missing high register")
+        pos += 1
+    require(read_instruction(image, pos, "2B") == (0xFF, 0xD0 + register % 8), "Wrong callback")
+    pos += 2
+    if call in (0x964995, 0x964A12, 0x964AA1, 0x964B22):
+        require(read_instruction(image, pos, "3B") == (0x41, 0x3B, 0xC6), "Wrong ranking operand")
+    else:
+        if call in (0x8E4A10, 0x8E4DB0):
+            require(read_instruction(image, pos, "2B") == (0x8B, 0xF8), "Missing saved result")
+            pos += 2
+        require(read_instruction(image, pos, "2B") == (0x85, 0xC0), "Expected a dword result")
+
+
+def recursive_filter_entries(image):
+    verify_witnesses(image, RECURSIVE_FILTER_CALLERS)
+    for rva, size in RECURSIVE_FILTERS.values():
+        for offset in range(rva, (rva + size + 15) & ~15):
+            require(struct.pack("<Q", image.base + offset) not in image.data, "Unexpected filter pointer")
+
+    # Six address loads select a filter. One additional load compares its identity.
+    for site in (0x9651BB, 0x9651E1, 0x9663D7, 0x966F99, 0x967AF9, 0x967B9C, 0x97391F):
+        name = "secondNotThirteen" if site == 0x9651BB else "atMostSixWithZero"
+        rex, op, mode, delta = read_instruction(image, site, "3Bi")
+        require((rex, op, mode) == (0x48, 0x8D, 5) and site + 7 + delta == RECURSIVE_FILTERS[name][0],
+                "Wrong filter load")
+    for site in (0x9651C2, 0x9651E8):
+        op, delta = read_instruction(image, site, "Bi")
+        require(op == 0xE9 and site + 5 + delta == 0x967656, "Wrong shared filter branch")
+    require(read_instruction(image, 0x967B00, "4B") == (0x48, 0x39, 0x45, 0xC0) and
+            read_instruction(image, 0x967B04, "2B") == (0x0F, 0x84), "Wrong identity comparison")
+    for site in (0x9663E0, 0x966FA0, 0x967656, 0x967BA3, 0x97392D):
+        slot = 0x20 if site == 0x97392D else 0x48
+        require(read_instruction(image, site, "5B") == (0x48, 0x89, 0x44, 0x24, slot),
+                "Wrong outgoing filter argument")
+    require(read_instruction(image, 0x9647D3, "3BI") == (0x48, 0x8B, 0x8D, 0x1B8) and
+            read_instruction(image, 0x9647DA, "4B") == (0x48, 0x89, 0x4D, 0xC0) and
+            read_instruction(image, 0x97292E, "4BI") == (0x4C, 0x8B, 0xBC, 0x24, 0x110) and
+            read_instruction(image, 0x97297C, "4BI") == (0x4C, 0x89, 0xBC, 0x24, 0x80),
+            "Wrong incoming filter argument")
+    # The other identity test selects neither of these two filters.
+    rex, op, mode, delta = read_instruction(image, 0x97296C, "3Bi")
+    require((rex, op, mode, 0x972973 + delta) == (0x4C, 0x8D, 0x0D, 0x971710) and
+            read_instruction(image, 0x972A1D, "3B") == (0x4D, 0x3B, 0xF9), "Wrong alternate identity")
+    # The wrapper clears the seventh argument. The later R13 call cannot
+    # forward a surviving R9 from this path.
+    require(read_instruction(image, 0x8E504C, "2B") == (0x33, 0xDB) and
+            read_instruction(image, 0x8E5079, "5B") == (0x48, 0x89, 0x5C, 0x24, 0x30) and
+            read_instruction(image, 0x8E41BC, "3BI") == (0x48, 0x8B, 0x85, 0x670) and
+            read_instruction(image, 0x8E41C3, "4B") == (0x48, 0x89, 0x45, 0x90) and
+            read_instruction(image, 0x8E4D73, "4B") == (0x4C, 0x8B, 0x6D, 0x90),
+            "Wrong auxiliary filter guard")
+    for target, sites in RECURSIVE_FILTER_TRANSFERS.items():
+        for site in sites:
+            require_call(image, site, target)
+    for visit in RECURSIVE_FILTER_VISITS:
+        recursive_filter_visit(image, *visit)
+
+
+def check_recursive_filter_flow(code):
+    """Check all operations and branch endpoints, leaving comparisons to the byte matcher."""
+    if len(code) == 9:
+        require(struct.unpack_from("<4B", code) == (0x33, 0xC0, 0x83, 0xFA) and
+                struct.unpack_from("<4B", code, 5) == (0x0F, 0x95, 0xC0, 0xC3),
+                "Expected a dword inequality")
+        check_leaf_edges({0: (2,), 2: (5,), 5: (8,), 8: ()})
+        return
+    require(len(code) == 19, "Unexpected filter size")
+    require(struct.unpack_from("<2B", code) == (0x83, 0xFA) and code[3] == 0x7F and
+            struct.unpack_from("<4B", code, 5) == (0x45, 0x85, 0xC0, 0x75) and
+            struct.unpack_from("<BIB", code, 10) == (0xB8, 1, 0xC3) and
+            struct.unpack_from("<3B", code, 16) == (0x33, 0xC0, 0xC3), "Expected signed bound and zero index")
+    for offset in (4, 9):
+        require(offset + 1 + struct.unpack_from("<b", code, offset)[0] == 16, "Wrong rejection path")
+    check_leaf_edges({0: (3,), 3: (5, 16), 5: (8,), 8: (10, 16), 10: (15,), 15: (), 16: (18,), 18: ()})
+
+
+def recursive_filter_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_recursive_filter_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": RECURSIVE_FILTER_POLICY,
+            "entryAnchor": "pe-recursive-filter" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def recursive_filter_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    recursive_filter_entries(image)
+    return {name: recursive_filter_body(image, image.base + rva, size, original=True)
+            for name, (rva, size) in RECURSIVE_FILTERS.items()}
+
+
+def compare_recursive_filters(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(RECURSIVE_FILTERS), "Wrong recursive filter exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected filter code sections")
+    bodies = read_predicate_object(obj, RECURSIVE_FILTERS)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Recursive filter layout")
+        size = RECURSIVE_FILTERS[name][1]
+        right = recursive_filter_body(output, start, size, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked recursive filters disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected filter code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in RECURSIVE_FILTERS]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -3082,6 +3283,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         COLUMN_POLICY: (column_originals, compare_column),
         COLUMN_HELPER_POLICY: (column_helper_originals, compare_column_helper),
         SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
+        RECURSIVE_FILTER_POLICY: (recursive_filter_originals, compare_recursive_filters),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
