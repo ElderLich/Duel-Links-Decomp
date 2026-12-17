@@ -25,6 +25,7 @@ STEAM_CALLBACKS = {
     integrate.CONTEXT, integrate.SELECTION_KEY, integrate.CHAIN, integrate.COLUMN, integrate.FIELD_ID, integrate.SKILL_RANGE, integrate.OPTION_SEVENTH, integrate.POSITION_SCORE, integrate.COLUMN_HELPER,
     integrate.SCORE_COMPLEMENT,
     integrate.RECURSIVE_FILTER,
+    integrate.SIDE_POSITION,
 }
 BOUNDARIES = {integrate.LEAF, *STEAM_CALLBACKS}
 
