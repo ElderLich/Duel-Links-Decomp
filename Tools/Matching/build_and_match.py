@@ -347,6 +347,7 @@ def recipe_policy(recipe: dict) -> str:
     for policy, manifest, source in ((CHAIN_POLICY, chain_manifest, CHAIN_SOURCE),
                                      (COLUMN_POLICY, column_manifest, COLUMN_SOURCE),
                                      (COLUMN_HELPER_POLICY, column_helper_manifest, COLUMN_HELPER_SOURCE),
+                                     (SCORE_COMPLEMENT_POLICY, score_complement_manifest, SCORE_COMPLEMENT_SOURCE),
                                      (SKILL_RANGE_POLICY, skill_range_manifest, SKILL_RANGE_SOURCE)):
         if policy in sides:
             if (recipe.get("target") != ACTIVATION_TARGET or functions != manifest()
@@ -2712,6 +2713,78 @@ def compare_column_helper(originals, output, obj):
     return compare_singleton(originals, output, obj, COLUMN_HELPER_UNIT, COLUMN_HELPER_POLICY, check_column_helper_flow)
 
 
+# Single scalar entry used in a signed score calculation.
+SCORE_COMPLEMENT_POLICY = "score-complement-x64-v1"
+SCORE_COMPLEMENT_UNIT = ("complementWithFloor", 0x8E1710, 18)
+SCORE_COMPLEMENT_SOURCE = "Source/steam_27397970/score_complement.cpp"
+SCORE_COMPLEMENT_CALLERS = {
+    0x902300: ((58467,), "60d5d35dbdfb30b7681c7d8766b1a2e9773296094c0c5ca4b265921c47a04519"),
+    0xA45710: ((48,), "7f8c0d967d3f5d8c1667af65472ae8c057de52a6fcf576d575f8ef6ce02fa7c2"),
+    0xA47480: ((18,), "a364c01d451851a6c3ade5c69a362585f35f9e03570998907548a982f20747ec"),
+}
+
+
+def score_complement_manifest():
+    return singleton_manifest(SCORE_COMPLEMENT_UNIT, SCORE_COMPLEMENT_POLICY)
+
+
+def score_complement_entries(image):
+    verify_witnesses(image, SCORE_COMPLEMENT_CALLERS)
+    _, rva, size = SCORE_COMPLEMENT_UNIT
+    end = (rva + size + 15) & ~15
+    for address, width in image.relocations:
+        require(width == 8, "Unexpected score complement relocation width")
+        target = image.unpack("Q", image.offset(address, width))[0] - image.base
+        require(not rva <= target < end, "Unexpected score complement pointer")
+
+    # Either contribution can be absent. Both use the same signed dword reader.
+    for site in (0x90DCD1, 0x90DD19):
+        require_call(image, site, 0x8EFCC0)
+    op, delta = read_instruction(image, 0x8EFCC8, "Bi")
+    require(op == 0xE9 and 0x8EFCCD + delta == 0xA45710, "Wrong score reader destination")
+    require(read_instruction(image, 0x90DCD8, "BI") == (0xB8, 0x51EB851F) and
+            read_instruction(image, 0x90DD22, "BI") == (0xB8, 0x51EB851F) and
+            all(read_instruction(image, site, "5B") == (0xF7, 0xE9, 0xC1, 0xFA, 5)
+                for site in (0x90DCDD, 0x90DD27)), "Wrong signed score contributions")
+    require_call(image, 0x90DD42, 0xA47480)
+    op, condition, delta = read_instruction(image, 0x90DD37, "BBi")
+    require(read_instruction(image, 0x90DD35, "2B") == (0x85, 0xDB) and
+            (op, condition, 0x90DD3D + delta) == (0x0F, 0x84, 0x90DAC1) and
+            read_instruction(image, 0x90DD47, "5B") == (0x83, 0xF8, 4, 0x7F, 0x1D),
+            "Wrong zero or signed bypass")
+    require(read_instruction(image, 0x90DD4C, "2B") == (0x8B, 0xCB), "Wrong score complement input")
+    require_call(image, 0x90DD4E, rva)
+    # The low 32 bits of the product feed a signed division by one million.
+    require(read_instruction(image, 0x90DD53, "3B") == (0x6B, 0xC8, 127) and
+            read_instruction(image, 0x90DD56, "BI") == (0xB8, 0x431BDE83) and
+            read_instruction(image, 0x90DD5B, "4B") == (0xF7, 0xE9, 0x8B, 0xDA) and
+            read_instruction(image, 0x90DD5F, "3B") == (0xC1, 0xFB, 18) and
+            read_instruction(image, 0x90DD77, "4B") == (0x45, 0x0F, 0x4F, 0xF4),
+            "Wrong score complement consumption")
+
+
+def check_score_complement_flow(code):
+    """Signed upper cap, subtraction in EAX and one terminal return."""
+    require(len(code) == 18, "Unexpected score complement length")
+    require(struct.unpack_from("<B", code)[0] == 0xB8 and
+            struct.unpack_from("<2B", code, 5) == (0x3B, 0xC8) and
+            struct.unpack_from("<3B", code, 7) == (0x0F, 0x4F, 0xC8) and
+            struct.unpack_from("<B", code, 10)[0] == 0xB8 and
+            struct.unpack_from("<2B", code, 15) == (0x2B, 0xC1) and code[17] == 0xC3,
+            "Wrong score complement operation or operand")
+    check_leaf_edges({0: (5,), 5: (7,), 7: (10,), 10: (15,), 15: (17,), 17: ()})
+
+
+def score_complement_originals(image):
+    return singleton_original(image, SCORE_COMPLEMENT_UNIT, SCORE_COMPLEMENT_POLICY, "pe-score-complement",
+                              check_score_complement_flow, score_complement_entries)
+
+
+def compare_score_complement(originals, output, obj):
+    return compare_singleton(originals, output, obj, SCORE_COMPLEMENT_UNIT, SCORE_COMPLEMENT_POLICY,
+                             check_score_complement_flow)
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -3008,6 +3081,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         CHAIN_POLICY: (chain_originals, compare_chain),
         COLUMN_POLICY: (column_originals, compare_column),
         COLUMN_HELPER_POLICY: (column_helper_originals, compare_column_helper),
+        SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
