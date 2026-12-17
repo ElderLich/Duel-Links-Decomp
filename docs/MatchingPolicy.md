@@ -29,6 +29,8 @@ The [three scalar predicate rules](VisitorPredicates.md) are independent. `chain
 
 The [position column helper](VisitorPredicates.md#column-helper) has its own `position-column-helper-x64-v1` rule. Require all 14 calls in seven parents, absence of incoming pointers, the full signed domain and the observed reflection and return semantics. Keep this 83-byte body distinct from the 67-byte column predicate.
 
+The [score complement](VisitorPredicates.md#score-complement) uses `score-complement-x64-v1` for the one 18-byte function at `0x8E1710`. Verify the sole direct call, the complete reviewed scoring arm, signed cap and low-word subtraction. No part of its parent is enrolled.
+
 The [signed position score](VisitorPredicates.md) has its own `position-score-x64-v1` rule. The complete owner and alias tables, both side paths, primary wrapper, visitor mode, argument widths and signed ranking are required for its single 11-byte function. No visitor or alternative score is enrolled by this rule.
 
 The [skill and option rules](SkillAndOptionPredicates.md) have separate manifests. `skill-range-x64-v1` requires both skill contexts, both lists and the alternate routes. `option-seventh-x64-v1` requires the four row owners, alias exclusions, all dispatcher callers and full dword forwarding. These scopes contain one and two functions respectively.

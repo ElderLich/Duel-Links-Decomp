@@ -1,6 +1,6 @@
-# Six scalar functions on Steam 27397970
+# Seven scalar functions on Steam 27397970
 
-These five separately reviewed rules accept only the following complete functions. Each recipe uses the pinned x64 tools and has a single C++ input. The names describe the observed operations.
+These six separately reviewed rules accept only the following complete functions. Each recipe uses the pinned x64 tools and has a single C++ input. The names describe the observed operations.
 
 | Rule and recipe | Source | Entry RVA | Bytes | First unequal byte in altered builds |
 | --- | --- | --- | ---: | --- |
@@ -10,8 +10,9 @@ These five separately reviewed rules accept only the following complete function
 | [field-id-x64-v1](../config/recipes/steam_27397970_field_ids.example.json) | [equals7581](../Source/steam_27397970/field_ids.cpp) | 0x215960 | 12 | 4, 9 |
 | [position-score-x64-v1](../config/recipes/steam_27397970_position_score.example.json) | [signedThresholdSix](../Source/steam_27397970/position_score.cpp) | 0x93A8D0 | 11 | 6, 4, 3, 6, 2 |
 | [position-column-helper-x64-v1](../config/recipes/steam_27397970_position_column_helper.example.json) | [positionColumn](../Source/steam_27397970/position_column_helper.cpp) | 0x2BBA00 | 83 | 14, 33, 63, 4 |
+| [score-complement-x64-v1](../config/recipes/steam_27397970_score_complement.example.json) | [complementWithFloor](../Source/steam_27397970/score_complement.cpp) | 0x8E1710 | 18 | 11, 1, 8, 8, 0 |
 
-## Distinguish the five argument contracts
+## Distinguish the argument contracts
 
 **Chain.** Of two adjacent 48-byte registrations, only index 353 owns the wrapper at +24. At 0x724F98 the wrapper supplies the predicate in R8. The visitor at 0x239550 keeps it in RBP and compares a zero-extended word from +0x5C through ECX. The callback returns an integer. The wrapper tests the resulting count for zero. The low bit selects a player, the position must be below seven and the visitor stops after at most 256 links. Controlled walks checked skipped links, disabled entries and cycles.
 
@@ -31,6 +32,12 @@ A separate review covers the 83 bytes at 0x2BBA00. Fourteen direct calls cross s
 
 No absolute pointers or interior entries were found. The two comparison builds contain matching bodies at 0x2B4E10 and 0x2ADE60 with 15 and 16 calls respectively. They do not contribute additional matches. The predicate at 0x2A8920 retains its original scope.
 
+### Score complement
+
+The only direct call is at 0x90DD4E inside 0x902300. The function caps the signed 32-bit input at 999999, then subtracts the capped value from 1000000 using unsigned arithmetic. It returns 1 for any input above the cap. A negative input must survive the signed comparison. The conversion before subtraction preserves the low word even for the most negative input.
+
+The review checked fourteen blocks. Of 2,112 constructed cases, 968 bypassed on zero, 384 already had a score and 320 took the rank bypass. The remaining 440 reached the leaf, including 64 double reads. These controls do not establish reachability from the start of the caller. Older builds use a different final register. The five altered builds change the base, cap, signedness, branch direction and input width in that order.
+
 ## Review and reproduction
 
 - **Q1–Q5.** The source uses ordinary integer operations. No hand-emitted instructions or invented structure layouts are needed. Caller reads and owners are independently checked in the verifier.
@@ -38,4 +45,4 @@ No absolute pointers or interior entries were found. The two comparison builds c
 - **Q10–Q12.** Comments explain the non-obvious width and wrapping rules. The source checks, separate compiler `/W3 /WX` and linker `/WX` trials and normal builds passed. The repository contains independently written source and sanitized metadata.
 - **Q13–Q14.** The same operations were checked in both older Steam inputs. Only the current build gains these matches. The disjunction has no side effects. The signed subtraction is bounded, and the reflection uses unsigned arithmetic. No equivalent rewrite justifies changing the pinned source without another review.
 
-Run `python Tools/refresh.py` with the private inputs to repeat all seventeen recipes. The verifier binds the original image, caller ranges, source, recipe and generated artifacts. It checks full boundaries and compares every byte without normalizing references. The tests also reject changes to the branch destinations, widths, owners, substitution path, compiler inputs and scope. Longer or shorter code failed separately, including a 70-byte column variant diverging at 16 and a 20-byte field variant diverging at zero. The wrong revision diverged at byte one. None of the dispatchers, visitors or lookup routines earns verified bytes.
+Run `python Tools/refresh.py` with the private inputs to repeat all eighteen recipes. The verifier binds the original image, caller ranges, source, recipe and generated artifacts. It checks full boundaries and compares every byte without normalizing references. The tests also reject changes to the branch destinations, widths, owners, substitution path, compiler inputs and scope. Longer or shorter code failed separately, including a 70-byte column variant diverging at 16 and a 20-byte field variant diverging at zero. The wrong revision diverged at byte one. None of the dispatchers, visitors or lookup routines earns verified bytes.
