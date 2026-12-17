@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261216T185527Z-19722224242446728414d83a71014228",
-    "completed_at": "2026-12-16T18:56:23.393673Z",
+    "id": "20261217T161351Z-60d13eb02ba6478cb772583e8c2b1b41",
+    "completed_at": "2026-12-17T16:14:19.668761Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "1df1c66bb9fd6fe9ca1a84f80241a5a531cec568dcb1452ac64e8fe8c25bcbb9"
+    "snapshot_sha256": "fabeb656a630507b3f3b66a31d7315277d43a29079c7a29ac48b7c7f31aaeedd"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 48,
-    "enrolled_body_bytes": 1197,
-    "integrated_units": 48,
-    "integrated_body_bytes": 1197,
+    "enrolled_units": 49,
+    "enrolled_body_bytes": 1215,
+    "integrated_units": 49,
+    "integrated_body_bytes": 1215,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 48,
-      "enrolled_body_bytes": 1197,
-      "integrated_units": 48,
-      "integrated_body_bytes": 1197,
+      "enrolled_units": 49,
+      "enrolled_body_bytes": 1215,
+      "integrated_units": 49,
+      "integrated_body_bytes": 1215,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -109,6 +109,18 @@
       "body_bytes": 13,
       "status": "integrated",
       "first_accepted_date": "2026-12-16",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex · 6.3 Astra"
+    },
+    {
+      "id": "steam-27397970:complementWithFloor",
+      "name": "complementWithFloor",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/score_complement.cpp",
+      "original_rva": "0x8e1710",
+      "body_bytes": 18,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-17",
       "contributor": "ElderLich",
       "model": "OpenAI Codex · 6.3 Astra"
     },
@@ -636,6 +648,13 @@
       "accepted_body_bytes": 1197,
       "cumulative_units": 48,
       "cumulative_body_bytes": 1197
+    },
+    {
+      "date": "2026-12-17",
+      "accepted_units": 1,
+      "accepted_body_bytes": 18,
+      "cumulative_units": 49,
+      "cumulative_body_bytes": 1215
     }
   ],
   "size_map": [
@@ -677,6 +696,14 @@
       "target": "steam-27397970",
       "source": "Source/steam_27397970/activation_predicates.cpp",
       "body_bytes": 13,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:complementWithFloor",
+      "name": "complementWithFloor",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/score_complement.cpp",
+      "body_bytes": 18,
       "status": "integrated"
     },
     {
@@ -1028,25 +1055,25 @@
     {
       "id": "3f9cbaa1f3aaaddc",
       "label": "ElderLich",
-      "units": 48,
-      "body_bytes": 1197
+      "units": 49,
+      "body_bytes": 1215
     }
   ],
   "models": [
     {
       "id": "1463e8c00b6ea60d",
       "label": "OpenAI Codex · 6.3 Astra",
-      "units": 48,
-      "body_bytes": 1197
+      "units": 49,
+      "body_bytes": 1215
     }
   ],
   "milestones": [
     {
       "id": "full-enrolled-integration",
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "label": "All current Steam matches verified",
-      "units": 48,
-      "body_bytes": 1197
+      "units": 49,
+      "body_bytes": 1215
     }
   ],
   "limitations": [
