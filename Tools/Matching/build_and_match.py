@@ -372,6 +372,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete recursive filter pair for Steam 27397970")
         return RECURSIVE_FILTER_POLICY
+    if SIDE_POSITION_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != side_position_manifest()
+                or recipe.get("inputs") != SIDE_POSITION_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete side position pair for Steam 27397970")
+        return SIDE_POSITION_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -2986,6 +2992,235 @@ def compare_recursive_filters(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in RECURSIVE_FILTERS]
 
 
+# Two helpers use the same 228-byte position context. Callers remain separate.
+SIDE_POSITION_POLICY = "side-position-x64-v1"
+SIDE_POSITION_SOURCE = "Source/steam_27397970/side_position.cpp"
+SIDE_POSITION_INPUTS = [SIDE_POSITION_SOURCE, "include/position_context.h"]
+SIDE_POSITION_HEADER_SHA256 = "61cbeb0f953a5c824e2aed29024d8a78c3476655bc903c6fc01d125dbab8f598"
+SIDE_POSITIONS = {
+    "setSideValue": (0xBA8BA0, 19),
+    "oppositePositionAtLeastSeven": (0xBA8C50, 22),
+}
+SIDE_POSITION_CALLERS = {
+    0x2E5BD0: ((153, 5294, 84, 8707), "bfe3b35fef405b9da1b342e83c3f86bb947d2a5315a76529385266a82b69f0f6"),
+    0x843650: ((2303,), "2a1437923e9aeab5e56f0493c75a384d88975de51b70d0ff8dc81ff9d0e01871"),
+    0x8E34E0: ((147,), "55cc9bca05a59cb7d729055179fb7b6c13607ee55abdf3921e54cfe9dbb6b447"),
+    0x8E3580: ((794,), "24b97bb4c4207116ad15dbca2245d200d3629bbb53a3555d07e45dd11aac2222"),
+    0x929920: ((43, 339, 128), "559ed0ef310e009548ee58a617f91ee67d5bc00fb336bb6a1b2ace333d8bd034"),
+    0x92AD10: ((167, 364, 34), "a7083d6e48c4946b60d7a244ededd538d208d3e456ca4d20737f5ef8b92051df"),
+    0x937BD0: ((2775,), "5a9f99800349db745358904ce083b107650a6614d2304e05e7b6e0931b7eb46d"),
+    0xA1E1C0: ((75989,), "88bf9b4dd8b88a0ad7d0b62af49278eeddc520bd99305c0f7e66aea486535229"),
+    0xAA64B0: ((1580,), "f6120f1c03ffc908288ab9c8bac32ef86f4f4f1c5f327f6a38596209fc5f5cbd"),
+    0xAA7C50: ((134,), "201b7ed9a5ef2b82053001458f70d772f79b4da6c1f5d4f070e31dbad9991245"),
+    0xAA7CE0: ((1014,), "e08a6872acba1c04742ca709e6e371bc8e885b7e74012e098d6499002741c9d4"),
+    0xAA80E0: ((190, 144, 29), "214794ea80f54500a309b63919b82feb9de1e1074318ab70eb43c4c8a4b12f20"),
+    0xAA8250: ((142,), "3ffd8b6d604a1c299ab82b87160b141f9ed6e1ce0222dfbfffe3d4ab00e459f2"),
+    0xAA82E0: ((157,), "42d7bd351a8d76dc7aac4943a7e9a0134e7ed6b834acb0e2bdefc75832fc195b"),
+    0xAA8380: ((198,), "ea170762e6c2229b66f29d0899cca30e7d23cdc7c38cc8c4ab4652180d2da606"),
+    0xBA8C70: ((256,), "0daf7a561b1d0dc53f01ebc8b653a0ff8d2ab0e9ccd18072358d3ebf8e2d3f5e"),
+    0xBC9AB0: ((277,), "9267fd7d0d4ce809e9847fb08708a478130c6e253b89a74469d7c51c51526fce"),
+    0xBDC900: ((29537,), "06b59cce8bafd8205df0f354c667f7aeac321aebc34845e25e929f38a281783e"),
+    0xBEB4F0: ((600,), "912ccd55cd8dac808501806e9878726642c2dd044190eb9fd38361b736ed8b50"),
+    0xBF5C10: ((32644,), "d70fdc8ac5db60abb0f2a5b9483f3ce05d22a94ecb5660f3ddaa022ac91a3fbb"),
+    0xC01A90: ((512,), "e4867415b7bafd728b2ae645918a2815bc6c0a3b9c9b5ad72d0adc52e3ec8a04"),
+    0xC31040: ((1502,), "41874f124d525ff43ace7fb977be2d2ae85ac4b47c730c47d8943f7bc9ee2153"),
+    0xC336F0: ((42, 53, 2654, 157, 95), "aef69c967e0ee2edd10ee6ea1429e1970e9fc36bd9835da61995dc6c5bc40e6b"),
+    0xC353F0: ((1824,), "694691882a46a979364efc614536215debf7d2f225fb5ff74337c1449f0c4608"),
+    0xC35B10: ((3065,), "e106357712f7cee2992d02d4d0f611212a8625f5e55c01a95881194091eaba9c"),
+    0xC36710: ((1610,), "ba022f57ee49bb806f4ca285baad2d3d86c218cf2ccd10d3e95b87ab7f0be21f"),
+    0xC36D60: ((7565,), "779f05e1f2c8686c74b6e6eba4a45edab804fcfa04999ff33343c873f486b8a9"),
+    0xC5F900: ((4659,), "4cda0b9006217c8d6274c1b74ced4172d80cc937537be940c26df755c1df41c6"),
+    0xC64700: ((54143,), "c4e4ee4590df8af88df3d293b24c52e998891fcce49a46a691f3d0c3148122c5"),
+    0xC72870: ((36681,), "58a5a8d55e5f46129513be8986053a112aa5e514e75a713bfa3aeba4ec175b8f"),
+    0xC7B7C0: ((623,), "c5f1a43fab7457e82b1d766944f5ef8c3dfe16a44bc6191975ed74bc29a92aba"),
+    0xC7FCE0: ((1588,), "06e1396bb5c5a208796f2a35c3d06316acee5d07354182e68f04493db9da741a"),
+    0xF07870: ((89, 245, 33), "7783c6496fe92e3ec946a6540cd237cb341038262c413fdc15bc075fa5b1b8d5"),
+    0xFC4BA0: ((431,), "898f2d68c646cadd278c7950531a025553fc64ad07fb341f970f501a5fdac7a9"),
+    0xFC82E0: ((676,), "b1f0864d702cf5d41aeeffbb303edff8cf550e49283fb590cac4e2b8d8c9ec35"),
+    0xFC8590: ((121,), "b0825563fffd24f3563755f38bdba34af653ba78289cf20a3abb3f797b008738"),
+    0x1015C00: ((22337,), "ef937a256ee29015b127a5669481f6b6cb238c81d86eea088801217835e43373"),
+    0x1091D30: ((1297,), "e7b90808b5c672474c52200cf13a8cdc287fe0cae7192b0ddc8e71686534e1b4"),
+    0x109CA70: ((826,), "03031ac7ec681150693ac33913cc03f9c93797b86b1127ce2fe6395f232b4de0"),
+    0x10EC570: ((222,), "b2983453712aeb7aa0c5e159229ab891acd58cc12603a59c59629d2c0d2e4eb7"),
+    0x10ED220: ((402,), "3eb307a9e0fbfff38113588c418a606fd069f4c25f3c8ae3bfeac4cc780a589c"),
+    0x10EE490: ((239, 117, 190, 24, 37), "d1d0e45a2c5c86d472058d10ef908b1d07578df26f41afb950e9c92974361a3c"),
+    0x10F8BE0: ((1780,), "e2420381117e38ff95dfdfa4bc9d79307268145167d0a67da71b7ac3bc675e68"),
+    0x11060C0: ((248,), "7dbd3c69f2573c4fa2eaa1b2740afbb60920270e53bf85e6fa9f92909c479009"),
+}
+SIDE_POSITION_REFERENCES = {
+    0xBA8BC0: (29, "50dc342353d861ebfd615aac4d3a21a3fc317e4a706998f4abe3cd9e4a2e5255"),
+    0xBA8BE0: (105, "a8b610efaff3967773c8f10e56f363c0f669d3c81b59d744d089d918e1e54463"),
+}
+
+# Each chain ends at one of the four direct parents. The longer chains
+# also bind the alternate stack buffers supplied by outer callers.
+SIDE_POSITION_TRANSFERS = {
+    0xAA64B0: (0x937E2F, 0x937EDC, 0xA23042, 0xA230CF, 0xAA7C93, 0xAA7D3C, 0xAA8181, 0xAA81F8, 0xAA8292,
+               0xAA8322, 0xAA83C2, 0xFC4C22, 0xFC4CDB, 0xFC83F1, 0xFC84E3, 0x1091E61, 0x1091F21,
+               0x109CC93, 0x10EC5BF, 0x10ED30C, 0x10ED346, 0x10EE5CC, 0x10EE626, 0x10F907C, 0x10F911E,
+               0x1106146,),
+    0xBDC900: (0xBEB5F2, 0xBEB700,),
+    0xBEB4F0: (0xC31453, 0xC35798,),
+    0xBF5C10: (0xC01AF1, 0xC01B27,),
+    0xC01A90: (0xC311A1, 0xC34180,),
+    0xC31040: (0xC35A8B,),
+    0xC336F0: (0xC359E1,),
+    0xC353F0: (0xC3664E,),
+    0xC35B10: (0xC3695E, 0xC36F60,),
+    0xC36D60: (0x2E6FE1, 0x8437B7, 0x8E3548, 0x8E369C, 0x929A64, 0x92AD9D, 0x92AEBC, 0xAA6A44, 0xC5FE44,
+               0xF07915,),
+    0xC64700: (0xC733BE, 0xC73408,),
+    0xC72870: (0xC7B8C3, 0xC7FF99,),
+    0xFC82E0: (0xFC85E1, 0x1018A10, 0x1018B2C, 0x1018C55, 0x1018D7E, 0x1018EAA, 0x1018FD6, 0x1019102,),
+}
+SIDE_POSITION_WRITES = (
+    (0xBE3AB7, 0xBE3AAF, 0xBE3AB4, 14),
+    (0xBFB173, 0xBFB152, 0xBFB157, 6),
+    (0xC661F1, 0xC661E9, 0xC661EE, 12),
+    (0xC683BB, 0xC683B3, 0xC683B8, 12),
+    (0xC7879B, 0xC78792, 0xC78798, 12),
+)
+SIDE_POSITION_READS = (
+    (0xBF745E, 0xBF745B, 6), (0xBF7888, 0xBF7885, 6),
+    (0xC6742F, 0xC6742C, 12), (0xC674CF, 0xC674CC, 12),
+    (0xC6768C, 0xC67689, 12), (0xC67BC4, 0xC67BC1, 12),
+    (0xC72F6A, 0xC72F59, 15), (0xC733C9, 0xC733C3, 15),
+)
+
+
+def side_position_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": SIDE_POSITION_POLICY},
+         "rebuilt": {"export": name, "boundary": SIDE_POSITION_POLICY}}
+        for name, (rva, size) in SIDE_POSITIONS.items()
+    ]
+
+
+def side_position_layout(image):
+    # Independent 228-byte clears and final dwords of the two context copies.
+    for site, call in ((0xC367D4, 0xC367DA), (0xC7FD78, 0xC7FD7E), (0xC7FD8A, 0xC7FD90)):
+        require(read_instruction(image, site, "2BI") == (0x41, 0xB8, 228), "Wrong position context size")
+        require_call(image, call, 0x114D250)
+    require(read_instruction(image, 0xC7B8B3, "3B") == (0x8B, 0x40, 96) and
+            read_instruction(image, 0xC7B8BE, "3B") == (0x89, 0x41, 96) and
+            read_instruction(image, 0xC7FF76, "3B") == (0x8B, 0x49, 96) and
+            read_instruction(image, 0xC7FF81, "3B") == (0x89, 0x4A, 96), "Incomplete position context copy")
+
+    # The initializer preserves the high byte of flags, sets side bit zero
+    # and stores two signed words as full dword positions.
+    for call in (0xC36929, 0xC36E13):
+        require_call(image, call, 0xBC9AB0)
+    require(read_instruction(image, 0xBC9AC9, "3B") == (0x83, 0xE0, 1) and
+            read_instruction(image, 0xBC9ACC, "3BI") == (0x41, 0x81, 0xE2, 0xFF000000) and
+            read_instruction(image, 0xBC9AD9, "3B") == (0x44, 0x89, 0x11) and
+            read_instruction(image, 0xBC9AEB, "4B") == (0x48, 0x6B, 0xF0, 108) and
+            read_instruction(image, 0xBC9B06, "4B") == (0x48, 0x6B, 0xF8, 108) and
+            read_instruction(image, 0xBC9AF4, "4B") == (0x41, 0x0F, 0xBF, 0xC0) and
+            read_instruction(image, 0xBC9B0A, "3B") == (0x0F, 0xBF, 0xC3) and
+            read_instruction(image, 0xBC9AFE, "3B") == (0x89, 0x46, 20) and
+            read_instruction(image, 0xBC9B10, "3B") == (0x89, 0x47, 20), "Changed position initialization")
+    # The mask update can clear the other field only on a matching position.
+    require(read_instruction(image, 0xBA8C0B, "5B") == (0x46, 0x3B, 0x4C, 0x10, 20) and
+            read_instruction(image, 0xBA8C1A, "5BI") == (0x42, 0xC7, 0x44, 0x10, 60, 0) and
+            read_instruction(image, 0xBA8C23, "4B") == (0x45, 0x09, 0x5A, 8), "Changed position mask update")
+    require(read_instruction(image, 0xBA8C99, "4B") == (0x8B, 0x7C, 8, 60) and
+            read_instruction(image, 0xBA8CA5, "4B") == (0x8B, 0x54, 8, 20), "Wrong paired field read")
+    require_call(image, 0xBA8CAC, 0xA3EA70)
+    require(read_instruction(image, 0xC36E53, "2B") == (0xF7, 0xD0) and
+            read_instruction(image, 0xC36E5B, "6B") == (0x42, 0x83, 0x7C, 0x38, 20, 7) and
+            read_instruction(image, 0xC36E61, "B") == (0x7D,), "Wrong independent signed position check")
+
+
+def side_position_entries(image):
+    verify_witnesses(image, SIDE_POSITION_CALLERS)
+    for rva, (n, digest) in SIDE_POSITION_REFERENCES.items():
+        offset = image.offset(image.base + rva, n, executable=True)
+        require(sha(image.span(offset, n)) == digest, "Changed context reference")
+    for rva, size in SIDE_POSITIONS.values():
+        for offset in range(rva, (rva + size + 15) & ~15):
+            require(struct.pack("<Q", image.base + offset) not in image.data, "Unexpected position helper pointer")
+    for dest, sites in SIDE_POSITION_TRANSFERS.items():
+        for site in sites:
+            require_call(image, site, dest)
+    side_position_layout(image)
+
+    def context(site, reg):
+        require(read_instruction(image, site, "3B") == (0x48 + reg // 8, 0x8B, 0xC8 + reg % 8),
+                "Wrong context pointer")
+
+    for site, clear, move, reg in SIDE_POSITION_WRITES:
+        context(move, reg)
+        require(read_instruction(image, clear, "3B") == (0x45, 0x33, 0xC0), "Expected zero side value")
+        require_call(image, site, SIDE_POSITIONS["setSideValue"][0])
+    for site, move, reg in SIDE_POSITION_READS:
+        context(move, reg)
+        require_call(image, site, SIDE_POSITIONS["oppositePositionAtLeastSeven"][0])
+        if site == 0xC72F6A:
+            require(read_instruction(image, 0xC72F72, "3B") == (0x88, 0x47, 2), "Wrong byte result")
+        else:
+            test = 0xBF7890 if site == 0xBF7888 else site + 5
+            require(read_instruction(image, test, "2B") == (0x85, 0xC0), "Wrong dword result")
+
+
+def check_side_position_flow(code):
+    """Fixed four-byte field accesses on the reviewed position context."""
+    if len(code) == 19:
+        require(struct.unpack_from("<2B", code) == (0x8B, 0xC2) and
+                struct.unpack_from("<4B", code, 2) == (0x45, 0x0F, 0xBF, 0xC8) and
+                struct.unpack_from("<3B", code, 6) == (0x83, 0xE0, 1) and
+                struct.unpack_from("<4B", code, 9) == (0x48, 0x6B, 0xC0, 108) and
+                struct.unpack_from("<5B", code, 13) == (0x44, 0x89, 0x4C, 8, 60) and
+                code[18] == 0xC3, "Unexpected signed side store")
+        check_leaf_edges({0: (2,), 2: (6,), 6: (9,), 9: (13,), 13: (18,), 18: ()})
+        return
+    require(len(code) == 22, "Unexpected position helper length")
+    require(struct.unpack_from("<4B", code) == (0x8B, 1, 0xF7, 0xD0) and
+            struct.unpack_from("<3B", code, 4) == (0x83, 0xE0, 1) and
+            struct.unpack_from("<4B", code, 7) == (0x48, 0x6B, 0xD0, 108) and
+            struct.unpack_from("<2B", code, 11) == (0x33, 0xC0) and
+            struct.unpack_from("<4B", code, 13) == (0x83, 0x7C, 10, 20) and
+            struct.unpack_from("<4B", code, 18) == (0x0F, 0x9D, 0xC0, 0xC3),
+            "Unexpected signed position check")
+    check_leaf_edges({0: (2,), 2: (4,), 4: (7,), 7: (11,), 11: (13,), 13: (18,), 18: (21,), 21: ()})
+
+
+def side_position_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_side_position_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": SIDE_POSITION_POLICY,
+            "entryAnchor": "pe-side-position" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def side_position_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    side_position_entries(image)
+    return {name: side_position_body(image, image.base + rva, size, original=True)
+            for name, (rva, size) in SIDE_POSITIONS.items()}
+
+
+def compare_side_positions(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(SIDE_POSITIONS), "Wrong position helper exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected position code sections")
+    bodies = read_predicate_object(obj, SIDE_POSITIONS)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Position helper layout")
+        size = SIDE_POSITIONS[name][1]
+        right = side_position_body(output, start, size, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked position helpers disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected position code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in SIDE_POSITIONS]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -3258,6 +3493,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
+    if policy == SIDE_POSITION_POLICY:
+        require(inputs[1]["sha256"] == SIDE_POSITION_HEADER_SHA256, "Changed position context")
     if policy == SELECTION_KEY_POLICY:
         require(inputs[1]["sha256"] == SELECTION_KEY_HEADER_SHA256, "Changed selection key descriptor")
     if policy == CONTEXT_POLICY:
@@ -3284,6 +3521,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         COLUMN_HELPER_POLICY: (column_helper_originals, compare_column_helper),
         SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
         RECURSIVE_FILTER_POLICY: (recursive_filter_originals, compare_recursive_filters),
+        SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
