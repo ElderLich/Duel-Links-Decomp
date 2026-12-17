@@ -390,12 +390,6 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete linked option for Steam 27397970")
         return OPTION_LINKED_POLICY
-    if OPTION_VALUE_POLICY in sides:
-        if (recipe.get("target") != ACTIVATION_TARGET or functions != option_value_manifest()
-                or recipe.get("inputs") != OPTION_VALUE_INPUTS
-                or any(type(item["original"]["size"]) is not int for item in functions)):
-            raise GateError("Expected the complete option value for Steam 27397970")
-        return OPTION_VALUE_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -3490,7 +3484,7 @@ def compare_linked_options(originals, output, obj):
         require(start == (cursor + 15) & ~15, "Linked option layout")
         size = LINKED_OPTIONS[name][1]
         right = option_linked_body(output, start, size, original=False)
-        require(bodies[name].hex() == right["hex"], "Object and linked linked option disagree")
+        require(bodies[name].hex() == right["hex"], "Object and linked option bodies disagree")
         linked[name] = right
         cursor = start + size
     require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected linked option code extent")
