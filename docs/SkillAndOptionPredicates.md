@@ -41,10 +41,10 @@ The +16 check and +40 value slot use different parameter lists under the Win64 c
 
 | Rule | Entry | Size | Changed source first differences, zero-based |
 | --- | --- | ---: | --- |
-| option-value-x64-v1 | [nextValue](../Source/steam_27397970/option_value.cpp) · 0xE1F760 | 7 | field 3, increment 4, argument 2, signed read 1, narrowed result 1 |
+| option-value-x64-v1 | [nextValue](../Source/steam_27397970/option_value.cpp) · 0xE1F760 | 7 | field 3, increment 4, argument 2, signed read 1, narrowed field read 1 |
 | option-linked-x64-v1 | [optionLinked](../Source/steam_27397970/option_linked.cpp) · 0xE14850 | 26 | field 13, inversion 15, argument 4, null handling 9 |
 
-**Value.** The only +40 owner is row 507 in the 530-row table at 0x13D5680. The value call at 0xEE7CF4 takes 18 argument positions. It reads a live unsigned word at offset 22 of the first descriptor and adds one. The next instruction stores all 32 result bits. A word of 65,535 gives 65,536. The first pointer must be valid. The existing declaration covers the accessed prefix. A 56-byte allocation stride elsewhere does not establish a complete source type.
+**Value.** The only +40 owner is row 507 in the 530-row table at 0x13D5680. The value call at 0xEE7CF4 takes 18 argument positions. It reads a live unsigned word at offset 22 of the first descriptor and adds one. The next instruction stores all 32 result bits. A word of 65,535 gives 65,536. The width control narrowed the input to eight bits before addition and retained a full-width return. The first pointer must be valid. The existing declaration covers the accessed prefix. A 56-byte allocation stride elsewhere does not establish a complete source type.
 
 **Link.** The +16 call at 0xEE67CC uses 15 arguments. Argument 14 is the row pointer. The callback first checks that pointer, then tests the entire pointer at offset 40 and returns zero or one. It calls neither pointer. All 93 relocated owners are noninitial rows across five tables. Only one of these rows has a populated value slot, and that slot names a third function. Five additional address loads support identity comparisons. A comparison to the following row uses an offset of 88. Null rows, null slots and pointers with only high bits set distinguish the two tests.
 
