@@ -215,6 +215,15 @@
       "units": [
         "steam-27397970:optionLinked"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex",
+      "basis": "ElderLich approved the tuner mode function, rule and recipe after the isolated comparison. OpenAI Codex assisted with reconstruction and verification.",
+      "receipt_sha256": "81380a339c942c86b32bceba01c37fa709e566940543c0b788e14379f13d7117",
+      "units": [
+        "steam-27397970:tunerOnlyMode"
+      ]
     }
   ]
 }

@@ -1224,6 +1224,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:tunerOnlyMode",
+      "name": "tunerOnlyMode",
+      "target": "steam-27397970",
+      "original_rva": "0x3167f0",
+      "body_bytes": 120,
+      "body_sha256": "247985cbbe684752079e1521e909296614bb88eff319622b05d22ea7dce66371",
+      "boundary": "tuner-mode-x64-v1",
+      "source": "Source/steam_27397970/tuner_mode.cpp",
+      "recipe": "config/recipes/steam_27397970_tuner_mode.local.json",
+      "recipe_template": "config/recipes/steam_27397970_tuner_mode.example.json",
+      "first_recorded_date": "2026-12-17",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "81380a339c942c86b32bceba01c37fa709e566940543c0b788e14379f13d7117",
+        "recorded_at": "2026-12-17T21:16:30.737000Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
