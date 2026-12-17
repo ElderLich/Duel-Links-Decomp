@@ -68,6 +68,7 @@
     "position-column-helper-x64-v1": "Column helper check",
     "score-complement-x64-v1": "Score complement check",
     "recursive-filter-x64-v1": "Recursive filter check",
+    "side-position-x64-v1": "Side context check",
     "activation-context-x64-v1": "Two-context check"
   };
 
