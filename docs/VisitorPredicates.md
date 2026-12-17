@@ -1,6 +1,6 @@
-# Seven scalar functions on Steam 27397970
+# Nine scalar functions on Steam 27397970
 
-These six separately reviewed rules accept only the following complete functions. Each recipe uses the pinned x64 tools and has a single C++ input. The names describe the observed operations.
+These seven separately reviewed rules accept only the following complete functions. Each recipe uses the pinned x64 tools and has a single C++ input. The names describe the observed operations.
 
 | Rule and recipe | Source | Entry RVA | Bytes | First unequal byte in altered builds |
 | --- | --- | --- | ---: | --- |
@@ -11,6 +11,8 @@ These six separately reviewed rules accept only the following complete functions
 | [position-score-x64-v1](../config/recipes/steam_27397970_position_score.example.json) | [signedThresholdSix](../Source/steam_27397970/position_score.cpp) | 0x93A8D0 | 11 | 6, 4, 3, 6, 2 |
 | [position-column-helper-x64-v1](../config/recipes/steam_27397970_position_column_helper.example.json) | [positionColumn](../Source/steam_27397970/position_column_helper.cpp) | 0x2BBA00 | 83 | 14, 33, 63, 4 |
 | [score-complement-x64-v1](../config/recipes/steam_27397970_score_complement.example.json) | [complementWithFloor](../Source/steam_27397970/score_complement.cpp) | 0x8E1710 | 18 | 11, 1, 8, 8, 0 |
+| [recursive-filter-x64-v1](../config/recipes/steam_27397970_recursive_filter.example.json) | [atMostSixWithZero](../Source/steam_27397970/recursive_filter.cpp) | 0x8EA540 | 19 | 2, 8, 0, 3, 6, 1 |
+| recursive-filter-x64-v1 | [secondNotThirteen](../Source/steam_27397970/recursive_filter.cpp) | 0x95AF20 | 9 | 4, 6, 2, 3 |
 
 ## Distinguish the argument contracts
 
@@ -38,11 +40,19 @@ The only direct call is at 0x90DD4E inside 0x902300. The function caps the signe
 
 The review checked fourteen blocks. Of 2,112 constructed cases, 968 bypassed on zero, 384 already had a score and 320 took the rank bypass. The remaining 440 reached the leaf, including 64 double reads. These controls do not establish reachability from the start of the caller. Older builds use a different final register. The five altered builds change the base, cap, signedness, branch direction and input width in that order.
 
+### Recursive filters
+
+Both functions receive a side, position and index in the low 32 bits of the first three integer registers. The first returns one when the signed position is at most six and the entire index is zero. Negative positions pass that bound. The second returns one unless the position equals thirteen. Both return a full 32-bit zero or one. Unused parameters preserve the calling convention.
+
+Six address loads pass a filter. A seventh compares its identity. Follow argument ten into 0x964790 and argument five into 0x972900. Three self-calls forward an existing filter. Across ten functions, 37 direct transfers lead through this graph and 21 indirect calls consume the filters. Four calls compare the result against a running rank. Other paths test the result or save it first. Seven incidental register values do not extend the call set. In particular, the sole wrapper clears the seventh argument before the apparent extra transfer at 0x8E4DDC.
+
+The gate checks caller hashes, argument producers and consumers, identity tests, callback targets and both return paths. The table gives zero-based mismatch offsets for changed constants, inverted conditions, narrower inputs, unsigned comparison, narrowed index and reordered tests where applicable. Both earlier builds retain these operations. They add a jump on the way to the common call.
+
 ## Review and reproduction
 
 - **Q1–Q5.** The source uses ordinary integer operations. No hand-emitted instructions or invented structure layouts are needed. Caller reads and owners are independently checked in the verifier.
-- **Q6–Q9.** IDA starts, complete return paths, linked exports and COFF symbols agree. Alignment is excluded. These groupings reflect observed contracts. Original translation units and original symbol names remain unknown. The two field comparisons must be enrolled together.
+- **Q6–Q9.** IDA starts, complete return paths, linked exports and COFF symbols agree. Alignment is excluded. These groupings reflect observed contracts. Original translation units and original symbol names remain unknown. The field comparisons form one inseparable pair and the recursive filters another.
 - **Q10–Q12.** Comments explain the non-obvious width and wrapping rules. The source checks, separate compiler `/W3 /WX` and linker `/WX` trials and normal builds passed. The repository contains independently written source and sanitized metadata.
 - **Q13–Q14.** The same operations were checked in both older Steam inputs. Only the current build gains these matches. The disjunction has no side effects. The signed subtraction is bounded, and the reflection uses unsigned arithmetic. No equivalent rewrite justifies changing the pinned source without another review.
 
-Run `python Tools/refresh.py` with the private inputs to repeat all eighteen recipes. The verifier binds the original image, caller ranges, source, recipe and generated artifacts. It checks full boundaries and compares every byte without normalizing references. The tests also reject changes to the branch destinations, widths, owners, substitution path, compiler inputs and scope. Longer or shorter code failed separately, including a 70-byte column variant diverging at 16 and a 20-byte field variant diverging at zero. The wrong revision diverged at byte one. None of the dispatchers, visitors or lookup routines earns verified bytes.
+Run `python Tools/refresh.py` with the private inputs to repeat all nineteen recipes. The verifier binds the original image, caller ranges, source, recipe and generated artifacts. It checks full boundaries and compares every byte without normalizing references. The tests also reject changes to the branch destinations, widths, owners, substitution path, compiler inputs and scope. Longer or shorter code failed separately, including a 70-byte column variant diverging at 16 and a 20-byte field variant diverging at zero. The wrong revision diverged at byte one. None of the dispatchers, visitors or lookup routines earns verified bytes.

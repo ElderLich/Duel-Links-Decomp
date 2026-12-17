@@ -31,6 +31,8 @@ The [position column helper](VisitorPredicates.md#column-helper) has its own `po
 
 The [score complement](VisitorPredicates.md#score-complement) uses `score-complement-x64-v1` for the one 18-byte function at `0x8E1710`. Verify the sole direct call, the complete reviewed scoring arm, signed cap and low-word subtraction. No part of its parent is enrolled.
 
+The [recursive filters](VisitorPredicates.md#recursive-filters) use `recursive-filter-x64-v1` for exactly the 19-byte and 9-byte leaves at `0x8EA540` and `0x95AF20`. Both entries share one recipe. Check the three dword inputs, both recursive routes, identity comparisons and forwarded pointers against the fixed caller set. Verify the signed position comparison, full index and dword returns. Recheck both the object and linked image during integration.
+
 The [signed position score](VisitorPredicates.md) has its own `position-score-x64-v1` rule. The complete owner and alias tables, both side paths, primary wrapper, visitor mode, argument widths and signed ranking are required for its single 11-byte function. No visitor or alternative score is enrolled by this rule.
 
 The [skill and option rules](SkillAndOptionPredicates.md) have separate manifests. `skill-range-x64-v1` requires both skill contexts, both lists and the alternate routes. `option-seventh-x64-v1` requires the four row owners, alias exclusions, all dispatcher callers and full dword forwarding. These scopes contain one and two functions respectively.
