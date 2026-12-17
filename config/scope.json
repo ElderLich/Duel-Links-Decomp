@@ -1124,6 +1124,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:nextValue",
+      "name": "nextValue",
+      "target": "steam-27397970",
+      "original_rva": "0xe1f760",
+      "body_bytes": 7,
+      "body_sha256": "5b306df8fd3c203b3f68aeb32ee9f3f58703490802bed4f6696c1f197dc82bd9",
+      "boundary": "option-value-x64-v1",
+      "source": "Source/steam_27397970/option_value.cpp",
+      "recipe": "config/recipes/steam_27397970_option_value.local.json",
+      "recipe_template": "config/recipes/steam_27397970_option_value.example.json",
+      "first_recorded_date": "2026-12-17",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "dba24bcdd687ebbad16d27ca9d800ba317d4734504ae74e4e212dee4bd593de4",
+        "recorded_at": "2026-12-17T18:05:40.324674Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
