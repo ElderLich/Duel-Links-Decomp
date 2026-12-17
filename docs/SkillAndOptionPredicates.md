@@ -37,7 +37,7 @@ The [integration ledger](../config/integration.json) credits the three bodies ab
 
 ## Option rows and values
 
-The +16 check and +40 value slot have different calling conventions. Both are dispatched through 0xEE5FE0. Its four direct callers and eight indirect sites distinguish these two paths from the other slots and a separate array. The review covered seven ordinary tables, a follow-up table and remappings. A separate 14-row table has neither body in these roles.
+The +16 check and +40 value slot use different parameter lists under the Win64 calling convention. Both are dispatched through 0xEE5FE0. Its four direct callers and eight indirect sites distinguish these two paths from the other slots and a separate array. The review covered seven ordinary tables, a 14-row follow-up table and their remappings. The follow-up table contains neither callback.
 
 | Rule | Entry | Size | Changed source first differences, zero-based |
 | --- | --- | ---: | --- |
