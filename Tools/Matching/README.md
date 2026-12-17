@@ -12,13 +12,13 @@ python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 
 ## December 16, 2026 integration
 
-The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **53 functions and 1,284 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
+The [public report](https://elderlich.github.io/Duel-Links-Decomp/progress/) counts **55 functions and 1,317 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
 
 | Steam build | Target key | Revision at RVA `0x2060` | Matched functions | Body bytes |
 | --- | --- | --- | ---: | ---: |
-| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 53 | 1,284 |
+| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 55 | 1,317 |
 | November 26718015 | `steam-current` (historical key) | [`0x1456b`](../../Source/revision.cpp) | 3 | 18 |
-| Full regression and current build | | | 56 | 1,302 |
+| Full regression and current build | | | 58 | 1,335 |
 
 Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes, [three position predicates](../../docs/PositionPredicates.md) totaling 30 bytes, [five registry conditions](../../docs/RegistryConditions.md) totaling 187 bytes, [five selection checks](../../docs/SelectionConditions.md) totaling 124 bytes, [six two-context checks](../../docs/ActivationContexts.md) totaling 118 bytes and [two selection key comparisons](../../docs/SelectionKeys.md) totaling 54 bytes. The [chain, column and field rules](../../docs/VisitorPredicates.md) add four functions and 116 bytes. The [skill and option rules](../../docs/SkillAndOptionPredicates.md) add three functions and 52 bytes.
 

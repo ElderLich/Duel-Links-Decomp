@@ -33,4 +33,24 @@ The two bodies read a dword at stack offset 56. Both retain fifteen argument pos
 - Q9–Q10 and Q12. The names and unused parameter types are inferred. Comments explain the observed widths. The implementations are new work. The release includes no original binary or decompiler listing.
 - Q13. On the November build the corresponding entries are 0x28000, 0xE81EB0 and 0xE32F60. On the earlier archive they are 0x27570, 0xE6B630 and 0xE1D7F0. The same owners and argument widths corroborate the active review.
 
-The [integration ledger](../config/integration.json) credits only the three bodies. Callers, tables, diagnostic variants and reconstructed names add no matched bytes. Run `python Tools/refresh.py` with the pinned local inputs for a complete rebuild. The public `--check` path validates fixtures and the existing snapshot.
+The [integration ledger](../config/integration.json) credits the three bodies above separately from the later options. Callers, tables, diagnostic variants and reconstructed names add no matched bytes. Run `python Tools/refresh.py` with the pinned local inputs for a complete rebuild. The public `--check` path validates fixtures and the existing snapshot.
+
+## Option rows and values
+
+The +16 check and +40 value slot have different calling conventions. Both are dispatched through 0xEE5FE0. Its four direct callers and eight indirect sites distinguish these two paths from the other slots and a separate array. The review covered seven ordinary tables, a follow-up table and remappings. A separate 14-row table has neither body in these roles.
+
+| Rule | Entry | Size | Changed source first differences, zero-based |
+| --- | --- | ---: | --- |
+| option-value-x64-v1 | [nextValue](../Source/steam_27397970/option_value.cpp) · 0xE1F760 | 7 | field 3, increment 4, argument 2, signed read 1, narrowed result 1 |
+| option-linked-x64-v1 | [optionLinked](../Source/steam_27397970/option_linked.cpp) · 0xE14850 | 26 | field 13, inversion 15, argument 4, null handling 9 |
+
+**Value.** The only +40 owner is row 507 in the 530-row table at 0x13D5680. The value call at 0xEE7CF4 takes 18 argument positions. It reads a live unsigned word at offset 22 of the first descriptor and adds one. The next instruction stores all 32 result bits. A word of 65,535 gives 65,536. The first pointer must be valid. The existing declaration covers the accessed prefix. A 56-byte allocation stride elsewhere does not establish a complete source type.
+
+**Link.** The +16 call at 0xEE67CC uses 15 arguments. Argument 14 is the row pointer. The callback first checks that pointer, then tests the entire pointer at offset 40 and returns zero or one. It calls neither pointer. All 93 relocated owners are noninitial rows across five tables. Only one of these rows has a populated value slot, and that slot names a third function. Five additional address loads support identity comparisons. A comparison to the following row uses an offset of 88. Null rows, null slots and pointers with only high bits set distinguish the two tests.
+
+### Review of the two new bodies
+
+- Q1–Q5 and Q14. Both definitions use readable C++ with measured field offsets. The 72-byte row layout retains unnamed gaps. No code bytes, forced placement or relocation changes are used.
+- Q6–Q8 and Q11. The owner and dispatch checks bind complete ranges to the target, COFF symbols and linked output. Normal and strict MSVC 14.44.35229 builds match. The [full integration](../config/integration.json) compiles both recipes and the prior scope.
+- Q9–Q10 and Q12. Function names, field meanings, unused types and historical compiler identity remain inferred. Conditional trials established forwarding and the result with supplied event or guard conditions. Natural event reachability remains open.
+- Q13. The November value and link counterparts are 0xE34780 and 0xE29850. The earlier archive corroborates the value path at 0xE1EFC0. No earlier link counterpart was established. These comparisons earn no additional body credit.
