@@ -6,12 +6,12 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261217T181713Z-a4e346fded2840538fde82e8353a8331",
-    "completed_at": "2026-12-17T18:18:17.332226Z",
+    "id": "20261217T182105Z-9fd6d263b82a46e4a31f3297241f3d56",
+    "completed_at": "2026-12-17T18:21:56.332790Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "02651e192abfc5c17f0dfcddb487ad7d67c53dc8f807efd682301d45130e5559"
+    "snapshot_sha256": "d6304bd7ca1dbeea6365398005ab925bedcf1b672dc1e4ae92604402d5ff0aa6"
   },
   "scope": {
     "inventory_complete": false,
