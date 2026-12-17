@@ -18,6 +18,8 @@ Assign disjoint edit ownership and separate private evidence outputs. The lead i
 
 ## Establish the current state
 
+Read [passes 15 and 16](../2026-12-18-pass16.md) first. Check for local review branches with the 31 and 175 proposed source files and their tests. Only the verified enrolled rebuild and sanitized notes went to the public branch. Recheck all first differences, true entry boundaries, ordered dependencies and negative controls. Preserve the existing 59 accepted Steam entries. The four isolated equalities include repeated trials and have no additional acceptance credit.
+
 Start with [pass 14](../2026-12-18-pass14.md) and check Git for newer handoffs. The six-byte constant return trial failed the trusted start requirement. It remains separate from the two outstanding intake trials and earns no credit. Preserve the existing verifier. For card-driven work, use the private companion's latest batches of 20 or 30 complete functions, check the exact Steam ranges and callers, and distinguish a shared branch from an individual card result. Keep the decompilations and per-card evidence private.
 
 Read `AGENTS.md`, `docs/Standards.md`, `README.md`, `CONTRIBUTING.md`, `docs/MatchingPolicy.md`, `Tools/Matching/README.md`, `site/agents.md`, `config/targets.json`, `config/scope.json`, `config/integration.json`, and the relevant source and recipes. Inspect Git status in each affected repository. Preserve local changes, untracked Atlas sources, ignored receipts, recipes and earlier failed attempts.
