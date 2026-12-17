@@ -187,6 +187,16 @@
         "steam-27397970:atMostSixWithZero",
         "steam-27397970:secondNotThirteen"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex · 6.3 Astra",
+      "basis": "ElderLich approved the side position rule, recipe and scope. OpenAI Codex assisted with reconstruction and verification under the project credit 6.3 Astra.",
+      "receipt_sha256": "eb908dade94dda0a76bcc0809e4d4bd389fbf4492ee1c9390505494eb0ae8539",
+      "units": [
+        "steam-27397970:setSideValue",
+        "steam-27397970:oppositePositionAtLeastSeven"
+      ]
     }
   ]
 }
