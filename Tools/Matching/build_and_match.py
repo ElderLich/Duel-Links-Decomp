@@ -384,6 +384,18 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete option value for Steam 27397970")
         return OPTION_VALUE_POLICY
+    if OPTION_LINKED_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != option_linked_manifest()
+                or recipe.get("inputs") != OPTION_LINKED_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete linked option for Steam 27397970")
+        return OPTION_LINKED_POLICY
+    if OPTION_VALUE_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != option_value_manifest()
+                or recipe.get("inputs") != OPTION_VALUE_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete option value for Steam 27397970")
+        return OPTION_VALUE_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -3406,6 +3418,85 @@ def compare_option_values(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in OPTION_VALUES]
 
 
+OPTION_LINKED_POLICY = "option-linked-x64-v1"
+OPTION_LINKED_SOURCE = "Source/steam_27397970/option_linked.cpp"
+OPTION_LINKED_INPUTS = [OPTION_LINKED_SOURCE, "include/duel_option.h"]
+OPTION_LINKED_HEADER_SHA256 = "879a0038fa331f2d49fccaa220ac89bab9541874783298dbe66b69ea9ce97449"
+LINKED_OPTIONS = {"optionLinked": (0xE14850, 26)}
+
+
+def option_linked_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": OPTION_LINKED_POLICY},
+         "rebuilt": {"export": name, "boundary": OPTION_LINKED_POLICY}}
+        for name, (rva, size) in LINKED_OPTIONS.items()
+    ]
+
+
+def option_linked_entries(image):
+    option_row_dispatch(image)
+    owners = option_row_owners(image, *LINKED_OPTIONS["optionLinked"], 16)
+    require(len(owners) == 93 and all(first < i for _, i, first, *_ in owners),
+            "Wrong linked row position")
+    require([(base, i, value) for base, i, _, _, value, _ in owners if value] ==
+            [(0x13DEB90, 95, image.base + 0xE26F50)], "Changed linked value owner")
+    for site, rex, mode in ((0xE1F846, 0x48, 0x0D), (0xEE8288, 0x48, 5), (0xEE834B, 0x48, 5),
+                            (0xEE9834, 0x4C, 5), (0xEE9E1A, 0x48, 5)):
+        prefix, op, register, displacement = read_instruction(image, site, "3Bi")
+        require((prefix, op, register) == (rex, 0x8D, mode) and site + 7 + displacement == 0xE14850,
+                "Unexpected linked predicate identity")
+    require(read_instruction(image, 0xEE9A77, "4B") == (0x4D, 0x39, 0x46, 0x58) and
+            read_instruction(image, 0xEE9E2C, "4B") == (0x49, 0x39, 0x46, 16),
+            "Changed linked row comparison")
+
+
+def check_option_linked_flow(code):
+    require(len(code) == 26 and struct.unpack_from("<5B", code) == (0x48, 0x8B, 0x44, 0x24, 112) and
+            struct.unpack_from("<5B", code, 5) == (0x48, 0x85, 0xC0, 0x74, 13) and
+            struct.unpack_from("<7B", code, 10) == (0x48, 0x83, 0x78, 40, 0, 0x74, 6) and
+            struct.unpack_from("<BI4B", code, 17) == (0xB8, 1, 0xC3, 0x33, 0xC0, 0xC3),
+            "Expected non-null row and value checks")
+    check_leaf_edges({0: (5,), 5: (8,), 8: (10, 23), 10: (15,), 15: (17, 23),
+                      17: (22,), 22: (), 23: (25,), 25: ()})
+
+
+def option_linked_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_option_linked_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": OPTION_LINKED_POLICY,
+            "entryAnchor": "pe-option-linked" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def option_linked_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    option_linked_entries(image)
+    return {name: option_linked_body(image, image.base + rva, size, original=True)
+            for name, (rva, size) in LINKED_OPTIONS.items()}
+
+
+def compare_linked_options(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(LINKED_OPTIONS), "Wrong linked option exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected linked option code sections")
+    bodies = read_predicate_object(obj, LINKED_OPTIONS)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Linked option layout")
+        size = LINKED_OPTIONS[name][1]
+        right = option_linked_body(output, start, size, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked linked option disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected linked option code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in LINKED_OPTIONS]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -3682,6 +3773,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         require(inputs[1]["sha256"] == SIDE_POSITION_HEADER_SHA256, "Changed position context")
     if policy == OPTION_VALUE_POLICY:
         require(inputs[1]["sha256"] == OPTION_VALUE_HEADER_SHA256, "Changed option value header")
+    if policy == OPTION_LINKED_POLICY:
+        require(inputs[1]["sha256"] == OPTION_LINKED_HEADER_SHA256, "Changed linked option header")
     if policy == SELECTION_KEY_POLICY:
         require(inputs[1]["sha256"] == SELECTION_KEY_HEADER_SHA256, "Changed selection key descriptor")
     if policy == CONTEXT_POLICY:
@@ -3709,6 +3802,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
         RECURSIVE_FILTER_POLICY: (recursive_filter_originals, compare_recursive_filters),
         SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
+        OPTION_LINKED_POLICY: (option_linked_originals, compare_linked_options),
         OPTION_VALUE_POLICY: (option_value_originals, compare_option_values),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
