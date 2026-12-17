@@ -1024,6 +1024,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:complementWithFloor",
+      "name": "complementWithFloor",
+      "target": "steam-27397970",
+      "original_rva": "0x8e1710",
+      "body_bytes": 18,
+      "body_sha256": "0c692e8a7c5342461a614a7b5af122d3801d68e553510242648fce6e48b7d324",
+      "boundary": "score-complement-x64-v1",
+      "source": "Source/steam_27397970/score_complement.cpp",
+      "recipe": "config/recipes/steam_27397970_score_complement.local.json",
+      "recipe_template": "config/recipes/steam_27397970_score_complement.example.json",
+      "first_recorded_date": "2026-12-17",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "1aad279751cce0126d09cdaf621e6c5139bece0fbf50ada73897866ad37ffc69",
+        "recorded_at": "2026-12-17T16:09:31.803476Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
