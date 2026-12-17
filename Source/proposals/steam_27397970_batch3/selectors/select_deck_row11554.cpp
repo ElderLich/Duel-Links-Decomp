@@ -1,0 +1,10 @@
+#include "selectors.hpp"
+
+namespace steam_selectors
+{
+extern "C" int selectDeckRow11554(const SelectionRow* row, int player, int) noexcept
+{
+    return scanDeck(player, row->cardID, row->variant,
+                    filterDeckRow11554, nullptr, row->mask, 4);
+}
+}

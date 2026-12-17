@@ -15,6 +15,21 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SOURCE = ROOT / 'Source/proposals/steam_27397970'
 CARDS = ROOT / 'Source/proposals/steam_27397970_batch2'
+EXTENSIONS = ROOT / 'Source/proposals/steam_27397970_batch3'
+EXTENSION_GROUPS = {
+    'priority': 6,
+    'fields': 77,
+    'scans': 94,
+    'selectors': 273,
+    'moves': 78,
+    'pairs': 45,
+    'rules': 198,
+    'routes': 65,
+    'gates': 79,
+    'printed': 101,
+    'names': 39,
+    'tables': 37,
+}
 CARD_GROUPS = {
     'actions': 25,
     'dispatch': 25,
@@ -71,16 +86,17 @@ def main():
     sources = [path for paths in batches.values() for path in paths]
     if len(set(sources)) != len(sources) or set(sources) != set(SOURCE.glob('*.cpp')):
         raise SystemExit('Every proposal must belong to exactly one test group')
-    additional = set()
-    for group, size in CARD_GROUPS.items():
-        files = sorted((CARDS / group).glob('*.cpp'))
-        if len(files) != size or group in batches or additional.intersection(files):
-            raise SystemExit(f'Check the {group} callback inventory')
-        batches[group] = files
-        additional.update(files)
-    if additional != set(CARDS.rglob('*.cpp')):
-        raise SystemExit('Unassigned card proposal')
-    sources.extend(additional)
+    for folder, groups in ((CARDS, CARD_GROUPS), (EXTENSIONS, EXTENSION_GROUPS)):
+        additional = set()
+        for group, size in groups.items():
+            files = sorted((folder / group).glob('*.cpp'))
+            if len(files) != size or group in batches or additional.intersection(files):
+                raise SystemExit(f'Check the {group} callback inventory')
+            batches[group] = files
+            additional.update(files)
+        if additional != set(folder.rglob('*.cpp')):
+            raise SystemExit(f'Unassigned proposal in {folder.name}')
+        sources.extend(additional)
     gate.validate_tool_dependencies(tools, profile['toolchainFiles'], set(sources))
     cc = Path(tools['cc']['path'])
     env = {k: v for k, v in os.environ.items()
@@ -90,13 +106,19 @@ def main():
     for group, paths in batches.items():
         with tempfile.TemporaryDirectory(prefix='callback-', dir=ROOT / 'Build') as directory:
             fixtures = HERE if group in GROUPS else HERE.parent / 'steam_cards'
+            if group in EXTENSION_GROUPS:
+                fixtures = HERE.parent / 'steam_batch'
             inputs = paths + [fixtures / (group + '.cpp')]
             if len({file.stem.lower() for file in inputs}) != len(inputs):
                 raise SystemExit(f'Object name collision in {group}')
-            includes = sorted({SOURCE, ROOT / 'include', paths[0].parent})
-            subprocess.run([cc, '/nologo', '/W4', '/WX', '/O2', '/GS-', '/GR-', '/EHsc', '/Zl',
-                            '/c', *('/I' + str(folder) for folder in includes), *inputs],
-                           cwd=directory, env=env, check=True)
+            includes = {SOURCE, ROOT / 'include', paths[0].parent}
+            if group == 'priority':
+                includes.update({CARDS / 'actions', CARDS / 'dispatch'})
+            # Keep long Windows paths below the command-line limit.
+            for start in range(0, len(inputs), 40):
+                subprocess.run([cc, '/nologo', '/W4', '/WX', '/O2', '/GS-', '/GR-', '/EHsc', '/Zl',
+                                '/c', *('/I' + str(folder) for folder in sorted(includes)),
+                                *inputs[start:start + 40]], cwd=directory, env=env, check=True)
             dll = Path(directory) / 'fixture.dll'
             subprocess.run([tools['link']['path'], '/NOLOGO', '/DLL', '/NOENTRY', '/NODEFAULTLIB',
                             '/MACHINE:X64', '/WX', '/OPT:REF', '/OUT:' + str(dll),

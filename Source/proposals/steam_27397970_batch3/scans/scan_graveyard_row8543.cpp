@@ -1,0 +1,10 @@
+#include "scans.hpp"
+
+namespace steam_scans
+{
+extern "C" int scanGraveyardRow8543(const SelectionRow* row, int player, int parameter) noexcept
+{
+    return scanGraveyard(player, row->cardID, row->variant, filterGraveyardRow8543,
+                         &parameter, row->mask, 0x1000);
+}
+}

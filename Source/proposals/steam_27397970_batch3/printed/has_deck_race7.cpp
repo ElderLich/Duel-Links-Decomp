@@ -1,0 +1,9 @@
+#include "printed.hpp"
+
+namespace steam_printed
+{
+extern "C" bool hasDeckRace7(int side, int slot) noexcept
+{
+    return (printed(listedID(side, slot, deckCards)).second & 0x7e00000u) == 0xe00000u;
+}
+}
