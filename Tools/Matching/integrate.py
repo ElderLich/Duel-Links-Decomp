@@ -133,6 +133,7 @@ COLUMN_HELPER = "position-column-helper-x64-v1"
 SCORE_COMPLEMENT = "score-complement-x64-v1"
 RECURSIVE_FILTER = "recursive-filter-x64-v1"
 SIDE_POSITION = "side-position-x64-v1"
+OPTION_VALUE = "option-value-x64-v1"
 FIELD_ID = "field-id-x64-v1"
 SKILL_RANGE = "skill-range-x64-v1"
 OPTION_SEVENTH = "option-seventh-x64-v1"
@@ -143,7 +144,7 @@ STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 def validate_callbacks(root, units, targets):
     """Each reviewed table is inseparable from its target and one distinct recipe."""
-    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
+    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
         group = [unit for unit in units if unit["boundary"] == boundary]
         if not group:
             continue
@@ -162,6 +163,7 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 SCORE_COMPLEMENT: gate.score_complement_manifest,
                 RECURSIVE_FILTER: gate.recursive_filter_manifest,
                 SIDE_POSITION: gate.side_position_manifest,
+                OPTION_VALUE: gate.option_value_manifest,
                 FIELD_ID: gate.field_id_manifest, SKILL_RANGE: gate.skill_range_manifest,
                 OPTION_SEVENTH: gate.option_seventh_manifest,
                 POSITION_SCORE: gate.position_score_manifest}[boundary]()
@@ -248,6 +250,18 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 or file_identity(root, gate.SIDE_POSITION_SOURCE)["sha256"] !=
                 "be800e20b9cbdf2d657341aac9ef5708f0613542c34f64b1ecc74408e8b24443"):
             raise IntegrationError("Side position source or recipe differs from reviewed scope")
+    if boundary == OPTION_VALUE:
+        prefix = "config/recipes/steam_27397970_option_value"
+        if (any(u["source"] != gate.OPTION_VALUE_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
+                or recipes != {(prefix + ".local.json", prefix + ".example.json")}
+                or template.get("inputs") != gate.OPTION_VALUE_INPUTS
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])
+                or digest(canonical(recipe_shape(template))) !=
+                "1e4331235c6524d2c652759a8da292681abe18edaa6610113c7f70e651c0af95"
+                or file_identity(root, gate.OPTION_VALUE_INPUTS[1])["sha256"] != gate.OPTION_VALUE_HEADER_SHA256
+                or file_identity(root, gate.OPTION_VALUE_SOURCE)["sha256"] !=
+                "6ca5d7cd382b92181fd8c1fae13ff671e9f55dc0a19ad48acfef38e01b957c04"):
+            raise IntegrationError("Option value source or recipe differs from reviewed scope")
     if boundary == FIELD_ID:
         prefix = "config/recipes/steam_27397970_field_ids"
         if (any(u["source"] != gate.FIELD_ID_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
@@ -313,7 +327,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE}:
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE}:
             raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -489,7 +503,7 @@ def validate_snapshot(root, data):
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
     if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}, {SELECTION}, {CONTEXT}, {SELECTION_KEY},
-                          {CHAIN}, {COLUMN}, {COLUMN_HELPER}, {SCORE_COMPLEMENT}, {RECURSIVE_FILTER}, {SIDE_POSITION}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}):
+                          {CHAIN}, {COLUMN}, {COLUMN_HELPER}, {SCORE_COMPLEMENT}, {RECURSIVE_FILTER}, {SIDE_POSITION}, {OPTION_VALUE}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}):
         raise IntegrationError("A recipe must use one reviewed boundary")
     boundary, = boundaries
     callbacks = boundary != LEAF
@@ -506,6 +520,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                    SCORE_COMPLEMENT: {"pe-score-complement"},
                    RECURSIVE_FILTER: {"pe-recursive-filter"},
                    SIDE_POSITION: {"pe-side-position"},
+                   OPTION_VALUE: {"pe-option-value"},
                    FIELD_ID: {"pe-field-id"}, SKILL_RANGE: {"pe-skill-range"},
                    OPTION_SEVENTH: {"pe-option-seventh"},
                    POSITION_SCORE: {"pe-position-score"}}[boundary]
@@ -561,7 +576,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         object_bytes = Path(item["path"]).read_bytes()
         if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
-    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
+    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
         # Bind the enrollment and integration receipt to the exact linked output
         # and rederive every claimed row from the retained artifacts.
         linked = report.get("rebuilt", {})
@@ -583,6 +598,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                 SCORE_COMPLEMENT: (gate.score_complement_originals, gate.compare_score_complement),
                 RECURSIVE_FILTER: (gate.recursive_filter_originals, gate.compare_recursive_filters),
                 SIDE_POSITION: (gate.side_position_originals, gate.compare_side_positions),
+                OPTION_VALUE: (gate.option_value_originals, gate.compare_option_values),
                 FIELD_ID: (gate.field_id_originals, gate.compare_field_ids),
                 SKILL_RANGE: (gate.skill_range_originals, gate.compare_skill_range),
                 OPTION_SEVENTH: (gate.option_seventh_originals, gate.compare_option_seventh),

@@ -378,6 +378,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete side position pair for Steam 27397970")
         return SIDE_POSITION_POLICY
+    if OPTION_VALUE_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != option_value_manifest()
+                or recipe.get("inputs") != OPTION_VALUE_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete option value for Steam 27397970")
+        return OPTION_VALUE_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -3221,6 +3227,185 @@ def compare_side_positions(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in SIDE_POSITIONS]
 
 
+# Seven dispatch tables and the separate follow-up value table. Each
+# tuple binds a complete row range and its independent substitution list.
+OPTION_ROW_TABLES = (
+    (0x13CF8E0, 30, "1e3a2f87324c37e0cdb7ac0d26a999505c2291483cfec8a7e41a0a0ab28b3f85",
+     0x13CF730, 22, "6bac3ecbd90ee2f5bc75c11345c4dc3a63091782f3d2d7a3f686b53151e44efe"),
+    (0x13D2B30, 138, "f1fbc239880a2e9868e309a1ee8586821ae73dead787cc10b6aca3da1a44221c",
+     0x13E1110, 284, "cb04ac62b00ef3e731fc059075035ba536f4e1d58c999b01af563abf8583bd37"),
+    (0x13D5680, 530, "f5b04c67c59ba6d1af2465286ad4434deb9202ca3249e8c80e191de7a1fd5b8a",
+     0x13E7DE0, 1267, "abcbe6b17ef3078a731e77ac8e231b48d190409bc33716ecf6db5e9617b89cbc"),
+    (0x13DEB90, 115, "e2097917ab3e9efb0d6a9dd512457b80a15a93fef20d7e9dbc2937d5d2c49306",
+     0x13CF790, 84, "7f0d2b1d0b6ec44a65a662043bcd0381e6db73e6fc494ec495d1055231800dd2"),
+    (0x13E1580, 314, "1e4cbb46c1465be42caee8e181a71fe5a3fe2422de0c0be8cbe0060d3a22e595",
+     0x13E6DD0, 1028, "4f7393c6a593d33c3fa3ebf2a756e775145205d2aab075cde5fc864fc5b20e5e"),
+    (0x13E91B0, 1587, "b43de71f4f04ba7acf8e32d08638dcce71fb953bc1728dabe00229e8d932d85f",
+     0x13D0200, 1581, "73953cbb4dcaf6e3fef9147ca5f0dcce66427541d40b36676bc90b373c5b71b3"),
+    (0x1405050, 9, "458f93ed7fd80288c541d733742f7b06a98fbfd79c17f6a8166022e95a6e25a4",
+     0x13D5608, 7, "2b15f45053c3abe5a4fd41bab9a3467be6b63202589724c382dd9447c76328c8"),
+    (0x13D5200, 14, "53196f6860dbd249c5e0a4d4d62029ddf39cfdeb6cad63071d6d96ed6fab1951",
+     0x13D2AF0, 3, "b22cd6f1a9c322bc6f15d179b4ddead37517ea8e83ca44a44882a193bd9a632c"),
+)
+OPTION_ROW_CALLERS = {
+    0xEFB240: ((61, 25, 800, 25, 15), "4c8f815894f72bc31325e9ffe346f2a172d2763dd119c439e445911f6eaf2682"),
+    0x9B5BF0: ((104, 585, 76, 13), "2268d672f11e46677b0a4a356906b6ccb493ba8669442ae3a455ee6374511ad9"),
+    0xE1F770: ((3064,), "276c5b4f28120aec9279bcd6f61b669be7c0604f21af354df00d7b6ff3817283"),
+    0xEE9E90: ((185,), "41d8052f810730952e8915a6271948f1ab41433609608c82c287f4a06fff1980"),
+    0x85CBC0: ((211, 12212, 33), "aeed88b915c69de9cf75b4c24bec6fce542fecbd53a2d2a79a852cf573fc9a02"),
+    0xE53470: ((3292,), "768ac3f098cc803561da8ef5488264a93f5b49f5578e3298165cae17b432aff9"),
+}
+
+
+def option_row_owners(image, entry, size, offset):
+    """Check all slots, relocation widths, table sentinels and competing owners."""
+    slots, owners = set(), []
+    regions = []
+    for table, count, table_hash, aliases, length, alias_hash in OPTION_ROW_TABLES:
+        raw = image.span(image.offset(image.base + table, 72 * count), 72 * count)
+        regions.append((table, table + len(raw)))
+        keys = [struct.unpack_from("<I", raw, i * 72)[0] for i in range(count)]
+        require(sha(raw) == table_hash and keys == sorted(keys) and keys[-1] == 65535
+                and keys.count(65535) == 1, "Changed dispatch rows")
+        mapping = {}
+        if length:
+            data = image.span(image.offset(image.base + aliases, 4 * length), 4 * length)
+            regions.append((aliases, aliases + len(data)))
+            mapping = dict(struct.iter_unpack("<Hh", data))
+            require(sha(data) == alias_hash and len(mapping) == length and list(mapping) == sorted(mapping)
+                    and set(mapping.values()) <= set(keys), "Changed dispatch aliases")
+        for i, key in enumerate(keys):
+            for field in range(16, 72, 8):
+                value, = struct.unpack_from("<Q", raw, 72 * i + field)
+                if value:
+                    image.offset(value, 1, executable=True)
+                    slots.add(table + 72 * i + field)
+                if value == image.base + entry:
+                    require(field == offset and key != 65535, "Wrong dispatch slot")
+                    linked, = struct.unpack_from("<Q", raw, 72 * i + 40)
+                    owners.append((table, i, keys.index(key), keys.count(key), linked,
+                                   key in mapping or key in mapping.values()))
+    for index, (start, end) in enumerate(regions):
+        require(not any(s["exec"] and s["va"] < image.base + end and image.base + start < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable dispatch data")
+        require(not any(a < end and start < b for a, b in regions[:index]), "Overlapping dispatch data")
+    expected = {base + 72 * index + offset for base, index, *_ in owners}
+    for site, width in image.relocations:
+        pos = site - image.base
+        require(width == 8, "Unexpected dispatch relocation width")
+        if any(start - width < pos < end for start, end in regions):
+            require(pos in slots, "Unexpected dispatch relocation")
+            slots.remove(pos)
+        destination = image.unpack("Q", image.offset(site, width))[0] - image.base
+        if entry <= destination < (entry + size + 15) & ~15:
+            require(destination == entry and pos in expected, "Alias or interior dispatch reference")
+            expected.remove(pos)
+    require(not slots and not expected, "Missing dispatch relocation")
+    return owners
+
+
+def option_row_dispatch(image):
+    # Reuse the reviewed common entry, four callers, and argument-14 forwarding.
+    option_seventh_entries(image)
+    verify_witnesses(image, OPTION_ROW_CALLERS)
+    for site, reg, rex in ((0xEE92A2, 0x7C, 0x48), (0xEE9B9F, 0x74, 0x4C),
+                           (0xEEAB92, 0x5C, 0x48), (0xEF6B35, 0x74, 0x48)):
+        require(read_instruction(image, site, "5B") == (rex, 0x89, reg, 0x24, 0x68),
+                "Wrong dispatch row argument")
+    require_call(image, 0xEF0934, 0xEE90C0)
+    require_call(image, 0xE1F810, 0xEE9E90)
+    require(read_instruction(image, 0xEE735D, "4BI") == (0x48, 0x8B, 0x84, 0xD8, 0x13E0D28),
+            "Wrong auxiliary option source")
+
+
+OPTION_VALUE_POLICY = "option-value-x64-v1"
+OPTION_VALUE_SOURCE = "Source/steam_27397970/option_value.cpp"
+OPTION_VALUE_INPUTS = [OPTION_VALUE_SOURCE, "include/duel_activation.h"]
+OPTION_VALUE_HEADER_SHA256 = "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"
+OPTION_VALUES = {"nextValue": (0xE1F760, 7)}
+
+
+def option_value_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": OPTION_VALUE_POLICY},
+         "rebuilt": {"export": name, "boundary": OPTION_VALUE_POLICY}}
+        for name, (rva, size) in OPTION_VALUES.items()
+    ]
+
+
+def option_value_entries(image):
+    option_row_dispatch(image)
+    owners = option_row_owners(image, *OPTION_VALUES["nextValue"], 40)
+    require(owners == [(0x13D5680, 507, 507, 1, image.base + 0xE1F760, False)],
+            "Unexpected value owner or remapped key")
+    # Both the fallback allocation and the subsequent clear use 56 bytes.
+    require_call(image, 0xEF7028, 0x9B5BF0)
+    require(read_instruction(image, 0x9B5C32, "4B") == (0x48, 0x6B, 0xF0, 56) and
+            read_instruction(image, 0xEF9479, "4B") == (0x48, 0x8B, 0x75, 0xA8) and
+            read_instruction(image, 0xEF968D, "3B") == (0x48, 0x8B, 0xD6) and
+            read_instruction(image, 0xEF514E, "3B") == (0x4C, 0x8B, 0xF2) and
+            read_instruction(image, 0xEF5AF2, "4B") == (0x49, 0x8D, 0x4E, 56) and
+            read_instruction(image, 0xEF5B34, "5B") == (0x66, 0x41, 0x89, 0x46, 22) and
+            read_instruction(image, 0xEF6B4D, "3B") == (0x49, 0x8B, 0xCE), "Wrong value descriptor")
+    # Both reaching row loads use the same local. Argument one stays in R13.
+    for site in (0xEE7A2A, 0xEE7C3F):
+        require(read_instruction(image, site, "4B") == (0x48, 0x8B, 0x7D, 0xB8), "Wrong value row")
+    require(read_instruction(image, 0xEE6025, "3B") == (0x4C, 0x8B, 0xE9) and
+            read_instruction(image, 0xEE7C6E, "4B") == (0x4C, 0x8B, 0x57, 40) and
+            read_instruction(image, 0xEE7C87, "3B") == (0x49, 0x8B, 0xCD) and
+            read_instruction(image, 0xEE7C99, "5B") == (0x48, 0x89, 0x7C, 0x24, 0x68) and
+            read_instruction(image, 0xEE7CF4, "3B") == (0x41, 0xFF, 0xD2) and
+            read_instruction(image, 0xEE7CF7, "3B") == (0x89, 0x45, 0x88) and
+            read_instruction(image, 0xEE7CFE, "2B") == (0x85, 0xC0), "Wrong value transfer or width")
+
+
+def check_option_value_flow(code):
+    require(len(code) == 7, "Wrong value callback size")
+    opcode, addressing, offset = struct.unpack_from("<HBb", code)
+    require(opcode == 0xB70F and addressing == 0x41, "Expected unsigned word from argument one")
+    require(offset == 22, "Wrong descriptor field")
+    require(struct.unpack_from("<H", code, 4) == (0xC0FF,), "Expected dword increment")
+    require(code[6] == 0xC3, "Missing value callback return")
+    check_leaf_edges({0: (4,), 4: (6,), 6: ()})
+
+
+def option_value_body(image, start, size, *, original):
+    raw = read_activation_slot(image, start, size, original=original, flow=check_option_value_flow)
+    return {"va": hex(start), "rva": hex(start - image.base),
+            "fileOffset": image.offset(start, size, executable=True),
+            "size": size, "boundary": OPTION_VALUE_POLICY,
+            "entryAnchor": "pe-option-value" if original else "pe-export",
+            "sha256": sha(raw), "hex": raw.hex()}
+
+
+def option_value_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    option_value_entries(image)
+    return {name: option_value_body(image, image.base + rva, size, original=True)
+            for name, (rva, size) in OPTION_VALUES.items()}
+
+
+def compare_option_values(originals, output, obj):
+    check_linked_predicates(output)
+    require(set(output.exports) == set(OPTION_VALUES), "Wrong option value exports")
+    text = [s for s in output.sections if s["exec"]]
+    require(len(text) == 1, "Unexpected option value code sections")
+    bodies = read_predicate_object(obj, OPTION_VALUES)
+    cursor = text[0]["va"]
+    linked = {}
+    for name in sorted(output.exports, key=output.exports.get):
+        start = output.exports[name]
+        require(start == (cursor + 15) & ~15, "Option value layout")
+        size = OPTION_VALUES[name][1]
+        right = option_value_body(output, start, size, original=False)
+        require(bodies[name].hex() == right["hex"], "Object and linked option value disagree")
+        linked[name] = right
+        cursor = start + size
+    require(cursor == text[0]["va"] + text[0]["file_size"], "Unexpected option value code extent")
+    return [comparison_result(name, originals[name], linked[name]) for name in OPTION_VALUES]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -3495,6 +3680,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
     if policy == SIDE_POSITION_POLICY:
         require(inputs[1]["sha256"] == SIDE_POSITION_HEADER_SHA256, "Changed position context")
+    if policy == OPTION_VALUE_POLICY:
+        require(inputs[1]["sha256"] == OPTION_VALUE_HEADER_SHA256, "Changed option value header")
     if policy == SELECTION_KEY_POLICY:
         require(inputs[1]["sha256"] == SELECTION_KEY_HEADER_SHA256, "Changed selection key descriptor")
     if policy == CONTEXT_POLICY:
@@ -3522,6 +3709,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
         RECURSIVE_FILTER_POLICY: (recursive_filter_originals, compare_recursive_filters),
         SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
+        OPTION_VALUE_POLICY: (option_value_originals, compare_option_values),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
