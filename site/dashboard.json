@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261217T205531Z-551887f521dd44698277bc43fadd7a69",
-    "completed_at": "2026-12-17T20:56:32.104779Z",
+    "id": "20261217T211659Z-072357c04d9645d1a47ea5fdf11bed2e",
+    "completed_at": "2026-12-17T21:17:57.100456Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "23bc9bc269f24fec87915abc4c07fba173a4a447d1353d2d4c076daa55f9a83b"
+    "snapshot_sha256": "125801b484be9d4a08ee4c1af12e69f9a1e1267269e128e829440d459ebf32b7"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 58,
-    "enrolled_body_bytes": 1623,
-    "integrated_units": 58,
-    "integrated_body_bytes": 1623,
+    "enrolled_units": 59,
+    "enrolled_body_bytes": 1743,
+    "integrated_units": 59,
+    "integrated_body_bytes": 1743,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 58,
-      "enrolled_body_bytes": 1623,
-      "integrated_units": 58,
-      "integrated_body_bytes": 1623,
+      "enrolled_units": 59,
+      "enrolled_body_bytes": 1743,
+      "integrated_units": 59,
+      "integrated_body_bytes": 1743,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -725,6 +725,18 @@
       "model": "OpenAI Codex · 6.3 Astra"
     },
     {
+      "id": "steam-27397970:tunerOnlyMode",
+      "name": "tunerOnlyMode",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/tuner_mode.cpp",
+      "original_rva": "0x3167f0",
+      "body_bytes": 120,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-17",
+      "contributor": "ElderLich",
+      "model": "OpenAI Codex"
+    },
+    {
       "id": "steam-27397970:word32Count",
       "name": "word32Count",
       "target": "steam-27397970",
@@ -759,10 +771,10 @@
     },
     {
       "date": "2026-12-17",
-      "accepted_units": 10,
-      "accepted_body_bytes": 426,
-      "cumulative_units": 58,
-      "cumulative_body_bytes": 1623
+      "accepted_units": 11,
+      "accepted_body_bytes": 546,
+      "cumulative_units": 59,
+      "cumulative_body_bytes": 1743
     }
   ],
   "size_map": [
@@ -1215,6 +1227,14 @@
       "status": "integrated"
     },
     {
+      "id": "steam-27397970:tunerOnlyMode",
+      "name": "tunerOnlyMode",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/tuner_mode.cpp",
+      "body_bytes": 120,
+      "status": "integrated"
+    },
+    {
       "id": "steam-27397970:word32Count",
       "name": "word32Count",
       "target": "steam-27397970",
@@ -1235,8 +1255,8 @@
     {
       "id": "3f9cbaa1f3aaaddc",
       "label": "ElderLich",
-      "units": 55,
-      "body_bytes": 1317
+      "units": 56,
+      "body_bytes": 1437
     },
     {
       "id": "unknown",
@@ -1253,6 +1273,12 @@
       "body_bytes": 1317
     },
     {
+      "id": "92add1b35468c360",
+      "label": "OpenAI Codex",
+      "units": 1,
+      "body_bytes": 120
+    },
+    {
       "id": "unknown",
       "label": "Unknown / unrecorded",
       "units": 3,
@@ -1264,8 +1290,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-17",
       "label": "All current Steam matches verified",
-      "units": 58,
-      "body_bytes": 1623
+      "units": 59,
+      "body_bytes": 1743
     }
   ],
   "limitations": [
