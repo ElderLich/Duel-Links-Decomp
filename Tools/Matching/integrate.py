@@ -131,6 +131,8 @@ CHAIN = "chain-id-x64-v1"
 COLUMN = "position-column-x64-v1"
 COLUMN_HELPER = "position-column-helper-x64-v1"
 SCORE_COMPLEMENT = "score-complement-x64-v1"
+TUNER = "tuner-count-x64-v1"
+CARD_SEARCH = "card-search-x64-v1"
 RECURSIVE_FILTER = "recursive-filter-x64-v1"
 SIDE_POSITION = "side-position-x64-v1"
 OPTION_LINKED = "option-linked-x64-v1"
@@ -145,7 +147,7 @@ STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 def validate_callbacks(root, units, targets):
     """Each reviewed table is inseparable from its target and one distinct recipe."""
-    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
+    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
         group = [unit for unit in units if unit["boundary"] == boundary]
         if not group:
             continue
@@ -162,6 +164,8 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 CHAIN: gate.chain_manifest, COLUMN: gate.column_manifest,
                 COLUMN_HELPER: gate.column_helper_manifest,
                 SCORE_COMPLEMENT: gate.score_complement_manifest,
+                TUNER: gate.tuner_manifest,
+                CARD_SEARCH: gate.card_search_manifest,
                 RECURSIVE_FILTER: gate.recursive_filter_manifest,
                 SIDE_POSITION: gate.side_position_manifest,
                 OPTION_LINKED: gate.option_linked_manifest,
@@ -229,6 +233,28 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 or file_identity(root, gate.POSITION_SCORE_SOURCE)["sha256"] !=
                 "56a85b46e596fc4c69a6ae2ca1a9086ad294c0dd4021c1f433d0c06b39ab0319"):
             raise IntegrationError("Position score source or recipe differs from reviewed scope")
+    if boundary == TUNER:
+        prefix = "config/recipes/steam_27397970_tuner_count"
+        if (any(u["source"] != gate.TUNER_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
+                or recipes != {(prefix + ".local.json", prefix + ".example.json")}
+                or template.get("inputs") != [gate.TUNER_SOURCE]
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])
+                or digest(canonical(recipe_shape(template))) !=
+                "4988800f38ad923b4b3380a7b89ded86d7310ec043e88c4f9695239c1c6695d0"
+                or file_identity(root, gate.TUNER_SOURCE)["sha256"] !=
+                "eac50b54397b62a3aa8e0b84e6e78fc115e3cd7717f4c22f455331a208682848"):
+            raise IntegrationError("Unexpected tuner source or recipe")
+    if boundary == CARD_SEARCH:
+        prefix = "config/recipes/steam_27397970_card_search"
+        if (any(u["source"] != gate.CARD_SEARCH_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
+                or recipes != {(prefix + ".local.json", prefix + ".example.json")}
+                or template.get("inputs") != [gate.CARD_SEARCH_SOURCE]
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])
+                or digest(canonical(recipe_shape(template))) !=
+                "d454543d20f4e2560c782c8f4503b8096105e9d5fbd9b0e3322218c4ff9b4fce"
+                or file_identity(root, gate.CARD_SEARCH_SOURCE)["sha256"] !=
+                "0494cb35ce7ad4556335c10492ffc0b9628e8a351204456b832e34b6d79e6736"):
+            raise IntegrationError("Unexpected card_search source or recipe")
     if boundary == RECURSIVE_FILTER:
         prefix = "config/recipes/steam_27397970_recursive_filter"
         if (any(u["source"] != gate.RECURSIVE_FILTER_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
@@ -341,7 +367,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE}:
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE}:
             raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -517,7 +543,7 @@ def validate_snapshot(root, data):
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
     if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}, {SELECTION}, {CONTEXT}, {SELECTION_KEY},
-                          {CHAIN}, {COLUMN}, {COLUMN_HELPER}, {SCORE_COMPLEMENT}, {RECURSIVE_FILTER}, {SIDE_POSITION}, {OPTION_LINKED}, {OPTION_VALUE}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}):
+                          {CHAIN}, {COLUMN}, {COLUMN_HELPER}, {SCORE_COMPLEMENT}, {TUNER}, {CARD_SEARCH}, {RECURSIVE_FILTER}, {SIDE_POSITION}, {OPTION_LINKED}, {OPTION_VALUE}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}):
         raise IntegrationError("A recipe must use one reviewed boundary")
     boundary, = boundaries
     callbacks = boundary != LEAF
@@ -532,6 +558,8 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                    CHAIN: {"pe-chain-id"}, COLUMN: {"pe-position-column"},
                    COLUMN_HELPER: {"pe-position-column-helper"},
                    SCORE_COMPLEMENT: {"pe-score-complement"},
+                   TUNER: {"pe-fusion-export-tail"},
+                   CARD_SEARCH: {"pe-card-search"},
                    RECURSIVE_FILTER: {"pe-recursive-filter"},
                    SIDE_POSITION: {"pe-side-position"},
                    OPTION_LINKED: {"pe-option-linked"},
@@ -591,7 +619,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         object_bytes = Path(item["path"]).read_bytes()
         if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
-    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
+    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE):
         # Bind the enrollment and integration receipt to the exact linked output
         # and rederive every claimed row from the retained artifacts.
         linked = report.get("rebuilt", {})
@@ -611,6 +639,8 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                 COLUMN: (gate.column_originals, gate.compare_column),
                 COLUMN_HELPER: (gate.column_helper_originals, gate.compare_column_helper),
                 SCORE_COMPLEMENT: (gate.score_complement_originals, gate.compare_score_complement),
+                TUNER: (gate.tuner_originals, gate.compare_tuner),
+                CARD_SEARCH: (gate.card_search_originals, gate.compare_card_search),
                 RECURSIVE_FILTER: (gate.recursive_filter_originals, gate.compare_recursive_filters),
                 SIDE_POSITION: (gate.side_position_originals, gate.compare_side_positions),
                 OPTION_LINKED: (gate.option_linked_originals, gate.compare_linked_options),

@@ -1164,6 +1164,66 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:containsCardId",
+      "name": "containsCardId",
+      "target": "steam-27397970",
+      "original_rva": "0x22d7e0",
+      "body_bytes": 95,
+      "body_sha256": "d3b292bb17362a35486874b2d33c0d9029a4ade41af99e985159072805beafa5",
+      "boundary": "card-search-x64-v1",
+      "source": "Source/steam_27397970/card_search.cpp",
+      "recipe": "config/recipes/steam_27397970_card_search.local.json",
+      "recipe_template": "config/recipes/steam_27397970_card_search.example.json",
+      "first_recorded_date": "2026-12-17",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "e8458173f7ad8ca76106b5fae9764bc814f46a296a02604b2e324834a3376dc6",
+        "recorded_at": "2026-12-17T20:49:57.104206Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:findCardRecord",
+      "name": "findCardRecord",
+      "target": "steam-27397970",
+      "original_rva": "0x22d840",
+      "body_bytes": 107,
+      "body_sha256": "726edfac2f1240400f4b715f11cef2f602b5867c211c01830601f8917818f1f1",
+      "boundary": "card-search-x64-v1",
+      "source": "Source/steam_27397970/card_search.cpp",
+      "recipe": "config/recipes/steam_27397970_card_search.local.json",
+      "recipe_template": "config/recipes/steam_27397970_card_search.example.json",
+      "first_recorded_date": "2026-12-17",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "e8458173f7ad8ca76106b5fae9764bc814f46a296a02604b2e324834a3376dc6",
+        "recorded_at": "2026-12-17T20:49:57.104206Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:requiredTunerCount",
+      "name": "requiredTunerCount",
+      "target": "steam-27397970",
+      "original_rva": "0x316780",
+      "body_bytes": 104,
+      "body_sha256": "11927276a2b6a93cdd038a76d4d502a2e204ce9854584c3dfaa6a3f773294ea7",
+      "boundary": "tuner-count-x64-v1",
+      "source": "Source/steam_27397970/tuner_count.cpp",
+      "recipe": "config/recipes/steam_27397970_tuner_count.local.json",
+      "recipe_template": "config/recipes/steam_27397970_tuner_count.example.json",
+      "first_recorded_date": "2026-12-17",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "956dcc39911e6f4d1042558f08ddde6a95c1eafcf8185893b7f3d7659a87ccd1",
+        "recorded_at": "2026-12-17T20:50:02.514968Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

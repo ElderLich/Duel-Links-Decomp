@@ -16,6 +16,12 @@ class ProgressTests(unittest.TestCase):
     def setUp(self):
         self.snapshot = exporter.read(ROOT / "site/progress.json")
 
+    def test_lookup_rules_restricted_to_reviewed_steam_target(self):
+        for boundary in ("card-search-x64-v1", "tuner-count-x64-v1"):
+            self.assertIn(boundary, exporter.STEAM_CALLBACKS)
+            self.assertIn(boundary, exporter.BOUNDARIES)
+            self.assertNotIn(boundary + "-alias", exporter.BOUNDARIES)
+
     def test_steam_callback_rules_do_not_apply_to_regression_target(self):
         for boundary in exporter.STEAM_CALLBACKS:
             with self.subTest(boundary=boundary):

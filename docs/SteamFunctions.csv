@@ -30,8 +30,8 @@ steamRVA,inventory,steamRole,evidence
 0x52510,yes,read_s2_12_s12_4,paired-selector-edge
 0x52560,yes,read_s2_16_s12_6,paired-selector-edge
 0x22d780,yes,impl_CardGetLevel2,tail
-0x22d7e0,yes,binary_search_u16,word-search
-0x22d840,yes,binary_search_strided_u16,strided-word-search
+0x22d7e0,yes,containsCardId,word-search
+0x22d840,yes,findCardRecord,strided-word-search
 0x22d8b0,yes,card_kind_exclude_13_14,kind-exclusion
 0x22d910,yes,card_kind_equals_13,kind-equality
 0x22d960,yes,card_kind_equals_14,kind-equality
@@ -548,6 +548,6 @@ steamRVA,inventory,steamRole,evidence
 0x2f8550,yes,impl_DuelGetThisCardOverlayNum,tail
 0x2fbf30,yes,s2_clear_bit_2_472_5548,selector-accessor
 0x2fe060,yes,impl_DuelGetTagPlayerFaced,paired-selector-edge tail
-0x316780,yes,impl_FusionHowManyTunerThisSyncNeed,tail
+0x316780,yes,requiredTunerCount,tail
 0x31e830,yes,impl_FusionGetMaterialList,tail
 0x323f90,yes,impl_DuelHowManyDrawNum,arg2-tail

@@ -4,7 +4,7 @@
 No byte masking, binary execution, copied-byte source generation, or inferred sizes.
 Python standard library only. PE32+/AMD64 and ELF64/AArch64 can be inspected.
 Acceptance supports the complete leaf-return-u32 grammar and fixed sets
-of Steam 27397970 table callbacks. General PC-relative code is unsupported.
+of Steam 27397970 helpers and callbacks. General PC-relative code is unsupported.
 The closed build adapter currently supports MSVC x64 only. Source rejection rules
 are deliberately conservative heuristics, not proof of original source or a
 security boundary against a malicious compiler, operating system, or recipe.
@@ -354,6 +354,18 @@ def recipe_policy(recipe: dict) -> str:
                     or recipe.get("inputs") != [source] or type(functions[0]["original"]["size"]) is not int):
                 raise GateError("Expected the reviewed single predicate for Steam 27397970")
             return policy
+    if TUNER_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != tuner_manifest()
+                or recipe.get("inputs") != [TUNER_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete Steam 27397970 tuner scope")
+        return TUNER_POLICY
+    if CARD_SEARCH_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != card_search_manifest()
+                or recipe.get("inputs") != [CARD_SEARCH_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the complete Steam 27397970 card_search scope")
+        return CARD_SEARCH_POLICY
     if OPTION_SEVENTH_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != option_seventh_manifest()
                 or recipe.get("inputs") != [OPTION_SEVENTH_SOURCE]
@@ -3491,6 +3503,477 @@ def compare_linked_options(originals, output, obj):
     return [comparison_result(name, originals[name], linked[name]) for name in LINKED_OPTIONS]
 
 
+# Signed material-count switch behind the Steam Fusion export.
+TUNER_UNIT = ("requiredTunerCount", 0x316780, 104)
+TUNER_POLICY = "tuner-count-x64-v1"
+TUNER_EXPORT = "DLL_FusionHowManyTunerThisSyncNeed"
+TUNER_THUNK = 0x4F90
+# (first instruction producing ECX, CALL, first EAX use) grouped by enclosing parent.
+TUNER_USES = {
+    0x319BF0: ((0x31AA78, 0x31AA7A, 0x31AA7F),),
+    0x31D0E0: ((0x31D580, 0x31D586, 0x31D58B),),
+    0x33D1D0: ((0x33E7A3, 0x33E7A5, 0x33E7AA),),
+    0x773590: ((0x7736EC, 0x7736F1, 0x773701),),
+    0x87D040: ((0x883D03, 0x883D09, 0x883D0E), (0x884828, 0x88482E, 0x884833)),
+    0x964790: ((0x970095, 0x970099, 0x97009E),),
+    0xB26430: ((0xB26638, 0xB26688, 0xB26691),),
+    0xD34070: ((0xD373A2, 0xD373F6, 0xD373FB),),
+    0xD90E80: ((0xD90F76, 0xD90F78, 0xD90F7D),),
+    0xF76F20: ((0xF7E8DC, 0xF7E8DF, 0xF7E8EA),),
+}
+# Prior 273-byte body, owner of a false-positive near jump, and all ten call parents.
+TUNER_PARENTS = {
+    0x316660: ((273,), "670228f687a38dc231324e258d6aac57b0b8693ca379db99fd90681812e6d00e"),
+    0x30B1E0: ((40257,), "234797673dc1afb4c878fb52ade940bfaee0404f7d38abc1b109fd93dc5f22c4"),
+    0x319BF0: ((4857,), "502cee8b5f44e365652e7f2eaa78f1a8075be9d56ee8abddb09a0a1c8b47fb74"),
+    0x31D0E0: ((2496,), "bf1f19bc201cebf7200d0a62e3aca63a4208f778c98020d0e47f7720b58c96bc"),
+    0x33D1D0: ((11760,), "89765493eba846ed8d151c050392114d2dfdbc2df86187a8a97f9eda321a67e6"),
+    0x773590: ((1541,), "58ecff8cc42a9bba168f6126d439126e11fd8e33bc33e4fe484a795197304393"),
+    0x87D040: ((216, 474, 33, 1584, 182, 8669, 422, 23054, 15),
+                 "38062f822116115b442beaa0dec173db89ef55d0fc615969dd7a6a8427549b66"),
+    0x964790: ((51864,), "c7bbe2928f74eb06ba61784707e8da8e9fd6ade4f3f85bd3350be42a1fdfe014"),
+    0xB26430: ((2059,), "6751e9debbeb78a3b52a5d089b1cc27876259a6548ce3c89a1a8ccbc63dc9c66"),
+    0xD34070: ((106, 16434, 17), "4d658beb2c80f9dcf4e9ced95a2ee56aecd8bb23cc5948d5c27fb6b937cef419"),
+    0xD90E80: ((1939,), "d27c11c8f2c39a798b74ce9d5dc3e04176874b1c0c957a7274d3ba6b7735113a"),
+    0xF76F20: ((136717,), "8ab2c2dbe013a04e9789b23169661fdd6ad1a3fc3da1332c82f72de92b097e2e"),
+}
+
+
+def tuner_flow(code):
+    """Fixed signed dword partition, equality arms, and full-width results."""
+    require(len(code) == TUNER_UNIT[2], "Unexpected tuner switch size")
+    pos = 0
+    edges = {}
+
+    def instruction(fmt, *expected, destination=None, terminal=False):
+        nonlocal pos
+        start = pos
+        pos += struct.calcsize("<" + fmt)
+        require(pos <= len(code), "Short tuner instruction")
+        operands = struct.unpack_from("<" + fmt, code, start)
+        if destination is not None:
+            require(pos + operands[-1] == destination, "Wrong tuner branch target")
+            operands = operands[:-1]
+            edges[start] = pos, destination
+        else:
+            edges[start] = () if terminal else (pos,)
+        require(operands == expected, "Wrong tuner operation, card ID or count")
+
+    def result(count):
+        instruction("BI", 0xB8, count)
+        instruction("B", 0xC3, terminal=True)
+
+    def test(card, target):
+        instruction("2Bi", 0x81, 0xF9, card)
+        instruction("Bb", 0x74, destination=target)
+
+    instruction("2Bi", 0x81, 0xF9, 12781)
+    instruction("Bb", 0x7F, destination=48)
+    instruction("Bb", 0x74, destination=92)
+    for card in (9119, 9394, 12080, 12449):
+        test(card, 92)
+    result(1)
+    test(14957, 98)
+    test(20607, 92)
+    test(22547, 86)
+    instruction("2B", 0x33, 0xC0)
+    instruction("2Bi", 0x81, 0xF9, 22723)
+    instruction("3B", 0x0F, 0x94, 0xC0)
+    instruction("2B", 0xFF, 0xC0)
+    instruction("B", 0xC3, terminal=True)
+    for count in (4, 2, 3):
+        result(count)
+    require(pos == len(code), "Trailing bytes in tuner switch")
+    check_leaf_edges(edges)
+
+
+def tuner_check_transfers(image):
+    """Conservative scan includes operands that resemble control transfers."""
+    _, start, size = TUNER_UNIT
+    end = (start + size + 15) & ~15
+    far, near = set(), set()
+    for sec in image.sections:
+        if not sec["exec"]:
+            continue
+        data = image.span(sec["offset"], sec["file_size"])
+        base = sec["va"] - image.base
+        for match in re.finditer(rb"(?=[\xe8\xe9\x0f\x8d])", data):
+            i = match.start()
+            a = base + i
+            if start <= a < end or i + 5 > len(data):
+                continue
+            op = data[i]
+            n = 5 if op in (0xE8, 0xE9) else 6
+            if n == 6 and (i+n > len(data) or
+                           (op == 0x0F and not 0x80 <= data[i+1] <= 0x8F) or
+                           (op == 0x8D and data[i+1] & 0xC7 != 5)):
+                continue
+            dest = a+n + struct.unpack_from("<i", data, i+n-4)[0]
+            if start <= dest < end:
+                far.add((a, dest))
+        for i in range(max(start-base-129, 0), min(end-base+126, len(data)-1)):
+            a = base + i
+            if start <= a < end:
+                continue
+            if 0x70 <= data[i] <= 0x7F or data[i] == 0xEB or 0xE0 <= data[i] <= 0xE3:
+                dest = a+2 + struct.unpack_from("<b", data, i+1)[0]
+                if start <= dest < end:
+                    near.add((a, dest))
+    # The only interior near-jump candidate starts on the ModRM byte of a subtract.
+    require(read_instruction(image, 0x310F82, "2BI") == (0x81, 0xE9, 22549),
+                 "Changed false near jump")
+    expected = {(site, start) for uses in TUNER_USES.values() for _, site, _ in uses}
+    expected.update({(TUNER_THUNK, start), (0x310F83, 0x31679D)})
+    require(far == expected, "Unexpected tuner transfer or address formation")
+    # Three apparent short branches occur within stack restores of the preceding function.
+    require(near == {(0x31675B, 0x316781), (0x316768, 0x31678E), (0x31676D, 0x316793)},
+                 "Unexpected short transfer")
+    for site, reg, displacement in ((0x316759, 0x7C, 24), (0x316766, 0x74, 16), (0x31676B, 0x7C, 24)):
+        require(read_instruction(image, site, "5B") == (0x48, 0x8B, reg, 0x24, displacement),
+                     "Changed preceding stack restore")
+
+
+def tuner_callers(image):
+    _, start, size = TUNER_UNIT
+    limit = (start + size + 15) & ~15
+    require(image.exports.get(TUNER_EXPORT) == image.base + TUNER_THUNK, "Missing Fusion export")
+    op, rel = read_instruction(image, TUNER_THUNK, "Bi")
+    require(op == 0xE9 and TUNER_THUNK + 5 + rel == start, "Wrong Fusion tail")
+    require(read_instruction(image, TUNER_THUNK + 5, "11B") == (0xCC,) * 11, "Fusion thunk extent")
+    verify_witnesses(image, TUNER_PARENTS)
+    require(read_instruction(image, 0x316770, "16B") == (0xC3,) + (0xCC,) * 15,
+                 "Missing previous endpoint")
+    require(read_instruction(image, limit, "2Bi") == (0x81, 0xF9, 21960),
+                 "Changed adjacent helper")
+    require(read_instruction(image, 0x33E79A, "Bi") == (0xE8, limit-0x33E79F),
+                 "Lost independent adjacent caller")
+    for va, width in image.relocations:
+        require(width == 8, "Unexpected relocation type")
+        target = image.unpack("Q", image.offset(va, width))[0] - image.base
+        require(not start <= target < limit, "Tuner pointer or alias")
+    for owner, uses in TUNER_USES.items():
+        end = owner + sum(TUNER_PARENTS[owner][0])
+        for producer, call, consumer in uses:
+            require(owner <= producer < call < call + 5 <= consumer < end, "Unbounded caller")
+            require_call(image, call, start)
+    # Dword descriptor arguments, dword stores and signed/unsigned consumers.
+    for site in (0x31D580, 0xB26638, 0x883D03, 0x884828):
+        require(read_instruction(image, site, "2BI") ==
+                     (0x8B, {0x31D580: 0x8B, 0xB26638: 0x88}.get(site, 0x89), 0xD70),
+                     "Unexpected tuner input")
+    require(read_instruction(image, 0xB26691, "4B") == (0x89, 0x44, 0x24, 0x4C) and
+                 read_instruction(image, 0x33E7AA, "4B") == (0x44, 0x3B, 0xF0, 0x7C) and
+                 read_instruction(image, 0x884833, "3B") == (0x3B, 0xF8, 0x73),
+                 "Unexpected tuner use")
+    tuner_check_transfers(image)
+
+TUNER_SOURCE = "Source/steam_27397970/tuner_count.cpp"
+
+
+def tuner_manifest():
+    return singleton_manifest(TUNER_UNIT, TUNER_POLICY)
+
+
+def tuner_originals(image):
+    return singleton_original(image, TUNER_UNIT, TUNER_POLICY, "pe-fusion-export-tail", tuner_flow, tuner_callers)
+
+
+def compare_tuner(originals, output, obj):
+    return compare_singleton(originals, output, obj, TUNER_UNIT, TUNER_POLICY, tuner_flow)
+
+
+# One pair of searches with a shared two-save unwind description.
+CARD_SEARCH_POLICY = "card-search-x64-v1"
+CARD_SEARCH_SOURCE = "Source/steam_27397970/card_search.cpp"
+CARD_SEARCHES = {"containsCardId": (0x22D7E0, 95), "findCardRecord": (0x22D840, 107)}
+CARD_SEARCH_DIGESTS = {
+    "containsCardId": "d3b292bb17362a35486874b2d33c0d9029a4ade41af99e985159072805beafa5",
+    "findCardRecord": "726edfac2f1240400f4b715f11cef2f602b5867c211c01830601f8917818f1f1",
+}
+# Independent setter, consumer, exporter and complete wrapper anchors.
+CARD_SEARCH_WITNESSES = {
+    "DLL_SetCardNamed": (0x2120, 8, "bff34f952075cfca2206b73eadef7a7eb93859fac1b2e713447681e2201b5b50"),
+    "DLL_CardCheckName": (0x36A0, 77, "5dc97e20b023a60664c514305102e8ff93f57927ea38ebd336c832a1e194cc01"),
+    "DLL_SetCardSame": (0x20F0, 34, "6333ef71159a4cdd1a6ce7e05ada1d56005dccb442dc9a4f7d5f4b9cc6b4a2f7"),
+    "DLL_CardIsThisSameCard": (0x3570, 5, "5e66f626e0043957c70ec116f2b83dda3ca4c7bb85c3bbca1ec33aaa77ae4ef2"),
+    "same": (0x1610, 225, "99ddaf480f650467c8541d384805e0f0f4b57c986372055b23d1ad1cb2d27ec7"),
+}
+
+
+def card_search_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": CARD_SEARCH_POLICY},
+         "rebuilt": {"export": name, "boundary": CARD_SEARCH_POLICY}}
+        for name, (rva, size) in CARD_SEARCHES.items()
+    ]
+
+
+def card_search_span(image, rva, n, executable=True):
+    return image.span(image.offset(image.base + rva, n, executable=executable), n)
+
+
+def card_search_signed_target(code, start, end):
+    return start + end + struct.unpack_from("<i", code, end - 4)[0]
+
+
+def card_search_check_owners(image):
+    witnesses = {}
+    for name, (rva, length, expected_hash) in CARD_SEARCH_WITNESSES.items():
+        if name != "same":
+            require(image.exports.get(name) == image.base + rva, "Wrong search witness export")
+        else:
+            require(image.unwind.get(image.base + rva) == length, "Wrong record consumer extent")
+        data = card_search_span(image, rva, length)
+        require(sha(data) == expected_hash, "Changed search witness")
+        witnesses[name] = data
+    # The first argument to CheckName is retained. The second selects a list.
+    # A signed word count and the list pointer reach a direct tail transfer.
+    caller = witnesses["DLL_CardCheckName"]
+    require(caller[72] == 0xE9 and card_search_signed_target(caller, 0x36A0, 77) == CARD_SEARCHES["containsCardId"][0],
+            "Wrong word search transfer")
+    require(card_search_signed_target(caller, 0x36A0, 7) == card_search_signed_target(witnesses["DLL_SetCardNamed"], 0x2120, 7)
+            == 0x14DE8D0, "Wrong word table")
+    # Same-card records have 6-byte stride and two independently searched IDs.
+    thunk, same = witnesses["DLL_CardIsThisSameCard"], witnesses["same"]
+    require(thunk[0] == 0xE9 and card_search_signed_target(thunk, 0x3570, 5) == 0x1610, "Wrong same-card thunk")
+    setter = witnesses["DLL_SetCardSame"]
+    require(card_search_signed_target(same, 0x1610, 33) == card_search_signed_target(setter, 0x20F0, 7) == 0x14DE8C0
+            and card_search_signed_target(same, 0x1610, 41) == card_search_signed_target(setter, 0x20F0, 33) == 0x14DE84C,
+            "Wrong record table or count")
+    for pos in (46, 121):
+        require(struct.unpack_from("<I", same, pos)[0] == 6, "Wrong record stride")
+    for pos in (55, 98, 133, 170):
+        require(same[pos] == 0xE8 and card_search_signed_target(same, 0x1610, pos + 5) == CARD_SEARCHES["findCardRecord"][0],
+                "Wrong record search call")
+    begin, limit = 0x22D7E0, 0x22D8B0
+    for site, width in image.relocations:
+        require(width == 8, "Unsupported base relocation")
+        target, = image.unpack("Q", image.offset(site, 8))
+        require(not begin <= target - image.base < limit, "Unexpected relocated search owner")
+    # Count the raw E8/E9 and LEA references only on this fixed original target.
+    # These are exclusion checks. The independent decoded witnesses prove use.
+    counts = {(0x22D7E0, 0xE8): 0, (0x22D7E0, 0xE9): 0, (0x22D840, 0xE8): 0}
+    for sec in image.sections:
+        if not sec["exec"]:
+            continue
+        data = image.span(sec["offset"], sec["file_size"])
+        base = sec["va"] - image.base
+        for match in re.finditer(rb"[\xe8\xe9]", data):
+            pos = match.start()
+            if pos + 5 > len(data):
+                continue
+            target = card_search_signed_target(data, base, pos + 5)
+            if begin <= target < limit:
+                key = (target, data[pos])
+                require(key in counts, "Unexpected search entry offset or transfer")
+                counts[key] += 1
+        for match in re.finditer(rb"[\x48-\x4f]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", data):
+            end = match.start() + 7
+            require(end > len(data) or not begin <= card_search_signed_target(data, base, end) < limit,
+                    "Unexpected search address taken")
+    require(list(counts.values()) == [5599, 498, 291], "Unexpected search reference inventory")
+
+
+def card_search_check_flow(name, code):
+    # The reviewed bodies have two short conditional transfers, no calls,
+    # no RIP-relative loads, no indirect control flow and one final return.
+    # Pin every operand with the whole-body digest after checking both edges.
+    compact = name == "containsCardId"
+    require(name in CARD_SEARCHES and len(code) == CARD_SEARCHES[name][1], "Card search extent")
+    test, repeat = (27, 67) if compact else (23, 72)
+    require(code[test] == 0x7E and test + 2 + struct.unpack_from("<b", code, test + 1)[0] == repeat + 2,
+            "Wrong empty-loop destination")
+    require(code[repeat] == 0x7C and repeat + 2 + struct.unpack_from("<b", code, repeat + 1)[0] == 32,
+            "Wrong search loop back edge")
+    require(code[-1] == 0xC3, "Missing search return")
+    require(sha(code) == CARD_SEARCH_DIGESTS[name], "Unreviewed search instruction or operand")
+
+
+def card_search_check_unwind(info):
+    require(len(info) == 12, "Unwind record extent")
+    version_flags, prolog, slots, frame = struct.unpack_from("<4B", info)
+    require((version_flags, prolog, slots, frame) == (1, 10, 4, 0), "Unreviewed unwind header")
+    # Two UWOP_SAVE_NONVOL entries, no frame allocation, handler or chain.
+    for i, (pc, register, offset) in enumerate(((10, 7, 16), (5, 3, 8))):
+        end, op, scaled = struct.unpack_from("<BBH", info, 4 + 4*i)
+        require(end == pc and op & 15 == 4 and op >> 4 == register and scaled * 8 == offset,
+                "Unreviewed nonvolatile register save")
+
+
+def card_search_read_bodies(image, original):
+    check_activation_image(image)
+    opt = image.unpack("I", 60)[0] + 24
+    directory = opt + 112
+    pdata, size = image.unpack("II", directory + 8*3)
+    require(pdata and size, "Missing exception table")
+    for section, address, count in ((".pdata", pdata, size),):
+        require(any(s["name"] == section and not s["exec"] and s["va"] == image.base + address
+                    and s["file_size"] == count for s in image.sections), "Unexpected exception table extent")
+    funcs = list(struct.iter_unpack("<III", card_search_span(image, pdata, size, False)))
+    require(all(a < b and u % 4 == 0 for a, b, u in funcs)
+            and all(a[1] <= b[0] for a, b in zip(funcs, funcs[1:])), "Unsorted or overlapping runtime functions")
+    text = [s for s in image.sections if s["exec"]]
+    require(len(text) == 1, "Expected one executable section")
+    first = text[0]["va"] - image.base
+    end = first + text[0]["file_size"]
+    if not original:
+        require(not (image.relocations or image.imports or image.delay_imports), "Unexpected linked dependencies")
+        require(set(image.exports) == set(CARD_SEARCHES) and len(funcs) == 2, "Additional linked search body")
+        require(image.unpack("I", opt + 16) == (0,), "Unexpected DLL entry point")
+        for idx in set(range(1, 16)) - {3, 6}:
+            require(image.unpack("II", directory + idx * 8) == (0, 0), "Unexpected linked directory")
+    bodies, unwind, cursor = {}, set(), first
+    for name, (rva, length) in CARD_SEARCHES.items():
+        start = rva if original else image.exports[name] - image.base
+        require(start % 16 == 0 and (original or start == (cursor + 15) & ~15), "Unexpected search alignment")
+        cursor = start + length
+        limit = end if cursor == end else (cursor + 15) & ~15
+        require(first <= start and limit <= end, "Unmapped search body")
+        require(start == first or card_search_span(image, start-1, 1) == bytes([0xCC]), "Unexpected preceding boundary")
+        require(card_search_span(image, cursor, limit-cursor) == bytes([0xCC]) * (limit-cursor), "Unexpected trailing bytes")
+        entries = [v for v in image.exports.values() if start <= v-image.base < limit]
+        require(entries == ([] if original else [image.base + start]), "Alternate entry")
+        require(not any(a < image.base+limit and image.base+start < a+w for a, w in image.relocations),
+                "Relocation in search")
+        matches = [f for f in funcs if f[0] < limit and start < f[1]]
+        require(len(matches) == 1 and matches[0][:2] == (start, cursor)
+                and image.unwind.get(image.base+start) == length, "Search is fragmented or incorrectly sized")
+        address = matches[0][2]
+        require(any(s["name"] == ".rdata" and not s["exec"] and s["va"] <= image.base + address
+                    and image.base + address + 12 <= s["va"] + s["file_size"] for s in image.sections),
+                "Unexpected unwind section")
+        info = card_search_span(image, address, 12, False)
+        card_search_check_unwind(info)
+        unwind.add(address)
+        code = card_search_span(image, start, length)
+        if original:
+            card_search_check_flow(name, code)
+        bodies[name] = dict(va=hex(image.base+start), rva=hex(start),
+                            fileOffset=image.offset(image.base+start, length, executable=True),
+                            size=length, boundary=CARD_SEARCH_POLICY, entryAnchor="pe-card-search" if original else "pe-export",
+                            sha256=sha(code), hex=code.hex(), unwindSha256=sha(info))
+    require(len(unwind) == 1 and (not original or unwind == {0x147BC34}), "Unexpected unwind sharing")
+    require(original or cursor == end, "Unexpected code after linked searches")
+    return bodies
+
+
+def card_search_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256,
+            "Steam target identity")
+    card_search_check_owners(image)
+    return card_search_read_bodies(image, True)
+
+
+def card_search_read_object(raw):
+    """Two compiler code sections, their associated xdata/pdata and nothing executable elsewhere."""
+    def unpack(fmt, pos):
+        require(pos >= 0 and pos + struct.calcsize("<"+fmt) <= len(raw), "Short search object")
+        return struct.unpack_from("<"+fmt, raw, pos)
+
+    header = unpack("HHIIIHH", 0)
+    machine, count, _, symbols, num, optional, flags = header
+    require(machine == 0x8664 and count == 9 and optional == flags == 0, "Search COFF header")
+    strings = symbols + 18*num
+    length, = unpack("I", strings)
+    require(length >= 4 and strings + length == len(raw), "COFF string extent")
+    sections = [(b".drectve", 0x100A00), (b".debug$S", 0x42100040)]
+    sections += [(b".text$mn", 0x60501020)] * 2
+    sections += [(b".xdata", 0x40301040), (b".pdata", 0x40301040)] * 2
+    sections += [(b".chks64", 0xA00)]
+    cursor = 20 + 40*count
+    bodies, links = {}, {}
+    for i, (name, attr) in enumerate(sections, 1):
+        field = 20 + (i-1)*40
+        tag, vs, va, size, pos, reloc, line, fixes, lines, actual = unpack("8sIIIIIIHHI", field)
+        require(tag.rstrip(b"\0") == name and actual == attr and not any((vs, va, line, lines)),
+                "Unreviewed search COFF section")
+        require(size > 0 and pos == cursor and pos+size <= symbols, "COFF section extent")
+        bodies[i] = raw[pos:pos+size]
+        cursor = pos+size
+        if name == b".pdata":
+            require(size == 12 and fixes == 3 and reloc == cursor, "Malformed COFF runtime function")
+            links[i] = [unpack("IIH", reloc+j*10) for j in range(3)]
+            cursor += 30
+        else:
+            require(not (fixes or reloc), "Unexpected search COFF relocation")
+        if name == b".xdata":
+            card_search_check_unwind(bodies[i])
+    require(cursor == symbols, "Unaccounted COFF section bytes")
+    require(sorted(bodies[1].split()) == sorted(b"/EXPORT:"+s.encode() for s in CARD_SEARCHES),
+            "Unexpected search object directive")
+    definitions, functions, labels, statics = set(), {}, {}, {}
+    i = 0
+    while i < num:
+        at = symbols + 18*i
+        key, value, section, kind, storage, aux = unpack("8sIhHBB", at)
+        if key[:4] == bytes(4):
+            offset, = struct.unpack_from("<I", key, 4)
+            end = raw.find(b"\0", strings+offset)
+            require(offset >= 4 and end > strings+offset, "Bad COFF symbol name")
+            key = raw[strings+offset:end]
+        key = key.rstrip(b"\0")
+        if section == -1:
+            require(storage == 3 and not (kind or aux), "Bad absolute symbol")
+        else:
+            require(section in bodies and value == 0, "Unknown COFF definition or alias")
+            name = sections[section-1][0]
+            if storage == 3 and aux:
+                require(aux == 1 and not kind and section not in definitions and key == name,
+                        "Duplicate or malformed COFF section symbol")
+                n, fixes, lines, _, parent, selection, reserved, high = unpack("IHHIhBBH", at+18)
+                associative = name in (b".xdata", b".pdata")
+                require(n == len(bodies[section]) and fixes == len(links.get(section, []))
+                        and not (lines or reserved or high)
+                        and parent == ((section-5)//2 + 3 if associative else 0)
+                        and selection == (5 if associative else int(name == b".text$mn")),
+                        "Bad COMDAT association or auxiliary length")
+                definitions.add(section)
+            elif storage == 2:
+                require(kind == 32 and not aux and name == b".text$mn" and section not in functions,
+                        "Unexpected search code symbol")
+                functions[section] = key
+            elif storage == 6:
+                require(not (kind or aux) and name == b".text$mn" and re.fullmatch(rb"\$LN\d+", key)
+                        and section not in labels, "Unexpected local label")
+                labels[section] = i
+            else:
+                require(storage == 3 and not (kind or aux) and name in (b".xdata", b".pdata")
+                        and section not in statics, "Unknown search metadata")
+                statics[section] = (key, i)
+        i += 1+aux
+    require(i == num and definitions == set(bodies) and set(functions) == set(labels) == {3, 4}
+            and set(statics) == {5, 6, 7, 8}, "Incomplete search object")
+    result = {}
+    for section, (symbol, (_, size)) in enumerate(CARD_SEARCHES.items(), 3):
+        x = 5 + (section-3)*2
+        p = x+1
+        require(functions[section] == symbol.encode() and len(bodies[section]) == size,
+                "Invalid search object name or length")
+        require(statics[x][0] == b"$unwind$"+symbol.encode() and statics[p][0] == b"$pdata$"+symbol.encode(),
+                "Wrong associated metadata names")
+        require(struct.unpack("<III", bodies[p]) == (0, size, 0), "Wrong COFF runtime addends")
+        require(links[p] == [(0, labels[section], 3), (4, labels[section], 3), (8, statics[x][1], 3)],
+                "Wrong runtime function fixups")
+        result[symbol] = bodies[section]
+    return result
+
+
+def compare_card_search(originals, rebuilt, obj_bytes):
+    bodies = card_search_read_object(obj_bytes)
+    linked = card_search_read_bodies(rebuilt, False)
+    require(set(originals) == set(CARD_SEARCHES), "Incomplete card search input")
+    for name in CARD_SEARCHES:
+        left, right = originals[name], linked[name]
+        require(left["boundary"] == CARD_SEARCH_POLICY and left["entryAnchor"] == "pe-card-search"
+                and left["rva"] == hex(CARD_SEARCHES[name][0]) and left["size"] == CARD_SEARCHES[name][1]
+                and left["sha256"] == CARD_SEARCH_DIGESTS[name] and left["unwindSha256"] == right["unwindSha256"],
+                "Unexpected card search provenance")
+        card_search_check_flow(name, bytes.fromhex(left["hex"]))
+        require(bodies[name].hex() == right["hex"], "Object and linked search bodies disagree")
+        card_search_check_flow(name, bodies[name])
+    return [comparison_result(name, originals[name], linked[name]) for name in CARD_SEARCHES]
+
+
 def load_targets(path: Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("schemaVersion") != 1:
@@ -3763,6 +4246,10 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
+    if policy == TUNER_POLICY:
+        require(inputs[0]["sha256"] == "eac50b54397b62a3aa8e0b84e6e78fc115e3cd7717f4c22f455331a208682848", "Changed tuner source")
+    if policy == CARD_SEARCH_POLICY:
+        require(inputs[0]["sha256"] == "0494cb35ce7ad4556335c10492ffc0b9628e8a351204456b832e34b6d79e6736", "Changed card_search source")
     if policy == SIDE_POSITION_POLICY:
         require(inputs[1]["sha256"] == SIDE_POSITION_HEADER_SHA256, "Changed position context")
     if policy == OPTION_VALUE_POLICY:
@@ -3794,6 +4281,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         COLUMN_POLICY: (column_originals, compare_column),
         COLUMN_HELPER_POLICY: (column_helper_originals, compare_column_helper),
         SCORE_COMPLEMENT_POLICY: (score_complement_originals, compare_score_complement),
+        TUNER_POLICY: (tuner_originals, compare_tuner),
+        CARD_SEARCH_POLICY: (card_search_originals, compare_card_search),
         RECURSIVE_FILTER_POLICY: (recursive_filter_originals, compare_recursive_filters),
         SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
         OPTION_LINKED_POLICY: (option_linked_originals, compare_linked_options),
@@ -3892,7 +4381,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
             "declaredInputsClosed": True,
             "functions": results, "matchedFunctionCount": sum(x["status"] == "matched" for x in results),
             "matchedBodyBytes": sum(x["original"]["size"] for x in results if x["status"] == "matched"),
-            "limit": "Exact bytes only for complete leaf bodies under the selected acceptance policy. General unwind/symbol ranges, decoded references and relocation reconstruction are unsupported. Not whole-image equality, original source identity, runtime validation, or recovered engine percentage."}
+            "limit": "Exact bytes only for complete bodies under the selected acceptance policy. General unwind/symbol ranges, decoded references and relocation reconstruction are unsupported. Not whole-image equality, original source identity, runtime validation, or recovered engine percentage."}
 
 
 def main(argv=None):

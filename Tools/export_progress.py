@@ -28,6 +28,8 @@ STEAM_CALLBACKS = {
     integrate.SIDE_POSITION,
     integrate.OPTION_LINKED,
     integrate.OPTION_VALUE,
+    integrate.CARD_SEARCH,
+    integrate.TUNER,
 }
 BOUNDARIES = {integrate.LEAF, *STEAM_CALLBACKS}
 

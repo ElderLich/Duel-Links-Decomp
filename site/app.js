@@ -71,6 +71,8 @@
     "side-position-x64-v1": "Side context check",
     "option-linked-x64-v1": "Option link check",
     "option-value-x64-v1": "Option value check",
+    "card-search-x64-v1": "Card identifier lookup",
+    "tuner-count-x64-v1": "Tuner material count",
     "activation-context-x64-v1": "Two-context check"
   };
 
