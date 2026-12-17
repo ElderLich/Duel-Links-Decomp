@@ -73,6 +73,7 @@
     "option-value-x64-v1": "Option value check",
     "card-search-x64-v1": "Card identifier lookup",
     "tuner-count-x64-v1": "Tuner material count",
+    "tuner-mode-x64-v1": "Tuner material mode",
     "activation-context-x64-v1": "Two-context check"
   };
 

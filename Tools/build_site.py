@@ -133,6 +133,7 @@ MATCH_FAMILIES = {
     "position-column-x64-v1": "Column check",
     "field-id-x64-v1": "Field ID check",
     "tuner-count-x64-v1": "Tuner material count",
+    "tuner-mode-x64-v1": "Tuner material mode",
     "card-search-x64-v1": "Card identifier lookup",
     "skill-range-x64-v1": "Skill range check",
     "option-seventh-x64-v1": "Option argument check",

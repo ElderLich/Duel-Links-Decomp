@@ -30,6 +30,7 @@ STEAM_CALLBACKS = {
     integrate.OPTION_VALUE,
     integrate.CARD_SEARCH,
     integrate.TUNER,
+    integrate.TUNER_MODE,
 }
 BOUNDARIES = {integrate.LEAF, *STEAM_CALLBACKS}
 
