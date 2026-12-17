@@ -45,6 +45,8 @@ The [card searches](CardLookups.md) use `card-search-x64-v1` for exactly the 95-
 
 The [tuner count](CardLookups.md) uses `tuner-count-x64-v1` only for the 104-byte switch at 0x316780 on that Steam target. Check the export tail, parent functions, caller evidence, both neighboring boundaries and all cases and returns. Each lookup recipe pins its source and compiler profile. Require complete equality between original, object and linked code during integration.
 
+The [tuner mode](CardLookups.md#tuner-mode) uses `tuner-mode-x64-v1` for the single 120-byte Steam 27397970 body at 0x3167F0. Check the five caller functions, both neighboring extents, the signed case partition and all return paths. Reject aliases, interior entries, metadata overlaps and external references. The mode and count recipes cannot share a manifest.
+
 Identical bytes alone are unsafe for code with relative references at different addresses: the same displacement can point to different callees or data. A future general matcher must reconstruct and verify those targets, all relevant data, exception metadata and fragments. Until then such candidates fail closed.
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.

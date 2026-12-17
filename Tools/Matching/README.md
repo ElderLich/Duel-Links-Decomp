@@ -12,15 +12,15 @@ python -m unittest discover -s Tools/Matching -p 'test_*.py' -v
 
 ## December 17, 2026 integration
 
-The [progress snapshot](../../site/progress.json) counts **58 functions and 1,623 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
+The [progress snapshot](../../site/progress.json) counts **59 functions and 1,743 bytes** on Steam 27397970. The [full integration](../../config/integration.json) also tests the November build with the same pinned MSVC 14.44.35229 tools.
 
 | Steam build | Target key | Revision at RVA `0x2060` | Matched functions | Body bytes |
 | --- | --- | --- | ---: | ---: |
-| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 58 | 1,623 |
+| December 27397970 | `steam-27397970` | [`0x147b3`](../../Source/steam_27397970/revision.cpp) | 59 | 1,743 |
 | November 26718015 | `steam-current` (historical key) | [`0x1456b`](../../Source/revision.cpp) | 3 | 18 |
-| Full regression and current build | | | 61 | 1,641 |
+| Full regression and current build | | | 62 | 1,761 |
 
-Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes, [three position predicates](../../docs/PositionPredicates.md) totaling 30 bytes, [five registry conditions](../../docs/RegistryConditions.md) totaling 187 bytes, [five selection checks](../../docs/SelectionConditions.md) totaling 124 bytes, [six two-context checks](../../docs/ActivationContexts.md) totaling 118 bytes and [two selection key comparisons](../../docs/SelectionKeys.md) totaling 54 bytes. The remaining groups include [nine scalar functions](../../docs/VisitorPredicates.md), [two side helpers](../../docs/SidePosition.md), [five skill and option functions](../../docs/SkillAndOptionPredicates.md) and [three lookups](../../docs/CardLookups.md). The lookups add 306 complete body bytes.
+Each build has three six-byte exports. The revision changes between builds. Both [buffer queries](../../docs/BufferSizeFunctions.md) retain their values at new addresses. The matcher excludes alignment padding. The December build also has [15 activation callbacks](../../docs/ActivationPredicates.md) totaling 404 bytes, [three position predicates](../../docs/PositionPredicates.md) totaling 30 bytes, [five registry conditions](../../docs/RegistryConditions.md) totaling 187 bytes, [five selection checks](../../docs/SelectionConditions.md) totaling 124 bytes, [six two-context checks](../../docs/ActivationContexts.md) totaling 118 bytes and [two selection key comparisons](../../docs/SelectionKeys.md) totaling 54 bytes. The remaining groups include [nine scalar functions](../../docs/VisitorPredicates.md), [two side helpers](../../docs/SidePosition.md), [five skill and option functions](../../docs/SkillAndOptionPredicates.md) and [four lookups](../../docs/CardLookups.md). The lookups add 426 complete body bytes.
 
 Private receipts record the source and header hashes, tool identities, commands, outputs, addresses, sizes and exact bytes. The reconstructed DLLs have their own layout and exports. The comparison covers individual functions only. No game runtime test has been performed.
 

@@ -33,6 +33,24 @@ Run the [matching workflow](../Tools/Matching/README.md) with the pinned inputs,
 * The tuner case model and instruction interpreter covered 98,316 inputs. All 104 one-byte mutations failed. Five changed-source builds first differed at offsets 12, 50, 87, 7 and 76. The production checker rejected all five. Byte offsets are zero-based.
 * Following the corresponding export paths on `steam-current` found the same complete bodies at 0x226EF0, 0x226F50 and 0x30F6E0 in table order. On `steam-previous` they occur at 0x21E2E0, 0x21E340 and 0x307A20. Those comparisons give no extra enrolled credit.
 
+## Tuner mode
+
+The separate [mode switch](../Source/steam_27397970/tuner_mode.cpp) and [recipe](../config/recipes/steam_27397970_tuner_mode.example.json) were reviewed against a79ccbc under standards v2. Approval covers this function, rule and recipe alone. The mode is an inferred name. The complete leaf at 0x3167F0 ends before 0x316868. Eight alignment bytes separate it from the following runtime function. It uses no global or pointer arguments.
+
+| Original caller | Call | Observed use |
+| --- | --- | --- |
+| 0x319BF0 | 0x31AE8C | Compares the result with 2. The preceding count preserves ECX on this path. |
+| 0x31DF10 | 0x31DF71 | Saves the dword and later checks for zero. |
+| 0x33D1D0 | 0x33E79A | A nonzero mode skips the count call at 0x33E7A5. |
+| 0x4A97C0 | 0x4A9CF4 | Tests for zero before trying the alternate order. |
+| 0x76FCF0 | 0x76FEE6 | Saves the result, with separate comparisons to 1 and 2. |
+
+**Q1–Q6, Q14.** The C++ switch takes a signed Windows x64 int in ECX and returns 0, 1 or 2 in EAX. It needs no arithmetic rewrite, external storage or artificial qualifiers. All 37 instructions and four returns are reachable. Two apparent incoming transfers are operands within other instructions. The checker verifies their container instructions, the parent fingerprints, the neighboring count and the next function. It rejects competing starts, incompatible metadata and reference fixups.
+
+**Q7–Q12.** The grouping is inferred. The approved compiler profile produced identical original, named COFF and linked bodies. The additional /W4 /WX build had no warnings. The source uses only the Steam case partition. Six changed-source controls first differed at offsets 106, 22, 12, 27, 58 and 0, respectively, for the last case, first case, second class boundary, default, return mode and input width. Tests also rejected truncations, shifted starts, single-bit changes and changes to either built body. The project records maintainer and tool credit in the contribution ledger.
+
+**Q13.** The earlier Steam callers contain an inline check for twelve common inputs. The December switch adds one case. A separate ARM64 host comparison also lacks that case. Across 98,320 inputs, both local C++ builds agreed with the December Steam instruction model. The isolated test DLLs were the only native code executed for that comparison. This function lies outside the original 547-role internal index.
+
 ## Remaining work
 
 Of the 547 internal roles, four are now integrated, including [the earlier skill predicate](SkillAndOptionPredicates.md). In isolated builds, 445 name checks, 14 card-kind helpers and seven workspace operations have different linked displacements. Their first differing offsets are 3 or 4 for name checks, 2, 3 or 7 for kind checks and 3 for workspace operations. Evaluating the object references against both layouts explains the differences in these 466 cases. A genuine matching layout and dependency review remain open.
