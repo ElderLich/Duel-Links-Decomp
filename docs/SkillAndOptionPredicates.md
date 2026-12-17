@@ -18,6 +18,10 @@ Thirteen indices share the deck wrapper at 0x53940. Only 1130 reaches the switch
 
 Tests covered all thirteen aliases, 900 list combinations, 150 divergent-list cases and 720 field wrapper inputs. Changed lower bound, alternate ID, upper bound and inverted equality give the four zero-based offsets above. The inverted variant compiled to only 12 bytes.
 
+### Cross-platform reference
+
+The [mapping pass](SteamMapping.md) identifies the same unsigned comparison at CN ARM64 VA `0x3df0a8`. The CN host registration calls it `SKILL_Is1127`. Two independent references from the field and deck paths agree with the Steam predicate at `0x288f0`. The Steam source keeps the tested name `range11189Or10457`. Neither the host suffix nor the owner indexes establish the availability of a CN skill in Steam.
+
 ## Two seventh-argument checks
 
 [option-seventh-x64-v1](../config/recipes/steam_27397970_option_seventh.example.json) covers the +16 slot of four 72-byte rows at 0x13CF8E0. Key 3633 uses the equality test. Keys 9272, 9486 and 10562 use the nonzero test. The complete 30-row table and 22 substitutions are checked. None of the substitutions selects these four keys.

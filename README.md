@@ -6,6 +6,8 @@ We’re reconstructing the native Yu-Gi-Oh! Duel Links engine in readable C++, o
 
 Steam 27397970 has **55 matches covering 1,317 bytes** across three exported queries, [15 activation checks](docs/ActivationPredicates.md), [three position checks](docs/PositionPredicates.md), [five registry conditions](docs/RegistryConditions.md), [five selection checks](docs/SelectionConditions.md), [six checks with a second descriptor](docs/ActivationContexts.md), [two selection key comparisons](docs/SelectionKeys.md), [nine scalar functions](docs/VisitorPredicates.md), [two side helpers](docs/SidePosition.md) and [five skill and option functions](docs/SkillAndOptionPredicates.md). [See the full DLL inventory](https://elderlich.github.io/Duel-Links-Decomp/progress/) for the measured totals.
 
+The [Steam function index](docs/SteamFunctions.csv) lists 552 independently checked roles on 27397970. The [mapping notes](docs/SteamMapping.md) explain the CN references, work memory and callback evidence. These research entries carry no additional match credit.
+
 ## Getting started
 
 You need Python 3.11+ and Node.js for the public checks. From the repository root, run

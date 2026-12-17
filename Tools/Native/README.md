@@ -1,6 +1,6 @@
-# Native parsers retained for the clean start
+# Native parsers and cross-platform research
 
-Only the five production modules used by comparison or CN bridge verification remain:
+These five core modules are used by comparison or CN bridge verification.
 
 | Module | Purpose |
 | --- | --- |
@@ -10,7 +10,11 @@ Only the five production modules used by comparison or CN bridge verification re
 | `NativeJumpTables.py` | Exclude recognized PE switch-table data from instruction decoding. |
 | `ExtractWasm3Bindings.py` | Recover hash-pinned CN ARM64 wasm3 host registrations. |
 
-## Running the tools
+## Steam function mapping
+
+See the [Steam mapping guide](../../docs/SteamMapping.md) for private inputs and the annotation workflow. `cn_map.py` combines the checked passes from `cn_calls.py`, `cn_predicates.py`, `cn_layouts.py` and `cn_tables.py`. `cn_ida.py` can export the boundary inventory and annotate a fresh copy. The mapping tools have no role in compilation or acceptance.
+
+## Running the core tools
 
 These modules import `Decomp.Tools.Native`. Use a checkout named `Decomp` and run Python from the directory containing it. In the local workspace that directory is `DLL Research`. Starting at the root of the `Decomp` checkout, run
 
