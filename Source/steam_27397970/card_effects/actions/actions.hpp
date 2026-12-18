@@ -60,7 +60,7 @@ int chooseWithMode58(Effect* effect, EffectInput* input) noexcept;
 int chooseWithMode282(Effect* effect, EffectInput* input) noexcept;
 int chooseWithMode392(Effect* effect, EffectInput* input) noexcept;
 int chooseWithMode101(Effect* effect, EffectInput* input) noexcept;
-int matchesEventFour(const Effect* effect) noexcept;
+int matchesEventFour(const Effect* effect, const EffectInput*) noexcept;
 int requestModeSixteen(Effect* effect) noexcept;
 int resolveFixedDamage(Effect* effect) noexcept;
 int battleByteIsClear(const Effect*, const EffectInput*) noexcept;

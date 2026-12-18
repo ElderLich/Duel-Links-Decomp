@@ -342,6 +342,12 @@ def recipe_policy(recipe: dict) -> str:
         if not isinstance(item, dict) or not all(isinstance(item.get(side), dict) for side in ("original", "rebuilt")):
             raise GateError("Expected paired function specifications")
     sides = [item[side].get("boundary") for item in functions for side in ("original", "rebuilt")]
+    for policy, proof in REVIEWED_LEAVES.items():
+        if policy in sides:
+            require(recipe.get("target") == ACTIVATION_TARGET and functions == reviewed_leaf_manifest(policy)
+                    and type(functions[0]["original"]["size"]) is int and recipe.get("inputs") == proof["inputs"],
+                    "Expected the reviewed Steam leaf and its exact header")
+            return policy
     if all(side == "leaf-return-u32" for side in sides):
         return ACCEPTANCE_POLICY
     for policy, manifest, source in ((CHAIN_POLICY, chain_manifest, CHAIN_SOURCE),
@@ -3821,6 +3827,763 @@ def tuner_mode_callers(image):
     require(far == expected and near == {(0x3167BA, 0x31680C)}, "Unexpected tuner mode transfer")
 
 
+# Original diagnostic witnesses only. The two leaves share a registry ABI.
+# Other relocated uses are counted without assigning that ABI to them.
+CONSTANT_OWNERS = {
+    # RVA -> count, SHA-256 of sorted owner RVAs as little-endian uint32
+    0x585F00: (1779, "8449184bab6a7e2549e310bece704a17438b45695c27a529eadfe75b01bc02a7"),
+    0x29AE60: (56, "1c6d757e263bef9a0ce779bf84d2747099e9121bbc3a0be05b529cfc84a0341f"),
+}
+CONSTANT_REFERENCES = {
+    # Full producers of the eight additional zero-return address references.
+    0x53E890: ((302,), "86d25058dc310d8ea060235870d35d4b9e4d996cb632958a0994735b74c20375"),
+    0x5436C0: ((747, 40, 1035, 1208), "e79798c8d94b7391b3be6dc1cfc8ce95f511e8df1e7b9ef7526fdb69a68c6196"),
+    0x9484B0: ((598,), "372888983f6a50132e86d59c77dd2d60d2991570ad52ad85e257e5fba893191b"),
+    0xAB4040: ((2363,), "fc26897f52d867f280194c91486764b6da40baa954195ccbc8d7d39eac6dc2d7"),
+    0xD30B60: ((4405,), "4f762889056b5b7046ece675b4b97dd0b4ee955946b6f97e3e316ee0b623fc27"),
+}
+
+
+def constant_entries(image):
+    """Check all aliases and two independent dispatch rows for the same card."""
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    owners = {rva: [] for rva in CONSTANT_OWNERS}
+    for site in sites:
+        value = image.unpack("Q", image.offset(site, 8))[0] - image.base
+        if (value & ~15) in owners:
+            require(value in owners, "Interior constant callback reference")
+            require(site % 8 == 0 and not any(
+                s["exec"] and s["va"] <= site < s["va"] + s["file_size"] for s in image.sections),
+                "Invalid constant callback owner section or alignment")
+            owners[value].append(site - image.base)
+    for rva, (count, digest) in CONSTANT_OWNERS.items():
+        slots = sorted(owners[rva])
+        require(len(slots) == count and sha(struct.pack(f"<{count}I", *slots)) == digest,
+                "Changed constant callback owner set")
+
+    # The dispatcher uses the selected row's +24 field, passes the incoming
+    # context pair, tests the full result for one and returns signed result > 0.
+    verify_witnesses(image, {rva: CHAIN_CALLERS[rva] for rva in (0x58B450, 0x589B20, 0x585F10)})
+    for site in (0x58B46A, 0x58B4A1):
+        require_call(image, site, 0x589B20)
+    require_call(image, 0x589CAC, 0x585F10)
+    require(read_instruction(image, 0x58B500, "4B") == (0x48, 0x8B, 0x46, 24) and
+            read_instruction(image, 0x58B50F, "2B") == (0xFF, 0xD0) and
+            read_instruction(image, 0x58B513, "3B") == (0x83, 0xFB, 1),
+            "Wrong constant callback dispatch or result test")
+
+    # Registry type 0 and type 1 select different code for card 3489. The
+    # unique key removes ordinal ambiguity. Neither row has the option flag.
+    for kind, index, load, target, digest in (
+        (0, 16, 0x589C48, 0x29AE60, "a46e90c9c7a534523e405bfdc1e5fe07dc92c03bdc7bb7046d22d70d90c98b90"),
+        (1, 0, 0x589C39, 0x585F00, "787214c9768672b3e3e5cf6cd68a366cd79314f5a0e31b59e5b8330186752379"),
+    ):
+        table, count, first = REGISTRY_TABLES[kind]
+        rex, op, mode, delta = read_instruction(image, load, "BBBi")
+        require((rex, op, mode) == (0x48, 0x8D, 0x2D) and load + 7 + delta == table,
+                "Wrong constant callback registry reference")
+        begin = image.base + table
+        size = count * 48
+        data = image.span(image.offset(begin, size), size)
+        require(sha(data) == digest, "Changed constant callback registry")
+        keys = [key for key, in struct.iter_unpack("<H46x", data)]
+        require(keys[first:] == sorted(keys[first:]) and first <= index < count and
+                keys[index] == 3489 and keys.count(3489) == 1, "Ambiguous constant callback key")
+        flags, pointer = struct.unpack_from("<H20xQ", data, index * 48 + 2)
+        require(not flags & 0x400 and pointer == image.base + target and
+                table + index * 48 + 24 in owners[target], "Wrong constant callback path")
+
+    verify_witnesses(image, CONSTANT_REFERENCES)
+    for site, reg in ((0x53E927, 0), (0x543E91, 1), (0x948574, 2), (0xAB481B, 1),
+                      (0xD30BC1, 1), (0xD310DA, 0), (0xD31870, 1), (0xD31B11, 0)):
+        rex, op, mode, delta = read_instruction(image, site, "BBBi")
+        require((rex, op, mode) == (0x48, 0x8D, 5 + reg * 8) and site + 7 + delta == 0x29AE60,
+                "Wrong zero-return address reference")
+
+
+# The preceding multi-range function ends exactly at this aligned entry.
+# Include the event writers, both key lookups and all reached dispatch forms.
+EVENT_FOUR_WITNESSES = {
+    0xDB9A60: ((1055, 47, 135, 14, 1165), "e0645a443a774a66fc6672e17e3aa843786f0b537d50a334fe3651cd3e891753"),
+    0x50BA40: ((41, 15, 93, 62, 15), "0a8396679e1a93450e932de25d962eb3ff84e984045dd4e4f416d7114c1d8584"),
+    0x10421D0: ((287, 917, 39), "f1674dc252db86ca96b8f264c83df1e3a77db207d2a1b42b08c3113156e8d29d"),
+    0x6CCBB0: ((187,), "2c22082761172f6b57224faf538df34577863cff215a95c93484f9fbf46cc482"),
+    0x6CCFA0: ((188,), "85cf465535a93bacf6c4af64e36705595e76e08048742e409de749b707cc7cd2"),
+    0x6CCC70: ((102,), "5cc323f8203f598219151037338b7956f85cb2304663a073662a2f0762dc5113"),
+    0x6CCCE0: ((105,), "d9e6d4eefdfc6a0e63ae1e2f7b0242960fc17acd2eadbec21beb2a8f50210fbe"),
+    0x6CD060: ((118,), "d5f49208a8e7fc61dd69c5c96f625cc10f8f6e0bbe2956a57c85eb54a6e09ef6"),
+    0x6CE850: ((261, 133, 190), "6f9b60b68b98132fcbf2259d49ee6cddce845ee80f57ff939d21d1a38d81f3ee"),
+    0x521470: ((77, 118, 211), "9f6ff46ce09275b07d37d83df77594bf265a219dfc6c2c4cf266500d20392781"),
+    0x6CE3E0: ((1129,), "56017ca7d6ec5db943808d878c4eb18877899e4d7c070bc0987df496525a0720"),
+    0xEE9560: ((378, 1935, 25), "ca9cd23d1ac5f7e79d94f1ba0210d5acfc76687867a34c7dfdeacad0213b278c"),
+    0xEF3340: ((696, 976, 168), "252c517a797d4f7d8cfa973e8b46589de62be458af8519eba9c09b026d229e21"),
+}
+# Registry RVA, number of records, first searchable index and complete table hash.
+EVENT_FOUR_REGISTRIES = (
+    (0x1257030, 219, 0, "d5ca72b6677764acfd3da9689ef28109d8fd0709dae5b188e99147666789ce01"),
+    (0x1259940, 6832, 0, "585bab34ac821f1f4cec3c18cede9f38435b116c5bc9f4c631d4b648260dd3e8"),
+    (0x12A9A50, 5383, 0, "787214c9768672b3e3e5cf6cd68a366cd79314f5a0e31b59e5b8330186752379"),
+    (0x12E8BB0, 5735, 0, "f1ab1c5b226c8bb60bb64e1f94bddc9c8a1e5cfa616dfc23e95f40235a1e7671"),
+    (0x132C620, 4982, 4, "a46e90c9c7a534523e405bfdc1e5fe07dc92c03bdc7bb7046d22d70d90c98b90"),
+)
+
+
+def event_four_callers(image):
+    verify_witnesses(image, EVENT_FOUR_WITNESSES)
+    verify_witnesses(image, {p: CHAIN_CALLERS[p] for p in (0x58B450, 0x589B20, 0x585F10)})
+    op, delta = read_instruction(image, 0xDBA3CB, "Bi")
+    require(op == 0xE9 and 0xDBA3D0 + delta == 0xDB9D5A and
+            0xDB9A60 + sum(EVENT_FOUR_WITNESSES[0xDB9A60][0]) == 0xDBA3D0,
+            "Previous function must branch back within its own unwind extent")
+    # Two independent event writes, including a dispatch with a null second pointer.
+    require(read_instruction(image, 0x50BA9B, "5B") == (0x66, 0x41, 0x89, 0x4E, 6) and
+            read_instruction(image, 0x50BAA7, "3B") == (0x49, 0x8B, 0xCE) and
+            read_instruction(image, 0x1042243, "4BH") == (0x66, 0xC7, 0x45, 6, 42),
+            "Expected two unsigned event-word producers")
+    for site in (0x50BAAA, 0x104224C):
+        require_call(image, site, 0x58B450)
+    for site in (0x58B46A, 0x58B4A1):
+        require_call(image, site, 0x589B20)
+    require_call(image, 0x589CAC, 0x585F10)
+    require(read_instruction(image, 0x58B500, "4B") == (0x48, 0x8B, 0x46, 24) and
+            read_instruction(image, 0x58B509, "3B") == (0x49, 0x8B, 0xD6) and
+            read_instruction(image, 0x58B50C, "3B") == (0x48, 0x8B, 0xCF) and
+            read_instruction(image, 0x58B50F, "2B") == (0xFF, 0xD0) and
+            read_instruction(image, 0x58B511, "2B") == (0x8B, 0xD8),
+            "Expected two descriptor inputs and full registry result")
+    for site, table in ((0x6CCBC7, 0x11C2DB0), (0x6CCFB7, 0x11B2470)):
+        rex, op, mode, delta = read_instruction(image, site, "3Bi")
+        require((rex, op, mode) == (0x48, 0x8D, 0x35) and site + 7 + delta == table,
+                "Admission lookup selected a different table")
+    # Each dispatcher reads the first field of the chosen row. The second
+    # pair check selects ordinal one after the lookup rewinds duplicate keys.
+    for entry, lookup, second in ((0x6CCC70, 0x6CCBB0, False), (0x6CCCE0, 0x6CCBB0, True),
+                                  (0x6CD060, 0x6CCFA0, False)):
+        require(read_instruction(image, entry + 21, "3B") == (0x0F, 0xB7, 9),
+                "Expected descriptor card ID")
+        if second:
+            require(read_instruction(image, entry + 24, "BI") == (0xBA, 1), "Wrong second row")
+        else:
+            require(read_instruction(image, entry + 24, "2B") == (0x33, 0xD2), "Wrong first row")
+        call = entry + (29 if second else 26)
+        require_call(image, call, lookup)
+        require(read_instruction(image, call + 13, "4B") == (0x4C, 0x8B, 0x40, 8) and
+                read_instruction(image, call + 17, "3B") == (0x48, 0x8B, 0xD6) and
+                read_instruction(image, call + 20, "3B") == (0x48, 0x8B, 0xCB) and
+                read_instruction(image, call + 23, "3B") == (0x41, 0xFF, 0xD0) and
+                read_instruction(image, call + 26, "2B") == (0x85, 0xC0),
+                "Expected first-column callback with two forwarded pointers and dword test")
+    # The other two code references query identity. Neither invokes the
+    # function through a different argument convention.
+    for site in (0xEE98D3, 0xEF3424):
+        rex, op, mode, delta = read_instruction(image, site, "3Bi")
+        require((rex, op, mode) == (0x48, 0x8D, 0x15) and site + 7 + delta == 0xDBA3D0,
+                "Wrong event callback identity")
+        require_call(image, site + 10, 0x6CE850)
+    require_call(image, 0x6CE9EB, 0x521470)
+    require(read_instruction(image, 0x6CE401, "3B") == (0x49, 0x3B, 0xD0),
+            "Expected condition identity comparison")
+
+
+def event_four_entries(image):
+    """Verify all 24 relocated owners and each matching registration."""
+    event_four_callers(image)
+    target = image.base + 0xDBA3D0
+    sites = {va for va, width in image.relocations if width == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+
+    def table_offset(rva, length, digest):
+        start = image.base + rva
+        off = image.offset(start, length)
+        require(not any(s["exec"] and s["va"] < start + length and start < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable event table")
+        require(sha(image.span(off, length)) == digest, "Changed event table")
+        return off
+
+    # Associate each indirect +8 owner with its actual +24 dispatcher.
+    parents = {}
+    owners = set()
+    for table, count, stride, dispatch, digest in (
+        (0x11C2DB0, 6451, 24, (0x6CCC70, 0x6CCCE0), "3c6c42504e2ab83f227cc54279702f374566c0528dc1b7c8c92595f3652b52a1"),
+        (0x11B2470, 2006, 32, (0x6CD060,), "22eb3c1dc61e8fcb3677c03dce765e40fa971d9e4d09fbaa4967b24f68020954"),
+    ):
+        off = table_offset(table, stride * count, digest)
+        previous = -1
+        for i in range(count):
+            cid, first = image.unpack("QQ", off + stride * i)
+            require(previous <= cid <= 65535, "Invalid admission key order")
+            if cid != previous:
+                begin = i
+            previous = cid
+            if first == target:
+                require(cid not in parents and i - begin < len(dispatch), "Unexpected admission row")
+                parents[cid] = image.base + dispatch[i - begin]
+                owners.add(image.base + table + stride * i + 8)
+    require(len(parents) == 17, "Wrong admission owner count")
+    rows = {}
+    for table, count, first, digest in EVENT_FOUR_REGISTRIES:
+        off = table_offset(table, 48 * count, digest)
+        previous = -1
+        for i in range(first, count):
+            cid, = image.unpack("H", off + i * 48)
+            require(previous <= cid, "Invalid registry key order")
+            previous = cid
+            fn, = image.unpack("Q", off + i * 48 + 24)
+            if fn == target or fn == parents.get(cid):
+                slot = image.base + table + 48 * i + 24
+                require(cid not in rows and slot in sites, "Missing or duplicate event registration")
+                rows[cid] = fn
+                if fn == target:
+                    owners.add(slot)
+    require(len(rows) == len(owners) == 24 and all(rows.get(cid) == fn for cid, fn in parents.items()),
+            "Missing event dispatch path")
+    actual = set()
+    for site in sites:
+        value, = image.unpack("Q", image.offset(site, 8))
+        if target <= value < target + 16:
+            require(value == target, "Interior event callback reference")
+            actual.add(site)
+    require(actual == owners, "Missing or aliased event callback")
+
+
+# Reviewed normal-flow paths, grouped by function RVA, extent and stack frame.
+# Each tuple gives offsets of the callback address, key address, dword store
+# and scanner call. Multiple reaching definitions can share a call or a load.
+KEY_SUPPLIERS = (
+    (0x74B920, 12361, 152, ((1013, 1001, 81, 7272),)),
+    (0x74F6E0, 96, 88, ((23, 63, 41, 73),)),
+    (0x751240, 3743, 168, ((640, 691, 687, 704),)),
+    (0x752410, 96, 88, ((23, 63, 41, 73),)),
+    (0x7568E0, 96, 88, ((23, 63, 41, 73),)),
+    (0x7578A0, 112, 88, ((38, 79, 75, 89),)),
+    (0x7580F0, 175, 104, ((118, 125, 114, 135),)),
+    (0x758690, 901, 200, ((853, 841, 84, 873),)),
+    (0x7591F0, 777, 168, ((324, 344, 76, 374),)),
+    (0x75A700, 352, 136, ((157, 184, 58, 220),)),
+    (0x75ADF0, 5859, 168, ((296, 284, 162, 319), (408, 430, 162, 442), (654, 642, 162, 677), (1799, 1787, 162, 1819), (1891, 1884, 162, 1908), (2089, 2121, 162, 2133))),
+    (0x75CFF0, 4538, 152, ((325, 344, 72, 383), (556, 571, 72, 607), (747, 762, 72, 798), (2886, 2904, 72, 2940))),
+    (0x760930, 342, 152, ((87, 184, 55, 215), (87, 184, 80, 215))),
+    (0x762C50, 2379, 136, ((2323, 2313, 101, 2335), (2323, 2313, 212, 2335), (2323, 2313, 340, 2335), (2323, 2313, 399, 2335), (2323, 2313, 415, 2335), (2323, 2313, 696, 2335))),
+    (0x763D10, 120, 88, ((38, 84, 80, 97),)),
+    (0x765A60, 112, 88, ((38, 79, 75, 89),)),
+    (0x765DB0, 4962, 168, ((4823, 4840, 71, 4872),)),
+    (0x767620, 112, 88, ((38, 79, 75, 89),)),
+    (0x767A60, 163, 88, ((110, 97, 92, 139),)),
+    (0x768280, 315, 152, ((34, 271, 83, 281), (131, 152, 83, 183), (220, 271, 83, 281))),
+    (0x768A70, 149, 88, ((105, 92, 56, 126),)),
+    (0x7698A0, 120, 88, ((38, 84, 80, 97),)),
+    (0x769980, 214, 88, ((179, 151, 65, 191),)),
+    (0x769AC0, 209, 88, ((174, 148, 32, 186),)),
+    (0x769BA0, 211, 88, ((176, 151, 65, 188),)),
+    (0x76CA20, 1596, 120, ((784, 808, 64, 840),)),
+    (0x76D680, 266, 120, ((131, 154, 56, 188),)),
+    (0x7708C0, 113, 88, ((73, 80, 69, 90),)),
+    (0x7714B0, 93, 88, ((22, 47, 52, 70),)),
+    (0x7718B0, 603, 152, ((32, 491, 424, 508), (32, 564, 77, 574), (177, 200, 77, 230), (290, 491, 424, 508), (290, 564, 77, 574))),
+    (0x772D20, 1143, 136, ((1103, 1090, 78, 1125),)),
+    (0x773E60, 751, 104, ((383, 422, 390, 437),)),
+    (0x774B70, 115, 88, ((38, 82, 78, 92),)),
+    (0x776820, 394, 152, ((128, 200, 56, 233), (128, 272, 56, 300))),
+    (0x7769B0, 617, 168, ((291, 376, 40, 406), (291, 462, 40, 583))),
+    (0x7782E0, 121, 88, ((38, 79, 75, 89),)),
+    (0x778AF0, 93, 88, ((22, 47, 52, 70),)),
+    (0x77A0F0, 115, 88, ((38, 82, 78, 92),)),
+    (0x77B2F0, 282, 104, ((99, 86, 42, 124), (99, 86, 73, 124), (163, 150, 42, 188), (163, 150, 73, 188))),
+    (0x77B450, 193, 88, ((125, 154, 45, 164),)),
+    (0x77E3D0, 386, 168, ((309, 296, 100, 328),)),
+    (0x7806B0, 205, 104, ((85, 118, 30, 128), (140, 169, 30, 179))),
+    (0x781D20, 7818, 168, ((4809, 4800, 94, 4838),)),
+    (0x784F80, 96, 88, ((23, 63, 41, 73),)),
+    (0x7858C0, 599, 152, ((38, 559, 52, 569), (239, 264, 52, 294), (381, 559, 52, 569))),
+    (0x787000, 151, 88, ((83, 112, 45, 122),)),
+    (0x788150, 124, 88, ((89, 79, 57, 101),)),
+    (0x78C780, 155, 104, ((39, 31, 51, 80), (102, 85, 51, 121))),
+    (0x78CB20, 9598, 216, ((3884, 3872, 96, 3909),)),
+    (0x790D30, 124, 88, ((89, 79, 57, 101),)),
+    (0x797770, 121, 88, ((38, 79, 75, 89),)),
+    (0x798F70, 124, 88, ((38, 82, 78, 92),)),
+    (0x79AE50, 491, 136, ((250, 312, 61, 347), (250, 382, 61, 412))),
+    (0x79CBD0, 364, 136, ((178, 200, 66, 233),)),
+    (0x79EF50, 348, 120, ((209, 232, 65, 262),)),
+    (0x7A0E30, 156, 88, ((29, 70, 49, 80), (88, 117, 49, 127))),
+    (0x7A1360, 595, 104, ((357, 364, 353, 374),)),
+    (0x7A17C0, 196, 88, ((119, 144, 53, 158),)),
+    (0x7A1890, 163, 88, ((94, 122, 79, 134),)),
+    (0x7A4DA0, 347, 152, ((98, 184, 62, 217), (98, 252, 62, 280))),
+    (0x7A4F00, 587, 168, ((307, 507, 65, 545), (395, 410, 65, 440), (478, 507, 65, 545))),
+    (0x7A5150, 284, 120, ((142, 168, 77, 198),)),
+    (0x7A5A10, 124, 88, ((38, 82, 78, 92),)),
+    (0x7A81A0, 121, 88, ((38, 79, 75, 89),)),
+    (0x7AA6C0, 668, 120, ((533, 552, 294, 582),)),
+    (0x7AA9C0, 409, 104, ((134, 214, 195, 224),)),
+    (0x7AABA0, 196, 88, ((119, 144, 53, 158),)),
+    (0x7AF130, 163, 88, ((48, 98, 94, 108),)),
+    (0x7B0AD0, 638, 136, ((476, 463, 373, 498), (597, 584, 373, 619))),
+    (0x7B0E70, 255, 88, ((137, 124, 60, 156), (186, 173, 60, 205))),
+    (0x7B0F70, 407, 88, ((291, 318, 232, 328), (336, 358, 232, 373))),
+    (0x7B3220, 282, 120, ((132, 121, 62, 160),)),
+    (0x7B3AE0, 1218, 120, ((1140, 1165, 31, 1175),)),
+    (0x7B5340, 124, 88, ((38, 82, 78, 92),)),
+    (0x7B8C80, 197, 88, ((135, 114, 60, 154),)),
+    (0x7B8D50, 254, 88, ((186, 210, 119, 220),)),
+    (0x7B92D0, 144, 104, ((99, 49, 94, 109),)),
+    (0x7B99A0, 302, 120, ((124, 139, 67, 173),)),
+    (0x7BA0B0, 256, 88, ((157, 144, 54, 176),)),
+    (0x7BA210, 378, 104, ((190, 208, 204, 218),)),
+    (0x7C2DF0, 249, 120, ((114, 136, 59, 170),)),
+    (0x7C4210, 316, 152, ((34, 272, 60, 282), (131, 152, 60, 183), (220, 272, 60, 282))),
+    (0x7C4A20, 397, 152, ((38, 253, 64, 263), (38, 299, 64, 309), (38, 345, 64, 355), (123, 138, 64, 169), (215, 253, 64, 263), (215, 299, 64, 309), (215, 345, 64, 355))),
+    (0x7C4C30, 1422, 168, ((640, 664, 47, 694), (640, 664, 244, 694), (640, 664, 459, 694), (640, 664, 502, 694))),
+    (0x7C6BD0, 174, 104, ((109, 138, 42, 148),)),
+    (0x7C7C60, 96, 88, ((23, 63, 41, 73),)),
+    (0x7CA8E0, 316, 152, ((34, 272, 60, 282), (131, 152, 60, 183), (220, 272, 60, 282))),
+    (0x7CE5B0, 228, 104, ((167, 154, 60, 189),)),
+    (0x7D0000, 1929, 152, ((1209, 1224, 47, 1255), (1209, 1224, 250, 1255), (1209, 1224, 392, 1255), (1209, 1224, 498, 1255), (1209, 1224, 610, 1255), (1209, 1224, 722, 1255), (1209, 1224, 834, 1255), (1209, 1224, 946, 1255), (1209, 1224, 1058, 1255), (1209, 1224, 1078, 1255))),
+    (0x7D0960, 121, 88, ((34, 79, 75, 89),)),
+    (0x7D3C00, 103, 88, ((23, 70, 30, 80),)),
+    (0x7D4040, 121, 88, ((34, 79, 75, 89),)),
+    (0x7D40C0, 122, 88, ((38, 79, 75, 89),)),
+    (0x7D4310, 300, 120, ((228, 215, 82, 249),)),
+    (0x7D5010, 286, 88, ((117, 104, 55, 142), (204, 191, 55, 229))),
+    (0x7D5CE0, 717, 104, ((413, 401, 76, 425),)),
+    (0x7D8550, 372, 120, ((160, 184, 81, 219),)),
+)
+
+KEY_SCANNER_BODIES = {
+    0x73FC60: ((1415,), "464cfc977e35d34c48c0e9b98954f8cafb8ec183157965d93e5ef2b4f5943c86"),
+    0x73F2D0: ((2440,), "84be8743020580d020d6b7f85aca9efb4788d3dac30e31a37c50222707727a20"),
+    0x73EB40: ((1924,), "36557beae421df606ebd356dcc91a020c4d6e8a2439abd6f2df2142a1108b2d0"),
+    0x740BC0: ((1814,), "2f4aff7841a1dd806d5be0c5a4101bce3f04d059e95ac30a54f8a2c328fc1d5a"),
+    0x7412E0: ((86, 117, 97, 893, 22, 28, 664), "9564e3a93097f32fcaa61c2e9657e91113b9a5ff8935682a3649b57bfdd8cf96"),
+    0x740360: ((253, 828, 1052), "bbacc25b5f28ecf662d2cf4857c821f688dec8645b477402fe2ebcd674b35bc0"),
+}
+
+
+def selection_inequality_scanners(image):
+    """Check how each scanner forwards its key as predicate argument six."""
+    verify_witnesses(image, KEY_SCANNER_BODIES)
+    # Entry, key load, displacement, outgoing store, source register, callback call.
+    for entry, load, offset, store, reg, invoke in (
+        (0x73FC60, 0x740129, 184, 0x740134, 0, 0x74014D),
+        (0x73F2D0, 0x73FB20, 256, 0x73FB2B, 0, 0x73FB44),
+        (0x73EB40, 0x73F1CF, 256, 0x73F1DA, 0, 0x73F1F3),
+        (0x740BC0, 0x7411DA, 240, 0x7411F1, 1, 0x741200),
+        (0x7412E0, 0x741949, 256, 0x741960, 1, 0x741974),
+        (0x740360, 0x740A00, 136, 0x740A12, 0, 0x740A23),
+    ):
+        require(entry in KEY_SCANNER_BODIES and
+                read_instruction(image, load, "4BI") == (0x48, 0x8B, 0x84 + 8 * reg, 0x24, offset) and
+                read_instruction(image, store, "5B") == (0x48, 0x89, 0x44 + 8 * reg, 0x24, 40),
+                "Changed key forwarding")
+        target = 12 if entry == 0x740360 else 0 if reg == 1 else 10
+        if target >= 8:
+            require(read_instruction(image, invoke, "3B") == (0x41, 0xFF, 0xD0 + target - 8),
+                    "Changed indirect scanner call")
+        else:
+            require(read_instruction(image, invoke, "2B") == (0xFF, 0xD0), "Expected call through RAX")
+    # The field scanner first spills the key received in slot five.
+    require(read_instruction(image, 0x74038A, "4BI") == (0x48, 0x8B, 0x84, 0x24, 256) and
+            read_instruction(image, 0x7403B6, "4BI") == (0x48, 0x89, 0x84, 0x24, 136),
+            "Changed field scanner key spill")
+
+
+def selection_inequality_suppliers(image):
+    """Bind the complete supplier bodies and re-read the reviewed operand tuples."""
+    selection_inequality_scanners(image)
+    frame_bases = {0x74B920: 96, 0x758690: 121, 0x75ADF0: 104, 0x765DB0: 104, 0x78CB20: 137}
+    parents = bytearray()
+    proofs = []
+    for start, size, frame, paths in KEY_SUPPLIERS:
+        parents.extend(struct.pack("<III", start, size, frame))
+        first = image.base + start
+        current = first
+        while current < first + size:
+            length = image.unwind.get(current)
+            require(length and 0 < length <= first + size - current, "Changed supplier extent")
+            parents.extend(struct.pack("<I", length))
+            current += length
+        data = image.span(image.offset(first, size, executable=True), size)
+        parents.extend(bytes.fromhex(sha(data)))
+        for origin, address, writer, call in paths:
+            require(all(0 <= p < size for p in (origin, address, writer, call)), "Invalid witness offset")
+            rex, op, mode, delta = read_instruction(image, start + origin, "BBBi")
+            require(rex in (0x48, 0x4C) and op == 0x8D and mode & 0xC7 == 5 and
+                    start + origin + 7 + delta == 0x741E40, "Changed key predicate reference")
+            op, delta = read_instruction(image, start + call, "Bi")
+            target = start + call + 5 + delta
+            require(op == 0xE8 and target in KEY_SCANNER_BODIES, "Changed scanner destination")
+            pointer = selection_inequality_local(image, start + address, start, frame, frame_bases, True)
+            written = selection_inequality_local(image, start + writer, start, frame, frame_bases, False)
+            require(pointer == written and 64 <= pointer <= frame - 4 and pointer % 4 == 0,
+                    "Expected the initialized local key")
+            proofs.append((start, start + origin, start + address, start + writer, start + call, target, pointer))
+    require(len(KEY_SUPPLIERS) == 97 and len({p[1] for p in proofs}) == 127 and
+            len({p[4] for p in proofs}) == 127 and len(proofs) == 157, "Incomplete scanner evidence")
+    require(sha(parents) == "3ffcbf82397112fa0a62551fa89a76bc5596120286ba13c9cd4934501f9d655e",
+            "Changed key supplier code or unwind ranges")
+    require(sha(b"".join(struct.pack("<7I", *t) for t in sorted(proofs))) ==
+            "797c031265a88b2974cc43370e0945ad86871387fe5e196c1dabadb26e23f775", "Changed scanner paths")
+
+
+def selection_inequality_local(image, site, owner, frame, bases, pointer):
+    """Resolve the reviewed stack-relative LEA or four-byte write."""
+    first, = read_instruction(image, site, "B")
+    rex = first if first in (0x48, 0x44, 0x45) else 0
+    pos = site + bool(rex)
+    op, mode = read_instruction(image, pos, "BB")
+    if pointer:
+        require(rex == 0x48 and op == 0x8D, "Expected stack key address")
+    else:
+        require(rex != 0x48 and (op == 0x89 or (not rex and op == 0xC7 and mode & 0x38 == 0)),
+                "Expected dword key assignment")
+    base = mode & 0xC7
+    if base == 0x44:
+        sib, disp = read_instruction(image, pos + 2, "Bb")
+        require(rex != 0x45 and sib == 0x24, "Expected RSP base")
+        return disp
+    disp, = read_instruction(image, pos + 2, "b")
+    if base == 0x45:
+        require(rex != 0x45 and owner in bases, "Unknown RBP frame")
+        return bases[owner] + disp
+    require(base == 0x43 and rex == 0x45 and owner == 0x7769B0, "Unknown key stack base")
+    return frame + disp
+
+
+# The complete IDA extents here agree with consecutive PE runtime records.
+# Keep these 20 table consumers separate from direct address suppliers.
+INEQUALITY_ROW_CALLERS = {
+    0x7440B0: ((66, 84, 119, 28, 273), "0541a89e60d6d082856e68956658f5c220fd40fe66f1c17758b87615c6088d22"),
+    0x7442F0: ((422,), "78f933a7d036dbf3627f4f9b0826755f1de5cdc14275eeae2356dc147885453d"),
+    0x744710: ((103,), "e3d3f98352167e97f8845daa039287fe6a56901e93dc0277b70ccb6913cf1de4"),
+    0x7447F0: ((103,), "a8540d509eccd35a4cac21ac26f0759a71620bfc9b63695eaccc185b7656eb21"),
+    0x744CD0: ((121, 118, 74), "effd0f159fe4a224966b5dc8e4e0834a39824123a6226507fd49982bb5d87024"),
+    0x744F30: ((142,), "cbc81bdc99098e1b83a71a16c8e322eb745f9bf80bb9e7fd530406875597c267"),
+    0x745050: ((103,), "810286648542c80de5e015712c3c221792aee6c617b5bb7f43187c061d42a5cf"),
+    0x7450C0: ((125, 84, 124, 28, 126), "3a84a98a6f89c72be0f39a27d3e1f5da9eb1e82b8eec5ab90ae76d769d030110"),
+    0x74A8D0: ((107, 164, 359), "70f6d06c341267eb28e0aa38c69c037a51b195535e93f0793d92e3b72aa321e5"),
+    0x74AC90: ((103,), "15a283a7eb383deeb9dd8e030db9a97900c76a868a8fb1ca70eed8d2d151466d"),
+    0x74E9D0: ((103,), "9452a5c3b9d814b18b537573c6b88022539ce9f69de59bea43cc193091535bf4"),
+    0x750690: ((103,), "0228ee6b56c04604e43da7488f4785e5201aca4cc99656a88d685fb6d8acae57"),
+    0x7521E0: ((66, 93, 190, 28, 173), "457681c5852377506c2a99b8f4f1863adaabf3f7fa678ddb473407fc4cea6e92"),
+    0x756340: ((161,), "d3e7bdcae324e4df1c4fe914fc45d1da11b9ae281334bf5b453cef7fbd6e7cd4"),
+    0x758E10: ((66, 84, 119, 28, 173), "56f978e0050a8dc5718faf6b0bbea04370991e4894d28caba52da71c0af4a02a"),
+    0x761B10: ((33, 72, 71, 130, 26, 70, 69), "42692120a154d7bdcacc878a05b00dead681ffb7d4ff9c3c64a42c98c24dda53"),
+    0x764EB0: ((66, 84, 119, 28, 233), "9f415d64b0d032866d1220bda2ee65a71de0a20dc5b844deeb3ed6922eca6e36"),
+    0x767200: ((120, 81, 118, 28, 173), "75e7bd9cf595498447479e63d54e0399d7d20afb92ce9def4a32c67e7516ca43"),
+    0x767410: ((120, 81, 118, 28, 173), "472766a090a11b0a44e15804df97821a5db045a6bd08c469bba1a1f34079e62f"),
+    0x7776C0: ((161,), "39ca4a369f63ebb675c29e3723b34dfd869ecb0c460053616a4f68d33f51b4d0"),
+}
+
+# Wrapper, physical selector indices, offsets for parameter, fallback and
+# dword store, frame-local key offset, then one tuple per scanner visit.
+# Each visit gives the callback load, key address, outgoing store and call.
+INEQUALITY_ROW_VISITS = (
+    (0x7440B0, (10925, 11804, 11813), 25, 45, 53, 80,
+     ((88, 184, 197, 214), (316, 332, 337, 342), (366, 382, 387, 392), (416, 432, 437, 442), (466, 482, 487, 492), (516, 532, 537, 542))),
+    (0x7442F0, (10384, 10415), 25, 40, 48, 64,
+     ((65, 83, 88, 93), (117, 133, 138, 143), (167, 183, 188, 193), (217, 233, 238, 243), (267, 283, 288, 293), (317, 333, 338, 343), (367, 383, 388, 393))),
+    (0x744710, (1313, 3247, 12021), 19, 32, 48, 64,
+     ((44, 70, 75, 80),)),
+    (0x7447F0, (10368, 10446, 10449, 10526, 10534, 10550, 10640, 10923, 10926, 12962), 19, 32, 48, 64,
+     ((44, 70, 75, 80),)),
+    (0x744CD0, (8894,), 31, 54, 83, 80,
+     ((64, 154, 166, 184), (253, 269, 274, 279))),
+    (0x744F30, (12042, 12044), 19, 57, 77, 64,
+     ((107, 97, 102, 119),)),
+    (0x745050, (10516, 10850, 10967, 11460, 12231), 19, 32, 48, 64,
+     ((44, 70, 75, 80),)),
+    (0x7450C0, (921,), 26, 47, 51, 80,
+     ((75, 94, 99, 104), (156, 248, 260, 278), (381, 397, 402, 407), (432, 448, 453, 458))),
+    (0x74A8D0, (3781,), 26, 47, 81, 80,
+     ((112, 184, 196, 215), (294, 310, 315, 320), (348, 364, 369, 374), (386, 390, 431, 436), (386, 441, 464, 474), (486, 490, 531, 536), (486, 541, 564, 574))),
+    (0x74AC90, (113,), 19, 32, 48, 64,
+     ((44, 70, 75, 80),)),
+    (0x74E9D0, (11467,), 19, 32, 48, 64,
+     ((44, 70, 75, 80),)),
+    (0x750690, (6026, 10625), 19, 32, 48, 64,
+     ((44, 70, 75, 80),)),
+    (0x7521E0, (3985, 3986, 8394, 11807), 25, 45, 53, 80,
+     ((88, 264, 277, 294), (396, 412, 417, 422), (446, 462, 467, 472), (496, 512, 517, 522))),
+    (0x756340, (7966, 7969), 26, 39, 65, 64,
+     ((43, 72, 89, 94), (43, 99, 122, 132))),
+    (0x758E10, (8944, 12940), 25, 45, 53, 80,
+     ((88, 184, 197, 214), (316, 332, 337, 342), (366, 382, 387, 392), (416, 432, 437, 442))),
+    (0x761B10, (11550,), 26, 55, 61, 88,
+     ((143, 216, 228, 246), (350, 374, 379, 384), (416, 432, 437, 442))),
+    (0x764EB0, (10365, 11559), 25, 45, 53, 80,
+     ((88, 184, 197, 214), (316, 332, 337, 342), (375, 386, 397, 402), (426, 442, 447, 452), (476, 492, 497, 502))),
+    (0x767200, (533, 3454, 5147, 6038, 6073, 6074, 7200, 8306, 8321, 8323, 8350, 8351, 8563, 8564, 10547, 10603), 25, 45, 58, 80,
+     ((142, 234, 247, 264), (366, 382, 387, 392), (416, 432, 437, 442), (466, 482, 487, 492))),
+    (0x767410, (8319, 8320, 10706), 25, 45, 58, 80,
+     ((142, 234, 247, 264), (366, 382, 387, 392), (416, 432, 437, 442), (466, 482, 487, 492))),
+    (0x7776C0, (3157,), 26, 39, 65, 64,
+     ((43, 72, 89, 94), (43, 99, 122, 132))),
+)
+
+
+def selection_inequality_dispatch(image):
+    verify_witnesses(image, {p: KEY_CALLERS[p] for p in (0x6E9F30, 0x6EA040, 0x6E9AD0, 0x6E5620)})
+    for site in (0x6E9F4B, 0x6EA057):
+        require_call(image, site, 0x6E9AD0)
+    for site in (0x6E9B69, 0x6E9B81):
+        require_call(image, site, 0x6E5620)
+    # The incoming fourth value is saved across duplicate-key resolution
+    # and supplied to the primary wrapper as the full third argument.
+    require(read_instruction(image, 0x6E9F42, "3B") == (0x41, 0x8B, 0xE9) and
+            read_instruction(image, 0x6E9FAA, "3B") == (0x44, 0x8B, 0xC5) and
+            read_instruction(image, 0x6EA04E, "3B") == (0x45, 0x8B, 0xF1) and
+            read_instruction(image, 0x6EA0B9, "3B") == (0x45, 0x8B, 0xC6),
+            "Wrong dword passed to primary selector")
+    for base, call in ((0x6E9F92, 0x6E9FB9), (0x6EA0A7, 0x6EA0C8)):
+        rex, op, mode, delta = read_instruction(image, base, "3Bi")
+        require((rex, op, mode) == (0x48, 0x8D, 0x15) and base + 7 + delta == SELECTION_TABLE[0] and
+                read_instruction(image, call - 8, "5B") == (0x48, 0x8B, 0x44, 0x10, 8) and
+                read_instruction(image, call, "2B") == (0xFF, 0xD0), "Expected +8 selector dispatch")
+
+
+def selection_inequality_entries(image):
+    """Check all relocated predicate slots, their wrappers and direct address suppliers."""
+    table, data, keys, sites = selection_rows(image)
+    selection_inequality_dispatch(image)
+    selection_inequality_suppliers(image)
+    verify_witnesses(image, INEQUALITY_ROW_CALLERS)
+    # Three direct address suppliers save all of R8D. Both visits from
+    # selector row 5256 use the same local dword.
+    full = {0x7714B0: (2708,), 0x778AF0: (3297, 5324), 0x78C780: (5256,)}
+    for site in (0x7714E4, 0x778B24, 0x78C7B3):
+        require(read_instruction(image, site, "5B") == (0x44, 0x89, 0x44, 0x24, 64),
+                "Missing full-width selection key")
+    for wrapper, expected in full.items():
+        rows = [i for i in range(len(keys)) if struct.unpack_from("<Q", data, 32 * i + 8)[0] == image.base + wrapper]
+        require(tuple(rows) == expected and all(table + 32 * i + 8 in sites for i in rows),
+                "Changed primary key supplier")
+
+    entry = image.base + 0x741E40
+    owners = set()
+    calls = []
+    for wrapper, rows, param, fallback, store, local, visits in INEQUALITY_ROW_VISITS:
+        size = sum(INEQUALITY_ROW_CALLERS[wrapper][0])
+        for i in rows:
+            # Repeated keys can have different secondary predicates. Check
+            # the physical row rather than choosing an arbitrary occurrence.
+            row = table + 32 * i
+            primary, _, secondary = struct.unpack_from("<3Q", data, 32 * i + 8)
+            require(row + 8 in sites and row + 24 in sites and primary == image.base + wrapper and
+                    secondary == entry and row + 24 not in owners, "Wrong secondary predicate owner")
+            owners.add(row + 24)
+        require(0 < param < fallback < store < size and local in (64, 80, 88),
+                "Invalid local selection key")
+        require(read_instruction(image, wrapper + param, "4B") == (0x0F, 0xBF, 0x41, 4),
+                "Expected signed row parameter")
+        mode = 0x4C if wrapper == 0x744CD0 else 0x44
+        require(read_instruction(image, wrapper + store, "4B") == (0x89, mode, 0x24, local),
+                "Expected initialized dword key")
+        if wrapper == 0x744F30:
+            require(read_instruction(image, wrapper + fallback, "4B") == (0x0F, 0xB7, 0x41, 38),
+                    "Expected the active choice fallback")
+        else:
+            reg = 0xC8 if wrapper == 0x744CD0 else 0xC0
+            require(read_instruction(image, wrapper + fallback, "4B") == (0x41, 0x0F, 0xB7, reg),
+                    "Expected a low-word input fallback")
+        for load, address, outgoing, invoke in visits:
+            require(0 < load < invoke < size and store < invoke and 0 < address < outgoing < invoke,
+                    "Invalid key visit order")
+            rex, op, mode, offset = read_instruction(image, wrapper + load, "4B")
+            require(rex in (0x48, 0x49, 0x4C, 0x4D) and op == 0x8B and mode & 0xC0 == 0x40
+                    and offset == 24, "Wrong secondary callback field")
+            require(read_instruction(image, wrapper + address, "5B") == (0x48, 0x8D, 0x44, 0x24, local),
+                    "Key address differs from initialized local")
+            op, delta = read_instruction(image, wrapper + invoke, "Bi")
+            scanner = wrapper + invoke + 5 + delta
+            require(op == 0xE8 and scanner in KEY_SCANNER_BODIES, "Unexpected selector scanner")
+            slot = 40 if scanner == 0x73FC60 else 32
+            require(read_instruction(image, wrapper + outgoing, "5B") == (0x48, 0x89, 0x44, 0x24, slot),
+                    "Wrong outgoing key argument")
+            calls.append((wrapper, wrapper + load, wrapper + store, wrapper + address, wrapper + outgoing,
+                          wrapper + invoke, scanner, local))
+    require(len(owners) == 63 and len({keys[(p - table) // 32] for p in owners}) == 57 and
+            len({v[5] for v in calls}) == 61, "Incomplete secondary owner or scanner inventory")
+    require(sha(b"".join(struct.pack("<8I", *v) for v in sorted(calls))) ==
+            "8aa17c57108c7dbcb21a4c1ba0df7773d363118874f3ee082521809ab012a74c", "Changed table visitor paths")
+    actual = set()
+    for site in sites:
+        value, = image.unpack("Q", image.offset(site, 8))
+        if entry <= value < entry + 48:
+            require(value == entry, "Interior key predicate reference")
+            actual.add(site)
+    require(actual == owners, "Aliased or missing secondary key callback")
+
+
+def reviewed_leaf_flow(unit, code):
+    """Recognize the complete straight-line predicate and its exact operand widths."""
+    name, _, size = unit
+    require(len(code) == size, "Changed callback extent")
+    if name == "differentSelectionKey":
+        check_selection_key_flow(code)
+        require(size == 33 and code[13] == 1 and code[16] == 8 and code[-3] == 0x95,
+                "Expected instance inequality with a live dword key")
+        return
+    check_activation_flow(code)
+    require(code[-1] == 0xC3, "Missing final return")
+    if name == "admissionCode":
+        require(size == 6 and code[0] == 0xB8 and struct.unpack_from("<I", code, 1)[0] == 2,
+                "Expected immediate two in EAX")
+        return
+    require(code[:2] == bytes((0x33, 0xC0)), "Expected zeroed EAX")
+    if name == "zeroAdmission":
+        require(size == 3, "Unexpected zero predicate instruction")
+        return
+    require(name == "matchesEventFour" and size == 11, "Unknown callback")
+    prefix, op, field, offset, event = struct.unpack_from("<5B", code, 2)
+    require((prefix, op, field) == (0x66, 0x83, 0x79) and (offset, event) == (6, 4),
+            "Expected 16-bit event comparison at context offset six")
+    require(struct.unpack_from("<HB", code, 7) == (0x940F, 0xC0), "Expected equality result in AL")
+
+
+def reviewed_leaf_neighbours(image, unit, proof):
+    """Bind the preceding and following functions independently of the leaf size."""
+    _, start, size = unit
+    limit = (start + size + 15) & ~15
+    before, after = proof["neighbours"]
+    require(before[0] + before[1] <= start and after[0] == limit, "Changed adjacent functions")
+    for address, length, digest in (before, after):
+        offset = image.offset(image.base + address, length, executable=True)
+        require(sha(image.span(offset, length)) == digest, "Changed neighbouring function")
+    gap = start - before[0] - before[1]
+    require(gap < 16, "Unexplained space before callback")
+    if gap:
+        pos = image.offset(image.base + start - gap, gap, executable=True)
+        require(image.span(pos, gap) == bytes([0xCC]) * gap, "Unexpected leading padding")
+    if start in (0x585F00, 0x29AE60, 0xDBA3D0):
+        spans = {0x585F00: (2504,), 0x29AE60: (122, 131, 32),
+                 0xDBA3D0: (1055, 47, 135, 14, 1165)}[start]
+        require(sum(spans) == before[1], "Wrong predecessor span")
+        verify_witnesses(image, {before[0]: (spans, before[2])})
+    if start in (0x585F00, 0x29AE60):
+        require(image.unwind.get(image.base + limit) == (422 if start == 0x585F00 else 245),
+                "Missing next runtime entry")
+    if start == 0xDBA3D0:
+        # The previous function ends with an unconditional jump back into itself.
+        op, delta = read_instruction(image, start - 5, "Bi")
+        require(gap == 0 and op == 0xE9 and start + delta == 0xDB9D5A,
+                "Predecessor falls through into event predicate")
+    if start in (0xDBA3D0, 0x741E40):
+        neighbour, witness = ((limit, 0x11B6B78) if start == 0xDBA3D0 else (before[0], 0x11F1038))
+        slot = image.base + witness
+        require((slot, 8) in image.relocations and image.unpack("Q", image.offset(slot, 8)) == (image.base + neighbour,),
+                "Missing independent entry in the adjacent table")
+    # Scan all executable sections including operands resembling jumps. The single
+    # apparent short transfer is inside the independently pinned neighbour.
+    far, near = tuner_transfers(image, unit)
+    require(near == {proof["apparent_branch"]}, "Unexpected short transfer into leaf or padding")
+    for site, target in far:
+        rex, op, mode, delta = read_instruction(image, site - 1, "BBBi")
+        require(rex in (0x48, 0x4C) and op == 0x8D and mode & 0xC7 == 5 and
+                site + 6 + delta == target == start, "Unexpected call, jump or interior address")
+    count, digest = proof["address_loads"]
+    require(len(far) == count and sha(b"".join(struct.pack("<I", site - 1) for site, _ in sorted(far))) == digest,
+            "Unexpected address-load sites")
+
+
+def reviewed_leaf_manifest(policy):
+    return singleton_manifest(REVIEWED_LEAVES[policy]["unit"], policy)
+
+
+def reviewed_leaf_readers(policy):
+    proof = REVIEWED_LEAVES[policy]
+    unit = proof["unit"]
+
+    def flow(code):
+        reviewed_leaf_flow(unit, code)
+
+    def inspect(image):
+        require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+        check_activation_image(image)
+        reviewed_leaf_neighbours(image, unit, proof)
+        proof["validate_owners"](image)
+        name, rva, size = unit
+        start = image.base + rva
+        if name != "matchesEventFour":
+            return {name: singleton_body(image, start, unit, policy, proof["anchor"], flow, original=True)}
+        # A proven terminal jump immediately precedes this one unpadded join.
+        # Keep the general padding requirement intact for every other rule.
+        limit = (start + size + 15) & ~15
+        offset = image.offset(start, limit - start, executable=True)
+        require(not any(a < limit and start < a + w for a, w in image.unwind.items()), "Event unwind overlap")
+        require(not any(a < limit and start < a + w for a, w in image.relocations), "Event fixup overlap")
+        require(not any(start <= a < limit for a in image.exports.values()), "Competing event entry")
+        require(image.span(offset + size, limit - start - size) == bytes([0xCC]) * (limit - start - size),
+                "Unexpected event tail")
+        body = image.span(offset, size)
+        flow(body)
+        return {name: {"va": hex(start), "rva": hex(rva), "fileOffset": offset, "size": size,
+                       "boundary": policy, "entryAnchor": proof["anchor"], "sha256": sha(body), "hex": body.hex()}}
+
+    def compare(originals, output, obj):
+        return compare_singleton(originals, output, obj, unit, policy, flow)
+
+    return inspect, compare
+
+
+# Fixed Steam x64 leaves with independent registry or selection ownership.
+# The two digests bind the translation unit and the shared prefix header.
+REVIEWED_LEAVES = {
+    "admission-code-x64-v1": {
+        "unit": ("admissionCode", 0x585F00, 6),
+        "anchor": "pe-admission-code-owners", "validate_owners": constant_entries,
+        "inputs": ["Source/steam_27397970/admission_code.cpp", "include/duel_activation.h"],
+        "digests": ("48e60861f91fe95a9f3f2243ad6197dc5af4e6c526509354e3e69f8f5c844b1c",
+                    "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"),
+        "neighbours": (
+            (0x585530, 2504, "13bb691f3eba5b0873b5837c256241d36c985cf945d5a8adb38121ff704c170f"),
+            (0x585F10, 15366, "571ad79a790e9ca3dbdba194d61e2d8ff1b23855fac5a8eda949b3e8155e93c0"),
+        ),
+        "apparent_branch": (0x585F79, 0x585F07),
+        "address_loads": (0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+    },
+    "zero-admission-x64-v1": {
+        "unit": ("zeroAdmission", 0x29AE60, 3),
+        "anchor": "pe-zero-admission-owners", "validate_owners": constant_entries,
+        "inputs": ["Source/steam_27397970/zero_admission.cpp", "include/duel_activation.h"],
+        "digests": ("7d9fd55ef1ddc4081c1977a574e8ff9dd7466d2005adf8f927db39f5da88b38e",
+                    "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"),
+        "neighbours": (
+            (0x29AD40, 285, "7e009e5b601ca1e340045964a45159bdaf61d052caff3e1cd22c36ff0d08f523"),
+            (0x29AE70, 245, "76ed26b454fba75df301c18fd61c3f2926abf9b9fa95665b4994131a9734ac8f"),
+        ),
+        "apparent_branch": (0x29AE3A, 0x29AE60),
+        "address_loads": (8, "6348a13778bcc4798b91c72ca8427c4c06c88f2c3e979ace0631c46658621358"),
+    },
+    "matches-event-four-x64-v1": {
+        "unit": ("matchesEventFour", 0xDBA3D0, 11),
+        "anchor": "pe-matches-event-four-owners", "validate_owners": event_four_entries,
+        "inputs": ["Source/steam_27397970/matches_event_four.cpp", "include/duel_activation.h"],
+        "digests": ("c6bbd8c9b7c8d5a4737ca1355bae0aad4f283384103a95dc136e0e7c55ee7e49",
+                    "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"),
+        "neighbours": (
+            (0xDB9A60, 2416, "e0645a443a774a66fc6672e17e3aa843786f0b537d50a334fe3651cd3e891753"),
+            (0xDBA3E0, 33, "2dcabb79f2622a1b4290be6ef7cfe5e7a6de7216035a9d0199aeeec97fa15444"),
+        ),
+        "apparent_branch": (0xDBA38E, 0xDBA3D8),
+        "address_loads": (2, "2f976a7a2316ccabce4e228aba5bcf71d4bb87698b906f9c1482729b1c5fcf97"),
+    },
+    "different-selection-key-x64-v1": {
+        "unit": ("differentSelectionKey", 0x741E40, 33),
+        "anchor": "pe-different-selection-key-owners", "validate_owners": selection_inequality_entries,
+        "inputs": ["Source/steam_27397970/different_selection_key.cpp", "include/duel_selection.h"],
+        "digests": ("86220ef9468e6a99bb7e6e2ec8a61c84df22c2a5b5d6a199c3e361928156be64",
+                    "8810b5dc492305a640a9acd850a5233fcdbf2977d86c99af7dee6eabe4e4baed"),
+        "neighbours": (
+            (0x741DE0, 90, "7e0440ed7d1673975482388e54b662879955d815aca4773f848fac502a95abe8"),
+            (0x741E70, 59, "fe644bcfa1359d124fb21a0afb970588b38ab9f4115e24c66d48b467f10a4154"),
+        ),
+        "apparent_branch": (0x741E1E, 0x741E5F),
+        "address_loads": (127, "4536d6802dcb27145306351df8eb8e48dc949b15c6f27fe1226b5373e5c45570"),
+    },
+}
+
+
 def tuner_mode_manifest():
     return singleton_manifest(TUNER_MODE_UNIT, TUNER_MODE_POLICY)
 
@@ -4398,6 +5161,9 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if (original.kind, original.arch) != ("pe", "amd64"):
         raise GateError("The closed MSVC build profile supports only PE32+/AMD64 targets")
     inputs = [identity((DECOMP / name).resolve()) for name in recipe["inputs"]]
+    if policy in REVIEWED_LEAVES:
+        require(tuple(item["sha256"] for item in inputs) == REVIEWED_LEAVES[policy]["digests"],
+                "Changed Steam leaf source or prefix")
     if policy == TUNER_MODE_POLICY:
         require(inputs[0]["sha256"] == TUNER_MODE_SOURCE_SHA256, "Changed tuner mode source")
     if policy == TUNER_POLICY:
@@ -4447,6 +5213,8 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
         SKILL_RANGE_POLICY: (skill_range_originals, compare_skill_range),
     }
+    if policy in REVIEWED_LEAVES:
+        callbacks_by_policy[policy] = reviewed_leaf_readers(policy)
     if policy in callbacks_by_policy:
         require(len(source_paths) == 1, "Table callback build needs one compiler object")
         inspect, compare = callbacks_by_policy[policy]

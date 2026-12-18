@@ -224,6 +224,42 @@
       "units": [
         "steam-27397970:tunerOnlyMode"
       ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex",
+      "basis": "ElderLich approved the admissionCode rule, recipe and scope subject to independent review and full integration. OpenAI Codex assisted with reconstruction and verification.",
+      "receipt_sha256": "74bc7d0a8f8acdccfd0fdaadbcf9655512e28dda10c844ed38af36a1ec41570d",
+      "units": [
+        "steam-27397970:admissionCode"
+      ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex",
+      "basis": "ElderLich approved the zeroAdmission rule, recipe and scope subject to independent review and full integration. OpenAI Codex assisted with reconstruction and verification.",
+      "receipt_sha256": "c323355ed4995d79036713a16ae60b475d556ed816431e118928c199a72ae09b",
+      "units": [
+        "steam-27397970:zeroAdmission"
+      ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex",
+      "basis": "ElderLich approved the matchesEventFour rule, recipe and scope subject to independent review and full integration. OpenAI Codex assisted with reconstruction and verification.",
+      "receipt_sha256": "9beda2880044807c373fa606b525f184a12d97940cdd53bcb7933b68075bff7c",
+      "units": [
+        "steam-27397970:matchesEventFour"
+      ]
+    },
+    {
+      "contributor": "ElderLich",
+      "tool": "OpenAI Codex",
+      "basis": "ElderLich approved the differentSelectionKey rule, recipe and scope subject to independent review and full integration. OpenAI Codex assisted with reconstruction and verification.",
+      "receipt_sha256": "48bd7b9d957e7d79f4664e9314f3bfe57c7b19e87ad3beb07b978bde56d25ff2",
+      "units": [
+        "steam-27397970:differentSelectionKey"
+      ]
     }
   ]
 }

@@ -60,6 +60,19 @@ GROUPS = {
 }
 
 
+ENROLLED = {
+    "admission_code.cpp": "callbacks",
+    "zero_admission.cpp": "actions",
+    "matches_event_four.cpp": "actions",
+    "different_selection_key.cpp": "state",
+}
+
+
+def fixture_sources(folder):
+    moved = [STEAM / name for name, group in ENROLLED.items() if group == folder.name]
+    return sorted([*folder.glob('*.cpp'), *moved])
+
+
 def run_fixture(dll, group):
     # A new process releases the fixture file before the temporary build is cleaned up.
     test = getattr(ctypes.CDLL(str(dll)), 'run' + group.title() + 'Tests')
@@ -83,19 +96,19 @@ def main():
     for tool in [*tools.values(), *profile['toolchainFiles']]:
         if gate.identity(Path(tool['path']))['sha256'] != tool['sha256']:
             raise SystemExit('Toolchain fingerprint changed')
-    batches = {group: [SOURCE / (name + '.cpp') for name in names] for group, names in GROUPS.items()}
+    batches = {group: [(STEAM if name + '.cpp' in ENROLLED else SOURCE) / (name + '.cpp') for name in names] for group, names in GROUPS.items()}
     sources = [path for paths in batches.values() for path in paths]
-    if len(set(sources)) != len(sources) or set(sources) != set(SOURCE.glob('*.cpp')):
+    if len(set(sources)) != len(sources) or set(sources) != set(fixture_sources(SOURCE)):
         raise SystemExit('Every proposal must belong to exactly one test group')
     for folder, groups in ((CARDS, CARD_GROUPS), (EXTENSIONS, EXTENSION_GROUPS)):
         additional = set()
         for group, size in groups.items():
-            files = sorted((folder / group).glob('*.cpp'))
+            files = fixture_sources(folder / group)
             if len(files) != size or group in batches or additional.intersection(files):
                 raise SystemExit(f'Check the {group} callback inventory')
             batches[group] = files
             additional.update(files)
-        if additional != set(folder.rglob('*.cpp')):
+        if {file for file in additional if file.parent != STEAM} != set(folder.rglob('*.cpp')):
             raise SystemExit(f'Unassigned proposal in {folder.name}')
         sources.extend(additional)
     gate.validate_tool_dependencies(tools, profile['toolchainFiles'], set(sources))
@@ -112,7 +125,7 @@ def main():
             inputs = paths + [fixtures / (group + '.cpp')]
             if len({file.stem.lower() for file in inputs}) != len(inputs):
                 raise SystemExit(f'Object name collision in {group}')
-            includes = {SOURCE, ROOT / 'include', paths[0].parent}
+            includes = {SOURCE, ROOT / 'include', *(p.parent for p in paths)}
             if group == 'priority':
                 includes.update({CARDS / 'actions', CARDS / 'dispatch'})
             # Keep long Windows paths below the command-line limit.

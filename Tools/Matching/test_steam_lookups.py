@@ -13,7 +13,8 @@ class LookupScopeTests(unittest.TestCase):
     def cases(self):
         for stem, policy in (("tuner_count", gate.TUNER_POLICY),
                              ("tuner_mode", gate.TUNER_MODE_POLICY),
-                             ("card_search", gate.CARD_SEARCH_POLICY)):
+                             ("card_search", gate.CARD_SEARCH_POLICY),
+                             *((stem, rule) for rule, (stem, _) in integrate.STEAM_LEAVES.items())):
             prefix = "config/recipes/steam_27397970_" + stem
             template = prefix + ".example.json"
             recipe = integrate.read(integrate.ROOT / template)
@@ -24,6 +25,21 @@ class LookupScopeTests(unittest.TestCase):
                 for f in recipe["functions"]
             ]
             yield recipe, entries
+
+    def test_reviewed_leaves_reject_mixed_manifests_and_bad_ranges(self):
+        self.assertEqual(set(gate.REVIEWED_LEAVES), set(integrate.STEAM_LEAVES))
+        for policy, proof in gate.REVIEWED_LEAVES.items():
+            unit = proof["unit"]
+            original, compare = gate.reviewed_leaf_readers(policy)
+            with self.subTest(rule=policy), self.assertRaises(gate.GateError):
+                original(SimpleNamespace(data=b"short"))
+            for size in (0, unit[2] - 1, unit[2], unit[2] + 1):
+                with self.subTest(rule=policy, size=size), self.assertRaises(gate.GateError):
+                    gate.reviewed_leaf_flow(unit, bytes(size))
+            for other in set(gate.REVIEWED_LEAVES) - {policy}:
+                mixed = gate.reviewed_leaf_manifest(policy) + gate.reviewed_leaf_manifest(other)
+                with self.subTest(rule=policy, other=other), self.assertRaises(gate.GateError):
+                    gate.recipe_policy(dict(target=gate.ACTIVATION_TARGET, functions=mixed, inputs=proof["inputs"]))
 
     def test_complete_recipe_only(self):
         for recipe, entries in self.cases():

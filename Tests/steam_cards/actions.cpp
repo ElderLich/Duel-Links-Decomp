@@ -118,9 +118,9 @@ extern "C" __declspec(dllexport) int runActionsTests()
             return 4;
     }
     effect.event = 4;
-    if (matchesEventFour(&effect) != 1) return 5;
+    if (matchesEventFour(&effect, nullptr) != 1) return 5;
     effect.event = 260;
-    if (matchesEventFour(&effect)) return 6;
+    if (matchesEventFour(&effect, nullptr)) return 6;
     path = 0;
     if (requestModeSixteen(&effect) || path != 4) return 7;
     if (resolveFixedDamage(&effect) || path != 45) return 8;
