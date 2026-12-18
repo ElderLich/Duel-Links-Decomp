@@ -1,8 +1,8 @@
 # Steam 27397970 card functions
 
-These 175 individual C++ files cover 6,261 bytes in the Steam target. All are **proposals**. Their inclusion here adds zero accepted functions or bytes. The [first 31](../steam_27397970/README.md) are separate.
+These 175 individual C++ files cover 6,261 bytes in the Steam target. All are **proposals**. Their inclusion here adds zero accepted functions or bytes. The [first 31](../callbacks/README.md) are separate.
 
-Names marked “export” appear in the original PE export table. All other entry names, field meanings, parameter types and original file boundaries remain inferred. Each source file represents one distinct entry recorded in the Steam function inventory. See the [common header](../steam_27397970/steam_callbacks.hpp) and the additional group headers linked below.
+Names marked “export” appear in the original PE export table. All other entry names, field meanings, parameter types and original file boundaries remain inferred. Each source file represents one distinct entry recorded in the Steam function inventory. See the [common header](../callbacks/steam_callbacks.hpp) and the additional group headers linked below.
 
 ## How to read the results
 

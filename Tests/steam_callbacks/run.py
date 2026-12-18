@@ -13,9 +13,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SOURCE = ROOT / 'Source/proposals/steam_27397970'
-CARDS = ROOT / 'Source/proposals/steam_27397970_batch2'
-EXTENSIONS = ROOT / 'Source/proposals/steam_27397970_batch3'
+STEAM = ROOT / 'Source/steam_27397970'
+SOURCE = STEAM / 'callbacks'
+CARDS = STEAM / 'card_effects'
+EXTENSIONS = STEAM / 'card_rules'
 EXTENSION_GROUPS = {
     'priority': 6,
     'fields': 77,

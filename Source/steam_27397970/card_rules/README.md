@@ -1,6 +1,6 @@
 # Steam 27397970 proposed functions, batch 3
 
-These 1,092 C++ files describe 94,183 bytes across distinct Steam entry points. They add **zero verified functions**. The first [31 callbacks](../steam_27397970/README.md) and [175 card functions](../steam_27397970_batch2/README.md) have separate records. The entry names in this batch are inferred. None is a recovered Steam export name.
+These 1,092 C++ files describe 94,183 bytes across distinct Steam entry points. They add **zero verified functions**. The first [31 callbacks](../callbacks/README.md) and [175 card functions](../card_effects/README.md) have separate records. The entry names in this batch are inferred. None is a recovered Steam export name.
 
 Run `python -B Tests/steam_callbacks/run.py` with the pinned Windows x64 toolchain. Each of the 23 fixtures runs twice against substitute dependencies. The [12 new fixtures](../../../Tests/steam_batch) run separately, so a shared target may have different local names or views across groups. These declarations describe accessed fields only. Check object sizes, aliases, calling conventions and exception behavior before combining them.
 
