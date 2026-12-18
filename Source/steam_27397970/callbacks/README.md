@@ -2,11 +2,11 @@
 
 Each link opens one complete C++ implementation. The [shared header](steam_callbacks.hpp) declares the callbacks, the external helpers and the observed portions of native structures. Its three inline accessors read fields used by these routines. The file split is for review. Original translation units are unknown.
 
-**All 31 names are inferred from behavior.** For example, [hasSpellTrapSpace](has_spell_trap_space.cpp) requires two available slots for card IDs 20242, 20424, 21178, 22998 and 23016. Other IDs require one. The name describes that check. No original symbol spelling was recovered.
+**All 30 names are inferred from behavior.** For example, [hasSpellTrapSpace](has_spell_trap_space.cpp) requires two available slots for card IDs 20242, 20424, 21178, 22998 and 23016. Other IDs require one. The name describes that check. No original symbol spelling was recovered.
 
 ## Reading the comparison
 
-Steam x64 build 27397970 has SHA-256 `08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a`. The 31 complete target ranges total 1,857 bytes. **None is enrolled.**
+Steam x64 build 27397970 has SHA-256 `08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a`. The 30 complete target ranges total 1,851 bytes. **None is enrolled.**
 
 Steam and object sizes are in bytes. COFF and fixture columns give the first differing byte offset from the function start, in decimal. The normal and strict MSVC builds produced the same results. The comparisons include every reference. The linked comparison starts at the function pointer in the isolated test DLL and uses the object section length. This method does not prove a linked boundary or the addresses of the original dependencies.
 
@@ -42,9 +42,8 @@ Steam and object sizes are in bytes. COFF and fixture columns give the first dif
 | [checkSourceFlags](check_source_flags.cpp) | 0x6CBC10 | 90 | 78 | 7 | 7 | Check card identity and two field position bits. |
 | [searchGraveyard](search_graveyard.cpp) | 0x7447F0 | 103 | 80 | 3 | 3 | Substitute the supplied value for −1 and scan the Graveyard. |
 | [searchDeck](search_deck.cpp) | 0x744940 | 103 | 80 | 3 | 3 | Substitute the supplied value for −1 and scan the Deck. |
-| [admissionCode](admission_code.cpp) | 0x585F00 | 6 | 6 | equal | equal | Return 2 without reading either input. |
 
-Seventeen routines differ only within reference fields. Thirteen also differ in length. The six bytes of `admissionCode` agree in isolation, but the original entry lacks the export or unwind start required by the verifier. Changing its result to 1 fails both the test and the byte check at offset 1. No differences were masked or patched.
+Seventeen routines differ only within reference fields. Thirteen also differ in length. No differences were masked. The [constant admission result](../admission_code.cpp) passed [separate entry and caller checks](../../../docs/2026-12-18-pass19.md) and now has its own recipe.
 
 ## Tests and open questions
 
@@ -52,5 +51,5 @@ Run `python -B Tests/steam_callbacks/run.py` from the repository root with Windo
 
 - Layouts describe prefixes and fields reached on the examined paths. The two state pointers must reference valid storage. The active effect can be absent. `checkSourceFlags` expects a position in 0–12. The native path has no independent bounds check.
 - `excludeMatchingLevel` requires a valid key. Once a second admission row is found, the callbacks reached on it must be callable. Original types, exception contracts, lifetimes and cookie handling remain open.
-- Preserve all three chained unwind spans of `hasEligibleHandCards` together, totaling 142 bytes. Ten entries lack unwind records. Independently establish their starts before seeking approval.
+- Preserve all three chained unwind spans of `hasEligibleHandCards` together, totaling 142 bytes. Nine entries lack unwind records. Independently establish their starts before seeking approval.
 - Steam reads the card ID after selecting the variant in `hasAvailableSelection`. Steam also tests for a positive discard count in `requestHandPayment`. The corresponding CN paths differ. These proposals follow Steam.

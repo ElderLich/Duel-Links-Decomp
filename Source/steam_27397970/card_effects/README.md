@@ -1,6 +1,6 @@
 # Steam 27397970 card functions
 
-These 175 individual C++ files cover 6,261 bytes in the Steam target. All are **proposals**. Their inclusion here adds zero accepted functions or bytes. The [first 31](../callbacks/README.md) are separate.
+These 172 individual C++ files cover 6,214 bytes in the Steam target. All are **proposals**. Their inclusion here adds zero accepted functions or bytes. The [30 callback proposals](../callbacks/README.md) are separate.
 
 Names marked “export” appear in the original PE export table. All other entry names, field meanings, parameter types and original file boundaries remain inferred. Each source file represents one distinct entry recorded in the Steam function inventory. See the [common header](../callbacks/steam_callbacks.hpp) and the additional group headers linked below.
 
@@ -10,7 +10,7 @@ The pinned Steam x64 DLL has SHA-256 `08a49181719b3596b819a22644338b0fcb364ad940
 
 Normal and strict MSVC builds yielded identical comparisons. Steam and object lengths are in bytes. COFF and fixture columns show the first differing offset in decimal. The linked span starts at the tested function pointer and uses the object section length. It cannot independently establish the original link layout, entry boundary or calling convention. All comparisons retain every reference.
 
-- 3 complete observed spans agreed in isolation, including `zeroAdmission`, `matchesEventFour`, `differentSelectionKey`. Natural key lifetimes remain open for `differentSelectionKey`. The two shorter trials still need independent entry and caller proof.
+- [Three former proposals](../../../docs/2026-12-18-pass19.md) now have separate recipes and are included in the enrolled build. Their tests still run with their original fixture groups.
 - 142 differed only in reference fields whose positions agreed with the respective Steam targets. The engine symbols and data placement still require proof.
 - 30 have additional differences. These include compiler choices and stack protection. Preserve complete original endpoints and security checks when investigating them.
 - Use only the modeled fields of live objects. Multiple views refer to shared storage across separate fixtures. Reconcile them before any combined build. The activation prefix is 52 bytes and at least one helper copies 56. The prefix alone cannot serve as full engine storage. Callback types, secondary input layouts, indirect calls and exception contracts remain open.
@@ -21,7 +21,6 @@ Normal and strict MSVC builds yielded identical comparisons. Steam and object le
 
 | Entry | Steam RVA | Steam | Object | COFF | Fixture | Behavior |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| [zeroAdmission](actions/zero_admission.cpp) | 0x29AE60 | 3 | 3 | equal | equal | Return zero without consulting either input. |
 | [resolveWithModeZero](actions/resolve_with_mode_zero.cpp) | 0x4335A0 | 8 | 8 | 4 | 4 | Pass both arguments to the mode resolver in mode 0. |
 | [payWithModeZero](actions/pay_with_mode_zero.cpp) | 0x5109D0 | 8 | 8 | 4 | 4 | Run the payment procedure with its third input cleared. |
 | [chooseWithMode111](actions/choose_with_mode111.cpp) | 0x3B66D0 | 11 | 11 | 7 | 7 | Forward both inputs with prompt 111. |
@@ -37,7 +36,6 @@ Normal and strict MSVC builds yielded identical comparisons. Steam and object le
 | [chooseWithMode282](actions/choose_with_mode282.cpp) | 0x3B67C0 | 11 | 11 | 7 | 7 | Forward both inputs with prompt 282. |
 | [chooseWithMode392](actions/choose_with_mode392.cpp) | 0x3B67D0 | 11 | 11 | 7 | 7 | Forward both inputs with prompt 392. |
 | [chooseWithMode101](actions/choose_with_mode101.cpp) | 0x3B67E0 | 11 | 11 | 7 | 7 | Forward both inputs with prompt 101. |
-| [matchesEventFour](actions/matches_event_four.cpp) | 0xDBA3D0 | 11 | 11 | equal | equal | Compare the 16-bit event field with 4. |
 | [requestModeSixteen](actions/request_mode_sixteen.cpp) | 0x3DAEE0 | 16 | 16 | 5 | 5 | Invoke the helper that can queue mode 16, then return zero. |
 | [resolveFixedDamage](actions/resolve_fixed_damage.cpp) | 0x3EE800 | 16 | 16 | 5 | 5 | Invoke the fixed damage helper and return zero. |
 | [battleByteIsClear](actions/battle_byte_is_clear.cpp) | 0x701010 | 16 | 16 | 3 | 3 | Check that the battle state byte at offset 2 is zero. |
@@ -66,7 +64,6 @@ Normal and strict MSVC builds yielded identical comparisons. Steam and object le
 | [acceptsZeroValue](state/accepts_zero_value.cpp) | 0x73C290 | 29 | 29 | 11 | 11 | Checks the recorded player with a fixed value of zero. |
 | [matchesPropertyMask](state/matches_property_mask.cpp) | 0x743100 | 29 | 29 | 5 | 5 | Requires a nonempty intersection between the candidate properties and supplied mask. |
 | [hasCategoryZero](state/has_category_zero.cpp) | 0xDF1F70 | 29 | 29 | 11 | 11 | Checks for at least one result in category zero for the recorded player. |
-| [differentSelectionKey](state/different_selection_key.cpp) | 0x741E40 | 33 | 33 | equal | equal | Rejects the selected instance identified by the supplied integer key. |
 | [isOwnStandbyPhase](state/is_own_standby_phase.cpp) | 0x704390 | 35 | 37 | 7 | 7 | Requires the recorded player to be the turn player during the Standby Phase. |
 | [lacksMatchingLevel](state/lacks_matching_level.cpp) | 0x7D8290 | 37 | 37 | 9 | 9 | Requires the field check to find no match for the candidate level. |
 | [hasMatchingMaterial](state/has_matching_material.cpp) | 0xE07BF0 | 38 | 38 | 11 | 11 | Checks materials at the recorded position with the fixed group test. |

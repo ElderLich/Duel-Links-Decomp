@@ -51,6 +51,8 @@ Identical bytes alone are unsafe for code with relative references at different 
 
 Compiler-produced dependency information checks which source/header inputs were used. The closed build profile and source checks reduce accidental or deliberate byte-emission shortcuts. They are not a proof that arbitrary C++ is benign, or that a determined maintainer cannot alter the trusted tools. Source and tooling review remain part of acceptance.
 
+The [four Steam callback rules](2026-12-18-pass19.md) each bind a single entry to its target, adjacent ranges, owners, caller evidence, exact source and header, and approved recipe. The event check alone permits the preceding function to end at its first byte, with a verified terminal jump away from the join. Reject alternate entries, missing owners, partial bodies, overlapping metadata, changed field widths, extra relocations and mixed recipes. Preserve raw equality of the complete original, COFF and linked bodies. This gives no general permission to accept unanchored leaves or resolve external references.
+
 ## Scope and counting
 
 Scope is a reviewed list of target-specific native units, not a count inferred from the largest card ID, exports, Wasm imports or `.pdata` entries. Accepted entries cannot quietly disappear or shrink during integration. Aliases and overlapping ranges cannot inflate the totals.
