@@ -62,6 +62,7 @@
     "chain-id-x64-v1": "Chain ID check",
     "position-column-x64-v1": "Column check",
     "field-id-x64-v1": "Field ID check",
+    "record-group-checks-x64-v1": "Record group check",
     "record-property-bits-x64-v1": "Record property bit",
     "skill-range-x64-v1": "Skill range check",
     "option-seventh-x64-v1": "Option argument check",

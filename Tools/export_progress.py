@@ -29,6 +29,7 @@ STEAM_CALLBACKS = {
     integrate.OPTION_LINKED,
     integrate.OPTION_VALUE,
     integrate.PROPERTY,
+    integrate.GROUP,
     integrate.CARD_SEARCH,
     integrate.TUNER,
     integrate.TUNER_MODE, *integrate.STEAM_LEAVES,

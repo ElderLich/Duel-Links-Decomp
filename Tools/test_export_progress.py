@@ -22,7 +22,8 @@ class ProgressTests(unittest.TestCase):
                          "matches-event-four-x64-v1", "different-selection-key-x64-v1",
                          "opponent-event-seven-x64-v1", "card-class-x64-v1",
                          "grave-visit-filter-7642-x64-v1", "choice-output-x64-v1",
-                         "record-property-bits-x64-v1"):
+                         "record-property-bits-x64-v1",
+                         "record-group-checks-x64-v1"):
             self.assertIn(boundary, exporter.STEAM_CALLBACKS)
             self.assertIn(boundary, exporter.BOUNDARIES)
             self.assertNotIn(boundary + "-alias", exporter.BOUNDARIES)

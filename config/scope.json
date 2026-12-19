@@ -1464,6 +1464,46 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:classifyGroup20Or21",
+      "name": "classifyGroup20Or21",
+      "target": "steam-27397970",
+      "original_rva": "0xccf9a0",
+      "body_bytes": 38,
+      "body_sha256": "c4910392f082c214e73740125264ed8229ff2c86b471c56888e722d2515c242e",
+      "boundary": "record-group-checks-x64-v1",
+      "source": "Source/steam_27397970/record_groups.cpp",
+      "recipe": "config/recipes/steam_27397970_record_groups.local.json",
+      "recipe_template": "config/recipes/steam_27397970_record_groups.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ca0b37a5493d3d6f936f556d0ed1a2d6f9e963a01e8fc5f3665e9ed40aa983f7",
+        "recorded_at": "2026-12-19T12:22:27.660567Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:hasCombinedGroups",
+      "name": "hasCombinedGroups",
+      "target": "steam-27397970",
+      "original_rva": "0xccfa20",
+      "body_bytes": 46,
+      "body_sha256": "2ec8ebe838050ecaea06196f37913d652087bf78bb355ddc22a502a850db8e3a",
+      "boundary": "record-group-checks-x64-v1",
+      "source": "Source/steam_27397970/record_groups.cpp",
+      "recipe": "config/recipes/steam_27397970_record_groups.local.json",
+      "recipe_template": "config/recipes/steam_27397970_record_groups.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "ca0b37a5493d3d6f936f556d0ed1a2d6f9e963a01e8fc5f3665e9ed40aa983f7",
+        "recorded_at": "2026-12-19T12:22:27.660567Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

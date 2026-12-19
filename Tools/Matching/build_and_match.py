@@ -415,6 +415,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the three reviewed Steam property readers")
         return PROPERTY_POLICY
+    if GROUP_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != group_manifest()
+                or recipe.get("inputs") != GROUP_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the two reviewed Steam group readers")
+        return GROUP_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -2214,6 +2220,113 @@ def compare_properties(originals, output, obj):
     for name in PROPERTY_BITS:
         require(parts[name].hex() == linked[name]["hex"], "Object and linked properties disagree")
     return [comparison_result(name, originals[name], linked[name]) for name in PROPERTY_BITS]
+
+
+GROUP_POLICY = "record-group-checks-x64-v1"
+GROUP_INPUTS = ["Source/steam_27397970/record_groups.cpp", "include/duel_property_record.h"]
+GROUP_READERS = {"classifyGroup20Or21": (0xCCF9A0, 38), "hasCombinedGroups": (0xCCFA20, 46)}
+
+
+def group_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": GROUP_POLICY},
+         "rebuilt": {"export": name, "boundary": GROUP_POLICY}}
+        for name, (rva, size) in GROUP_READERS.items()
+    ]
+
+
+def group_flow(code, name):
+    """Check null paths, bit order and all three classification results."""
+    require(name in GROUP_READERS and len(code) == GROUP_READERS[name][1], "Invalid group reader")
+    require(code[8] == 8, "Wrong group field")
+    if name == "classifyGroup20Or21":
+        require((code[13], code[26]) == (21, 20), "Wrong group priority")
+        branches = ((3, 0x74, 35), (14, 0x73, 22), (27, 0x73, 35))
+        require(struct.unpack_from("<I", code, 17)[0] == 2 and struct.unpack_from("<I", code, 30)[0] == 1,
+                "Wrong group classification")
+        edges = {0: (5, 35), 5: (16, 22), 16: (), 22: (29, 35), 29: (), 35: ()}
+        digest = "c4910392f082c214e73740125264ed8229ff2c86b471c56888e722d2515c242e"
+    else:
+        require((code[11], code[19], code[29]) == (28, 22, 9), "Wrong combined group mask")
+        branches = ((3, 0x74, 43), (35, 0x74, 43))
+        require(struct.unpack_from("<I", code, 38)[0] == 1, "Wrong combined group result")
+        edges = {0: (5, 43), 5: (37, 43), 37: (), 43: ()}
+        digest = "2ec8ebe838050ecaea06196f37913d652087bf78bb355ddc22a502a850db8e3a"
+    for pos, opcode, target in branches:
+        op, rel = struct.unpack_from("<Bb", code, pos)
+        require(op == opcode and pos + 2 + rel == target, "Wrong group branch")
+    check_leaf_edges(edges)
+    require(sha(code) == digest, "Changed group instruction")
+
+
+def group_witnesses(image):
+    """The original nonmember between the two functions has its own unwind record."""
+    property_record_proof(image)
+    property_bodies(image, True)
+    for rva, lengths, digest in (
+        (0xCCFA50, (142,), "45f20b23dc6c09bce8c72db1f8e6c2e7eb06b1ffdfe4b379bea9cad6852a1b0f"),
+        (0xCC9670, (153,), "e69abe018fc418ce8ea435d9a1fc91a8120369c5451a16ee52212da55ffd2745"),
+        (0xC8C940, (136, 32161, 1670), "976e1697b24a05aeaceb934bbc0622504fdc6acc12460708de40bacc6eb109f1"),
+    ):
+        a = image.base + rva
+        size = sum(lengths)
+        body = image.span(image.offset(a, size, executable=True), size)
+        actual = {x: n for x, n in image.unwind.items() if x < a + size and a < x + n}
+        expected = {}
+        for n in lengths:
+            expected[a] = n
+            a += n
+        require(actual == expected and sha(body) == digest, "Changed group witness or unwind regions")
+    for caller, callee in ((0xD4C8F1, 0xCCF9A0), (0xC8DCF0, 0xCC9670)):
+        op, rel = image.unpack("Bi", image.offset(image.base + caller, 5, executable=True))
+        require(op == 0xE8 and caller + 5 + rel == callee, "Wrong group call")
+    load = image.offset(image.base + 0xC8DCE4, 7, executable=True)
+    require(0xC8DCEB + image.unpack("i", load + 3)[0] == 0xCCFA20, "Wrong group callback")
+    gap = image.offset(image.base + 0xCCFA18, 8, executable=True)
+    require(image.span(gap, 8) == bytes([204]) * 8, "Missing group boundary")
+
+
+def group_owners(image):
+    slots = {a for a, n in image.relocations if n == 8}
+    require(len(slots) == len(image.relocations) == 146608, "Wrong group reference inventory")
+    for slot in slots:
+        rva = image.unpack("Q", image.offset(slot, 8))[0] - image.base
+        require(not (0xCCF9A0 <= rva < 0xCCF9D0 or 0xCCFA20 <= rva < 0xCCFA50), "Unexpected group pointer")
+
+
+def group_bodies(image, original):
+    if not original:
+        check_linked_predicates(image)
+        require(set(image.exports) == set(GROUP_READERS), "Wrong linked group exports")
+        text = [s for s in image.sections if s["exec"]]
+        require(len(text) == 1 and text[0]["file_size"] == 94, "Bad linked group extent")
+        first = text[0]["va"]
+    result = {}
+    for i, (name, (rva, size)) in enumerate(GROUP_READERS.items()):
+        a = image.base + rva if original else first + 48 * i
+        require(original or image.exports[name] == a, "Changed group export order")
+        code = read_activation_slot(image, a, size, original=original,
+                                    flow=lambda body, key=name: group_flow(body, key))
+        result[name] = dict(va=hex(a), rva=hex(a - image.base), fileOffset=image.offset(a, size), size=size,
+                            boundary=GROUP_POLICY, entryAnchor="pe-group-callers" if original else "pe-export",
+                            sha256=sha(code), hex=code.hex())
+    return result
+
+
+def group_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam identity")
+    check_activation_image(image)
+    group_witnesses(image)
+    group_owners(image)
+    return group_bodies(image, True)
+
+
+def compare_groups(originals, output, obj):
+    linked = group_bodies(output, False)
+    parts = read_predicate_object(obj, GROUP_READERS)
+    for name in GROUP_READERS:
+        require(parts[name].hex() == linked[name]["hex"], "Object and linked groups disagree")
+    return [comparison_result(name, originals[name], linked[name]) for name in GROUP_READERS]
 
 
 def field_id_manifest():
@@ -5775,6 +5888,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         OPTION_LINKED_POLICY: (option_linked_originals, compare_linked_options),
         OPTION_VALUE_POLICY: (option_value_originals, compare_option_values),
         PROPERTY_POLICY: (property_originals, compare_properties),
+        GROUP_POLICY: (group_originals, compare_groups),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),
