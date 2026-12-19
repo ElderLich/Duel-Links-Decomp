@@ -1,11 +1,6 @@
 #pragma once
 
-#include "steam_callbacks.hpp"
-
-namespace steam_dispatch
-{
-struct FieldStats;
-}
+#include "dispatch.hpp"
 
 namespace steam_fields
 {
@@ -15,6 +10,9 @@ using steam_callbacks::chooseMode;
 using steam_callbacks::instance;
 using steam_callbacks::searchMode;
 using steam_callbacks::testField;
+using steam_dispatch::classifyFieldMonster;
+using steam_dispatch::fieldCardID;
+using steam_dispatch::resolveMonsterLevel;
 
 // These interpretations are local to the callbacks that use them.
 inline unsigned short selectionCount(const Effect& effect) noexcept { return effect.unknown[12]; }
@@ -95,11 +93,8 @@ int testSourceSideMonster(const Effect*, int, int) noexcept;
 int hasCardAttached(int, int, int) noexcept;
 int testDefaultFieldRule(const Effect*, int, int) noexcept;
 int checkBackRowType(int, int) noexcept;
-int classifyFieldMonster(unsigned, int, int) noexcept;
-int resolveMonsterLevel(const steam_dispatch::FieldStats*, unsigned, int, int) noexcept;
 int attachmentToSource(int, int, int, int) noexcept;
 int linkedFromSource(int, int, int, int) noexcept;
-int fieldCardID(int, int) noexcept;
 int sameCardIdentity(int, int) noexcept;
 int canChangeFieldPosition(int, int, int, int, int) noexcept;
 int isListedPosition(const Effect*, int, int) noexcept;

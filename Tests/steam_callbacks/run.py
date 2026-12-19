@@ -126,8 +126,10 @@ def main():
             if len({file.stem.lower() for file in inputs}) != len(inputs):
                 raise SystemExit(f'Object name collision in {group}')
             includes = {SOURCE, ROOT / 'include', *(p.parent for p in paths)}
+            if group in ('priority', 'fields'):
+                includes.add(CARDS / 'dispatch')
             if group == 'priority':
-                includes.update({CARDS / 'actions', CARDS / 'dispatch'})
+                includes.add(CARDS / 'actions')
             # Keep long Windows paths below the command-line limit.
             for start in range(0, len(inputs), 40):
                 subprocess.run([cc, '/nologo', '/W4', '/WX', '/O2', '/GS-', '/GR-', '/EHsc', '/Zl',

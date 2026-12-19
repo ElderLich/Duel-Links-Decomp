@@ -71,12 +71,8 @@ int testSourceSideMonster(const Effect* a,int b,int c) noexcept { return after(4
 int hasCardAttached(int a,int b,int c) noexcept { return after(44,slot(a,b)&&c==8338); }
 int testDefaultFieldRule(const Effect* a,int b,int c) noexcept { return after(46,original(a,b,c)); }
 int checkBackRowType(int a,int b) noexcept { return after(47,slot(a,b)); }
-int classifyFieldMonster(unsigned a,int b,int c) noexcept { return after(49,slot(a,b)&&!c); }
-int resolveMonsterLevel(const steam_dispatch::FieldStats* a,unsigned b,int c,int d) noexcept
-{ return after(52,!a&&slot(b,c)&&!d); }
 int attachmentToSource(int a,int b,int c,int d) noexcept { return after(53,slot(a,b)&&c==e.player&&d==e.position); }
 int linkedFromSource(int a,int b,int c,int d) noexcept { return after(54,slot(a,b)&&c==e.player&&d==e.position); }
-int fieldCardID(int a,int b) noexcept { after(56,slot(a,b)&&calls==0); return 23456; }
 int sameCardIdentity(int a,int b) noexcept { return after(56,a==23456&&b==24407&&calls==1); }
 int canChangeFieldPosition(int a,int b,int c,int d,int f) noexcept
 { return after(58,a==e.player&&slot(b,c)&&!d&&f==1); }
@@ -94,6 +90,25 @@ int continueChoice(Effect* a,EffectInput* b) noexcept
 }
 const Attachment* findAttachment(unsigned a,int b,int c) noexcept
 { return after(75,a==60002&&b==e.cardID&&c==4) ? entry : nullptr; }
+}
+}
+
+namespace steam_dispatch
+{
+extern "C" int classifyFieldMonster(unsigned player, int position, int mode) noexcept
+{
+    return steam_fields::after(49, steam_fields::slot(static_cast<int>(player), position) && !mode);
+}
+
+extern "C" int resolveMonsterLevel(const FieldStats* stats, unsigned player, int position, int mode) noexcept
+{
+    return steam_fields::after(52, !stats && steam_fields::slot(static_cast<int>(player), position) && !mode);
+}
+
+extern "C" int fieldCardID(unsigned player, int position) noexcept
+{
+    steam_fields::after(56, steam_fields::slot(static_cast<int>(player), position) && !steam_fields::calls);
+    return 23456;
 }
 }
 
