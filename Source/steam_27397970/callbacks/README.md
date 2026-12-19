@@ -1,6 +1,6 @@
 # Steam 27397970 callback proposals
 
-Each link opens one complete C++ implementation. The [shared header](steam_callbacks.hpp) declares the callbacks, the external helpers and the observed portions of native structures. Its three inline accessors read fields used by these routines. The file split is for review. Original translation units are unknown.
+Each link opens one complete C++ implementation. The [shared header](steam_callbacks.hpp) declares the callbacks, the external helpers and the observed portions of native structures. Its three inline accessors read fields used by these routines. AdmissionRow::evaluate performs two ordered checks and returns the final callback result unchanged. The file split is for review. Original translation units are unknown.
 
 **All 30 names are inferred from behavior.** For example, [hasSpellTrapSpace](has_spell_trap_space.cpp) requires two available slots for card IDs 20242, 20424, 21178, 22998 and 23016. Other IDs require one. The name describes that check. No original symbol spelling was recovered.
 
@@ -26,7 +26,7 @@ Steam and object sizes are in bytes. COFF and fixture columns give the first dif
 | [admitsWithException](admits_with_exception.cpp) | 0xDB55A0 | 72 | 72 | 17 | 17 | Short-circuit the card condition when the exception applies. |
 | [checkFixedHandSelection](check_fixed_hand_selection.cpp) | 0x7448D0 | 98 | 70 | 3 | 3 | Keep a signed parameter of −1 intact in mode 2. |
 | [hasAvailableSelection](has_available_selection.cpp) | 0x6BEEA0 | 108 | 108 | 27 | 27 | Save the side inputs early and read the card ID after choosing a variant. |
-| [checkSecondAdmissionRow](check_second_admission_row.cpp) | 0x6CD0E0 | 121 | 122 | 30 | 30 | Find row 1, stop at either failed check and forward the third result. |
+| [checkSecondAdmissionRow](check_second_admission_row.cpp) | 0x6CD0E0 | 121 | 121 | 30 | 30 | Find row 1, stop at either failed check and forward the third result. |
 | [checkStoredHandSelection](check_stored_hand_selection.cpp) | 0x744F30 | 142 | 107 | 3 | 3 | Replace −1 with the active choice or zero in mode 0. |
 | [hasSpellTrapSpace](has_spell_trap_space.cpp) | 0x738470 | 167 | 139 | 9 | 9 | Require one available slot, or two for five specific card IDs. |
 | [runDefaultChoice](run_default_choice.cpp) | 0x3B66C0 | 8 | 8 | 4 | 4 | Call the choice helper in mode 0. |

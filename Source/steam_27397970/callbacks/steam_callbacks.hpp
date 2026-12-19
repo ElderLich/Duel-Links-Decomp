@@ -37,6 +37,15 @@ struct AdmissionRow
     Admission first;
     Admission second;
     Admission third;
+
+    int evaluate(Effect* effect, EffectInput* input) const
+    {
+        if (!first(effect, input))
+            return 0;
+        if (!second(effect, input))
+            return 0;
+        return third(effect, input);
+    }
 };
 
 struct SelectionRow
