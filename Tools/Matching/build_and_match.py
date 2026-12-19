@@ -4415,10 +4415,153 @@ def selection_inequality_entries(image):
     require(actual == owners, "Aliased or missing secondary key callback")
 
 
+# Steam 27397970. The auxiliary pointer table is separate from the keyed roots.
+EVENT_SEVEN_UNIT = ("acceptsOpponentEventSeven", 0x7035E0, 200)
+
+
+def event_seven_flow(code):
+    """Check all thirteen reviewed blocks, including the final rejection path."""
+    require(len(code) == 200, "Event seven length")
+    starts = (0, 11, 49, 62, 72, 82, 92, 102, 108, 131, 154, 174, 197)
+    exceptions = {49: (16369, 174), 62: (17029, 154), 72: (20880, 154),
+                  82: (23261, 131), 92: (23774, 108)}
+    edges = {}
+    for pos, end in zip(starts, (*starts[1:], 200)):
+        if pos in (0, 11):
+            op, disp = struct.unpack_from("<Hi", code, end - 6)
+            require(op == 0x850F and end + disp == 197, "Event or side rejection")
+            edges[pos] = (end, end + disp)
+        elif pos in exceptions:
+            op, disp = struct.unpack_from("<Bb", code, end - 2)
+            key, = struct.unpack_from("<I", code, end - 9)
+            require(op == 0x74 and (key, end + disp) == exceptions[pos], "Unknown event seven exception")
+            edges[pos] = (end, end + disp)
+        else:
+            require(code[end - 1] == 0xC3, "Missing event seven return")
+            edges[pos] = ()
+    live, todo = set(), [0]
+    while todo:
+        pos = todo.pop()
+        require(pos in edges, "Unexpected event seven target")
+        if pos not in live:
+            live.add(pos)
+            todo.extend(edges[pos])
+    require(live == set(starts), "Unreachable event seven code")
+    for start, count in ((108, 4), (131, 8), (174, 3)):
+        require(struct.unpack_from("<I", code, start + 3)[0] == 15 << 26 and
+                struct.unpack_from("<I", code, start + 15)[0] == (count << 26) - 1, "Incorrect packed count")
+    require((code[3], code[4], code[14], code[23]) == (6, 7, 2, 48), "Activation descriptor fields")
+    require(struct.unpack_from("<I", code, 159)[0] == 31 << 21 and
+            struct.unpack_from("<I", code, 166)[0] == 13 << 21, "Incorrect packed field")
+    # Bind the complete reviewed instruction sequence in addition to the three-way comparison.
+    require(sha(code) == "94e2fb34ce0322de67e6f6581a054424221904893c106969812c92820c11f4b9",
+            "Changed event seven instruction or operand")
+
+
+def event_seven_neighbours(image):
+    """Check both adjacent functions, wrapper, table consumer and three dispatchers."""
+    for rva, size, digest in (
+        (0x7035B0, 41, "a53b132c469db3c490b95800167f9a1d9143190d58f4abac5e495679c5c112c9"),
+        (0x7036B0, 779, "733c1b9c8ee94216eeecef319c4786eee0c38ff3f1418733c1f9156325a67400"),
+        (0xE11350, 72, "38d433ed18a562306b2f9edc38feeb33ed5316f9bea4a9565ad4a95c3dab57bb"),
+        (0x9A5340, 737, "d7136533dbc5f07addcc1f56866a921609918911c6cdace826478f546a02b08a"),
+        (0x6CCC70, 102, "5cc323f8203f598219151037338b7956f85cb2304663a073662a2f0762dc5113"),
+        (0x6CCD50, 182, "20ca18f6ed3a4213efe39a50fd19c3d9476af0f3c88759b976954855c7d3f69e"),
+        (0x6CD060, 118, "d5f49208a8e7fc61dd69c5c96f625cc10f8f6e0bbe2956a57c85eb54a6e09ef6"),
+    ):
+        va = image.base + rva
+        require(image.unwind.get(va) == size and
+                sha(image.span(image.offset(va, size, executable=True), size)) == digest,
+                "Wrong event seven neighbour or caller")
+    start = image.base + EVENT_SEVEN_UNIT[1]
+    require(image.span(image.offset(start - 7, 7, executable=True), 7) == bytes([0xCC]) * 7,
+            "Missing event seven leading gap")
+    opcode, delta = read_instruction(image, 0xE11360, "Bi")
+    require(opcode == 0xE8 and 0xE11365 + delta == 0x7035E0, "Wrong event seven call")
+    require(tuner_transfers(image, EVENT_SEVEN_UNIT) == ({(0xE11360, 0x7035E0)}, set()),
+            "Unexpected event seven entry")
+
+
+def event_seven_owners(image):
+    """Recover 40 stored pointers and 40 keyed paths with different membership."""
+    context_callers(image)
+    sites = {a for a, n in image.relocations if n == 8}
+    require(len(sites) == len(image.relocations), "Repeated or non-DIR64 relocation")
+    keys, _ = context_tables(image, sites)
+    target = EVENT_SEVEN_UNIT[1]
+
+    def ptr(rva):
+        va = image.base + rva
+        require(va in sites, "Non-relocated event seven pointer")
+        return image.unpack("Q", image.offset(va, 8))[0] - image.base
+
+    def table(rva, size, digest):
+        va = image.base + rva
+        require(not any(s["exec"] and s["va"] < va + size and va < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable event seven table")
+        off = image.offset(va, size)
+        require(sha(image.span(off, size)) == digest, "Wrong event seven table")
+        return off
+
+    owners, paths = set(), {}
+    for group in ("pairs", "triples", "either"):
+        base, _, stride, _ = CONTEXT_TABLES[group]
+        for i, cid in enumerate(keys[group]):
+            for field in range(8, stride, 8):
+                site = base + i * stride + field
+                dest = ptr(site)
+                if dest not in (target, 0xE11350):
+                    continue
+                require(cid not in paths and (not i or keys[group][i - 1] != cid), "Duplicate event seven row")
+                require(field == (16 if cid == 21012 else 8), "Changed event seven row field")
+                if dest == 0xE11350:
+                    require((group, i, cid, field) == ("either", 66, 20880, 8), "Unexpected event seven wrapper")
+                else:
+                    owners.add(site)
+                paths[cid] = CONTEXT_DISPATCH[group][0]
+    require(len(owners) == 33 and len(paths) == 34 and paths.get(23777) == paths.get(20880) == 0x6CCD50,
+            "Changed event seven path count")
+    # The first triple for 23777 dispatches to the either table. 21012 uses its second slot.
+    require(keys["triples"][1896] == 23777 and keys["triples"][1895] != 23777 and
+            ptr(0x11C1178) == 0x6CCD50 and ptr(0x11C2710) == 0x6CCC70, "Lost nested event seven path")
+    paths[23777] = 0x6CD060
+    found = {}
+    for base, count, first, digest in EVENT_FOUR_REGISTRIES:
+        off = table(base, count * 48, digest)
+        for i in range(first, count):
+            cid, = image.unpack("H", off + 48 * i)
+            value, = image.unpack("Q", off + 48 * i + 24)
+            dest = value - image.base
+            if dest == target or paths.get(cid) == dest:
+                slot = base + 48 * i + 24
+                require(cid not in found and ptr(slot) == dest, "Ambiguous event seven root")
+                found[cid] = dest
+                if dest == target:
+                    owners.add(slot)
+    require(len(owners) == 39 and len(found) == 40 and all(found.get(k) == v for k, v in paths.items()) and
+            {k for k, v in found.items() if v == target} == {3779, 15913, 16369, 16773, 17676, 23938},
+            "Unexpected event seven registration")
+    table(0x1384C80, 48 * 8, "30d2a63165d49b645a6f65484c1c85088273578eeb0c56f3adda1168fb553ae4")
+    require([i for i in range(48) if ptr(0x1384C80 + 8 * i) == target] == [16], "Wrong auxiliary pointer index")
+    owners.add(0x1384D00)
+    actual, wrappers = set(), set()
+    for va in sites:
+        value = image.unpack("Q", image.offset(va, 8))[0] - image.base
+        if target - 7 <= value < 0x7036B0:
+            require(value == target, "Interior event seven pointer")
+            actual.add(va - image.base)
+        if value == 0xE11350:
+            wrappers.add(va - image.base)
+    require(actual == owners and wrappers == {0x11C2698}, "Unexpected event seven owner or alias")
+
+
 def reviewed_leaf_flow(unit, code):
-    """Recognize the complete straight-line predicate and its exact operand widths."""
+    """Recognize each complete predicate and its exact operand widths."""
     name, _, size = unit
     require(len(code) == size, "Changed callback extent")
+    if unit == EVENT_SEVEN_UNIT:
+        event_seven_flow(code)
+        return
     if name == "differentSelectionKey":
         check_selection_key_flow(code)
         require(size == 33 and code[13] == 1 and code[16] == 8 and code[-3] == 0x95,
@@ -4500,7 +4643,10 @@ def reviewed_leaf_readers(policy):
     def inspect(image):
         require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
         check_activation_image(image)
-        reviewed_leaf_neighbours(image, unit, proof)
+        if unit == EVENT_SEVEN_UNIT:
+            event_seven_neighbours(image)
+        else:
+            reviewed_leaf_neighbours(image, unit, proof)
         proof["validate_owners"](image)
         name, rva, size = unit
         start = image.base + rva
@@ -4529,6 +4675,13 @@ def reviewed_leaf_readers(policy):
 # Fixed Steam x64 leaves with independent registry or selection ownership.
 # The two digests bind the translation unit and the shared prefix header.
 REVIEWED_LEAVES = {
+    "opponent-event-seven-x64-v1": {
+        "unit": EVENT_SEVEN_UNIT,
+        "anchor": "pe-opponent-event-seven", "validate_owners": event_seven_owners,
+        "inputs": ["Source/steam_27397970/accepts_opponent_event_seven.cpp", "include/duel_activation.h"],
+        "digests": ("c07dc10103c14fa5d6a3ad5fc8652d567173ae488e548666ec0ccdde4e45eee0",
+                    "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573"),
+    },
     "admission-code-x64-v1": {
         "unit": ("admissionCode", 0x585F00, 6),
         "anchor": "pe-admission-code-owners", "validate_owners": constant_entries,

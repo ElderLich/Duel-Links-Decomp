@@ -135,6 +135,8 @@ TUNER = "tuner-count-x64-v1"
 TUNER_MODE = "tuner-mode-x64-v1"
 # Each accepted profile binds both the recipe stem and the normalized toolchain shape.
 STEAM_LEAVES = {
+    "opponent-event-seven-x64-v1": ("accepts_opponent_event_seven",
+        "992c2c54aaa0977668ef4bd1846dc27d3b48379b7bd497d559596bb31a79b009"),
     "admission-code-x64-v1": ("admission_code",
         "abb9fe0d2f6f04fa9d3392fc4e0f6da2c02a78a304d55ccaf37a1e0f8b9b202d"),
     "zero-admission-x64-v1": ("zero_admission",

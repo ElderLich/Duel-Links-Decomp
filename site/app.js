@@ -77,6 +77,7 @@
     "admission-code-x64-v1": "Admission code",
     "zero-admission-x64-v1": "Zero admission",
     "matches-event-four-x64-v1": "Event four",
+    "opponent-event-seven-x64-v1": "Opponent event seven",
     "different-selection-key-x64-v1": "Instance exclusion",
     "activation-context-x64-v1": "Two-context check"
   };

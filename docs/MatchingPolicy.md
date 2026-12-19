@@ -53,6 +53,8 @@ Compiler-produced dependency information checks which source/header inputs were 
 
 The [four Steam callback rules](2026-12-18-pass19.md) each bind a single entry to its target, adjacent ranges, owners, caller evidence, exact source and header, and approved recipe. The event check alone permits the preceding function to end at its first byte, with a verified terminal jump away from the join. Reject alternate entries, missing owners, partial bodies, overlapping metadata, changed field widths, extra relocations and mixed recipes. Preserve raw equality of the complete original, COFF and linked bodies. This gives no general permission to accept unanchored leaves or resolve external references.
 
+The [opponent event seven check](OpponentEventSeven.md) uses `opponent-event-seven-x64-v1` only at `0x7035E0` on Steam 27397970. Validate both adjacent unwind bodies, all 13 blocks, the sole direct caller, 40 stored pointers and 40 keyed paths. Require the exact 200 bytes in Steam, the COFF object and the single linked export. The auxiliary table and the wrapper have different roles.
+
 ## Scope and counting
 
 Scope is a reviewed list of target-specific native units, not a count inferred from the largest card ID, exports, Wasm imports or `.pdata` entries. Accepted entries cannot quietly disappear or shrink during integration. Aliases and overlapping ranges cannot inflate the totals.

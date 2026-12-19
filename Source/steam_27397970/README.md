@@ -1,6 +1,6 @@
 # Steam 27397970 source
 
-This directory contains 61 [enrolled Steam functions](../../site/progress.json) across 26 source files. The other two share [buffer_sizes.cpp](../buffer_sizes.cpp). The three folders below hold the remaining 1,294 implementations tested with substitute dependencies. Use the per-function results in each folder to check the actual comparison before relying on a particular body.
+This directory contains 62 [enrolled Steam functions](../../site/progress.json) across 27 source files. The other two share [buffer_sizes.cpp](../buffer_sizes.cpp). The three folders below hold the remaining 1,294 implementations tested with substitute dependencies. Use the per-function results in each folder to check the actual comparison before relying on a particular body.
 
 | Source | Entries | Original bytes | Contents |
 | --- | ---: | ---: | --- |

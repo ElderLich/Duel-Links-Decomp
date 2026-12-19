@@ -1324,6 +1324,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:acceptsOpponentEventSeven",
+      "name": "acceptsOpponentEventSeven",
+      "target": "steam-27397970",
+      "original_rva": "0x7035e0",
+      "body_bytes": 200,
+      "body_sha256": "94e2fb34ce0322de67e6f6581a054424221904893c106969812c92820c11f4b9",
+      "boundary": "opponent-event-seven-x64-v1",
+      "source": "Source/steam_27397970/accepts_opponent_event_seven.cpp",
+      "recipe": "config/recipes/steam_27397970_accepts_opponent_event_seven.local.json",
+      "recipe_template": "config/recipes/steam_27397970_accepts_opponent_event_seven.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "93a96495deb457f2617ed87e7e09427b8ececdfc9ec244833d40c28cf97926ed",
+        "recorded_at": "2026-12-19T10:33:55.761083Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
