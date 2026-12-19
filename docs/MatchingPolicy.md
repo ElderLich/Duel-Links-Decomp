@@ -57,6 +57,8 @@ The [opponent event seven check](OpponentEventSeven.md) uses `opponent-event-sev
 
 The [card classification rule](CardClassification.md) covers only the 415-byte leaf at `0x22FF20` on Steam 27397970. Verify the three calls to its preceding wrapper, the 264 transfers to this function, both gaps, the next unwind entry and the complete 95-instruction tree. The wrapper remains outside the rule.
 
+The [three property readers](RecordProperties.md) share the record-property-bits-x64-v1 rule and one recipe. Require exactly three 24-byte entries at 0xCCF940, 0xCCF960 and 0xCCF980. Bind the 80-byte declaration, original field loads, six verified calls and both gaps. Only the bodies count.
+
 The [graveyard filter and choice output](GraveVisitAndChoice.md) each have a separate reviewed policy. `grave-visit-filter-7642-x64-v1` covers 51 bytes at `0x758BF0`. `choice-output-x64-v1` covers 229 bytes at `0x4E5A00`. Only these two joins admit the immediately preceding return with its exact independently checked function. Require the registered owners, complete bodies and all three sets of raw bytes.
 
 ## Scope and counting

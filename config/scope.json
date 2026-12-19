@@ -1404,6 +1404,66 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:hasProperty29",
+      "name": "hasProperty29",
+      "target": "steam-27397970",
+      "original_rva": "0xccf940",
+      "body_bytes": 24,
+      "body_sha256": "91e482b0c77fb35cc1f07055e515b50253ae862a75e6e2718e6f1c0489e9194a",
+      "boundary": "record-property-bits-x64-v1",
+      "source": "Source/steam_27397970/record_properties.cpp",
+      "recipe": "config/recipes/steam_27397970_record_properties.local.json",
+      "recipe_template": "config/recipes/steam_27397970_record_properties.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "d1dc5c8b4b73cb8e4ec7d24c717defb8ca274930c8560c5f76fcf56421e2d1ca",
+        "recorded_at": "2026-12-19T11:55:34.960784Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:hasProperty30",
+      "name": "hasProperty30",
+      "target": "steam-27397970",
+      "original_rva": "0xccf960",
+      "body_bytes": 24,
+      "body_sha256": "6d0eb812468a6cd3300012ef09309b1675bc0fae0b81022677807a6c198acc8e",
+      "boundary": "record-property-bits-x64-v1",
+      "source": "Source/steam_27397970/record_properties.cpp",
+      "recipe": "config/recipes/steam_27397970_record_properties.local.json",
+      "recipe_template": "config/recipes/steam_27397970_record_properties.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "d1dc5c8b4b73cb8e4ec7d24c717defb8ca274930c8560c5f76fcf56421e2d1ca",
+        "recorded_at": "2026-12-19T11:55:34.960784Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:hasProperty31",
+      "name": "hasProperty31",
+      "target": "steam-27397970",
+      "original_rva": "0xccf980",
+      "body_bytes": 24,
+      "body_sha256": "d4ac60eaa7766d314d1e8ac5381602fc4ca370c10d2c458b77f7e16aae8f04ea",
+      "boundary": "record-property-bits-x64-v1",
+      "source": "Source/steam_27397970/record_properties.cpp",
+      "recipe": "config/recipes/steam_27397970_record_properties.local.json",
+      "recipe_template": "config/recipes/steam_27397970_record_properties.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "d1dc5c8b4b73cb8e4ec7d24c717defb8ca274930c8560c5f76fcf56421e2d1ca",
+        "recorded_at": "2026-12-19T11:55:34.960784Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

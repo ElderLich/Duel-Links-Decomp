@@ -409,6 +409,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete linked option for Steam 27397970")
         return OPTION_LINKED_POLICY
+    if PROPERTY_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != property_manifest()
+                or recipe.get("inputs") != PROPERTY_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the three reviewed Steam property readers")
+        return PROPERTY_POLICY
     if FIELD_ID_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != field_id_manifest()
                 or recipe.get("inputs") != [FIELD_ID_SOURCE]
@@ -2096,6 +2102,118 @@ FIELD_ID_VISITS = (
     (0x2B289D, 0x2B28A2, 0x2B28E0, 0x2B28EC, 0x2B28F0),
     (0x2B2900, 0x2B294F, 0x2B293F, 0x2B294B, 0x2B2951),
 )
+
+
+# One translation unit for the three adjacent Steam property readers.
+PROPERTY_POLICY = "record-property-bits-x64-v1"
+PROPERTY_INPUTS = ["Source/steam_27397970/record_properties.cpp", "include/duel_property_record.h"]
+PROPERTY_BITS = {"hasProperty29": (0xCCF940, 24), "hasProperty30": (0xCCF960, 24),
+                 "hasProperty31": (0xCCF980, 24)}
+
+
+def property_manifest():
+    return [
+        {"name": name, "original": {"rva": hex(rva), "size": size, "boundary": PROPERTY_POLICY},
+         "rebuilt": {"export": name, "boundary": PROPERTY_POLICY}}
+        for name, (rva, size) in PROPERTY_BITS.items()
+    ]
+
+
+def property_flow(code, bit):
+    """Both null and a clear bit lead to the same zero return."""
+    require(len(code) == 24 and bit in (29, 30, 31), "Invalid property reader")
+    require(code[7] == 64 and code[12] == bit, "Wrong property offset or bit")
+    for pos, op in ((3, 0x74), (13, 0x73)):
+        opcode, displacement = struct.unpack_from("<Bb", code, pos)
+        require(opcode == op and pos + 2 + displacement == 21, "Wrong property rejection")
+    require(code[20] == code[23] == 0xC3 and struct.unpack_from("<I", code, 16)[0] == 1, "Wrong property returns")
+    check_leaf_edges({0: (5, 21), 5: (15, 21), 15: (), 21: ()})
+    digests = ("91e482b0c77fb35cc1f07055e515b50253ae862a75e6e2718e6f1c0489e9194a",
+               "6d0eb812468a6cd3300012ef09309b1675bc0fae0b81022677807a6c198acc8e",
+               "d4ac60eaa7766d314d1e8ac5381602fc4ca370c10d2c458b77f7e16aae8f04ea")
+    require(sha(code) == digests[bit - 29], "Changed property instruction")
+
+
+def property_record_proof(image):
+    """Check neighbors, dispatcher, lookup wrappers and the independent eight-byte reader."""
+    witnesses = (
+        (0xccf8a0, 149, (), "827005255fa2142bd159b8db6f8810d6928fec77e69b6278b4f2a50c5171ed70"),
+        (0xccf9a0, 38, (), "c4910392f082c214e73740125264ed8229ff2c86b471c56888e722d2515c242e"),
+        (0xccf9d0, 72, (72,), "4d9ab0212920c27bfb873dacc5aae33dc1ce99dd55483aaf1206a80a9adb9982"),
+        (0xd431d0, 60689, (365, 346, 39, 59939), "bf575a7ca7d434f3c37b50b8e7e58215795b63888ddf1a6ceeea438a9682c419"),
+        (0xcc92a0, 886, (886,), "960db8dc144ae165c1676c833a02c4be3aa0b19cbb74f50b948c33e11c5fe499"),
+        (0xcc9620, 48, (48,), "113b7e7a74610ec46acd46acac24769d6d2a2f63619edc67b8954f1b0bcc57fd"),
+        (0xcc9650, 31, (31,), "ab065f5c0bda08d8096a850fe0c48e983649a65003ba0c3ed20c95b54fe647c7"),
+        (0xcc97e0, 464, (59, 190, 170, 5, 40), "2e5b2e7be996b97da754ab3816f06913d31bf1e8f5c7b3337ff149f9b75d7fad"),
+    )
+    for rva, size, lengths, digest in witnesses:
+        a = image.base + rva
+        body = image.span(image.offset(a, size, executable=True), size)
+        actual = {x: n for x, n in image.unwind.items() if x < a + size and a < x + n}
+        expected = {}
+        for n in lengths:
+            expected[a] = n
+            a += n
+        require(actual == expected and sha(body) == digest, "Changed property witness or unwind regions")
+    for rva, end in ((0xCCF935, 0xCCF940), (0xCCF9C6, 0xCCF9D0)):
+        gap = image.offset(image.base + rva, end - rva, executable=True)
+        require(image.span(gap, end - rva) == bytes([204]) * (end - rva), "Bad property neighbor")
+    for caller, callee in ((0xD4C863, 0xCC9620), (0xD4CF09, 0xCC9620), (0xD4DA8C, 0xCC9650),
+                           (0xD4C8C9, 0xCCF940), (0xD4CF1D, 0xCCF940), (0xD4DA97, 0xCCF940),
+                           (0xD4C963, 0xCCF960), (0xD4C8E6, 0xCCF980), (0xD4D98F, 0xCCF980)):
+        op, rel = image.unpack("Bi", image.offset(image.base + caller, 5, executable=True))
+        require(op == 0xE8 and caller + 5 + rel == callee, "Bad property call")
+    n = 2751 * 80
+    rows = image.span(image.offset(image.base + 0x138F790, n), n)
+    require(sha(rows) == "58353c59e86b28643373c90c9baa62a2da6bcc6a2789c39ec6281321153d3fcb", "Wrong property records")
+    require(struct.unpack_from("<I", rows, n - 80)[0] == 65535, "Wrong terminal property row")
+    require([struct.unpack_from("<I", rows, i)[0] for i in range(0, n, 80)
+             if struct.unpack_from("<I", rows, i + 68)[0]] == [7171], "Bad extended property value")
+
+
+def property_owners(image):
+    slots = {a for a, n in image.relocations if n == 8}
+    require(len(slots) == len(image.relocations) == 146608, "Wrong property reference inventory")
+    for slot in slots:
+        rva = image.unpack("Q", image.offset(slot, 8))[0] - image.base
+        require(not 0xCCF940 <= rva < 0xCCF9A0, "Unexpected property pointer")
+
+
+def property_bodies(image, original):
+    if original:
+        first = image.base + 0xCCF940
+    else:
+        check_linked_predicates(image)
+        require(set(image.exports) == set(PROPERTY_BITS), "Wrong linked property exports")
+        text = [s for s in image.sections if s["exec"]]
+        require(len(text) == 1 and text[0]["file_size"] == 88, "Bad linked property extent")
+        first = text[0]["va"]
+    result = {}
+    for i, (name, (_, size)) in enumerate(PROPERTY_BITS.items()):
+        a = first + 32 * i
+        require(original or image.exports[name] == a, "Changed property export order")
+        code = read_activation_slot(image, a, size, original=original,
+                                    flow=lambda body, bit=29 + i: property_flow(body, bit))
+        result[name] = dict(va=hex(a), rva=hex(a - image.base), fileOffset=image.offset(a, size), size=size,
+                            boundary=PROPERTY_POLICY, entryAnchor="pe-property-calls" if original else "pe-export",
+                            sha256=sha(code), hex=code.hex())
+    return result
+
+
+def property_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam identity")
+    check_activation_image(image)
+    property_record_proof(image)
+    property_owners(image)
+    return property_bodies(image, True)
+
+
+def compare_properties(originals, output, obj):
+    linked = property_bodies(output, False)
+    parts = read_predicate_object(obj, PROPERTY_BITS)
+    for name in PROPERTY_BITS:
+        require(parts[name].hex() == linked[name]["hex"], "Object and linked properties disagree")
+    return [comparison_result(name, originals[name], linked[name]) for name in PROPERTY_BITS]
 
 
 def field_id_manifest():
@@ -5656,6 +5774,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
         OPTION_LINKED_POLICY: (option_linked_originals, compare_linked_options),
         OPTION_VALUE_POLICY: (option_value_originals, compare_option_values),
+        PROPERTY_POLICY: (property_originals, compare_properties),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
         POSITION_SCORE_POLICY: (position_score_originals, compare_position_score),

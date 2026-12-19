@@ -132,6 +132,7 @@ MATCH_FAMILIES = {
     "chain-id-x64-v1": "Chain ID check",
     "position-column-x64-v1": "Column check",
     "field-id-x64-v1": "Field ID check",
+    "record-property-bits-x64-v1": "Record property bit",
     "tuner-count-x64-v1": "Tuner material count",
     "tuner-mode-x64-v1": "Tuner material mode",
     "admission-code-x64-v1": "Admission code",
