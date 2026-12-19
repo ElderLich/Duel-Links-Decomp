@@ -8,7 +8,7 @@ Run `python -B Tests/steam_callbacks/run.py` with the pinned Windows x64 toolcha
 
 Target SHA-256 `08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a`. Normal and strict MSVC builds yielded identical results. The tables give decimal byte lengths and the first differing offset from each start. The fixture starts at the function pointer and uses the compiler section length. This cannot prove the original linked boundary. Every comparison retains every byte, including displacements.
 
-For 776 entries the only differences fall in reference fields at the expected positions and point to the expected Steam targets in the original. The remaining 316 have further differences. The original targets, layout and caller contracts still need proof. None of the 1,092 reproduced both raw spans exactly.
+For 778 entries the only differences fall in reference fields at the expected positions and point to the expected Steam targets in the original. The remaining 314 have further differences. The original targets, layout and caller contracts still need proof. None of the 1,092 reproduced both raw spans exactly.
 
 | Group | Functions | Steam bytes | References only | Other differences |
 | --- | ---: | ---: | ---: | ---: |
@@ -19,7 +19,7 @@ For 776 entries the only differences fall in reference fields at the expected po
 | [Paired selection paths](pairs/README.md) | 45 | 6,383 | 45 | 0 |
 | [Selection rules](rules/README.md) | 198 | 18,983 | 55 | 143 |
 | [Selection routes](routes/README.md) | 65 | 10,962 | 0 | 65 |
-| [Admission and phase checks](gates/README.md) | 79 | 6,199 | 77 | 2 |
+| [Admission and phase checks](gates/README.md) | 79 | 6,199 | 79 | 0 |
 | [Identity and printed card fields](printed/README.md) | 101 | 8,067 | 101 | 0 |
 | [Deck and Graveyard scans](scans/README.md) | 94 | 8,850 | 0 | 94 |
 | [Name groups and kind tests](names/README.md) | 39 | 3,886 | 39 | 0 |

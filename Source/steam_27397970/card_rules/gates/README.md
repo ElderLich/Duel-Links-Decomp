@@ -29,10 +29,10 @@
 | [mainPhaseSkill554](main_phase_skill554.cpp) | 0x1E6490 | 53 | 53 | 7 | 7 | references | Requires a positive result from the skill check for row 554 during either Main Phase. |
 | [mainPhaseSkill738](main_phase_skill738.cpp) | 0x1E96F0 | 53 | 53 | 7 | 7 | references | Requires a positive result from the skill check for row 738 during either Main Phase. |
 | [admitOpposingDirectAttack](admit_opposing_direct_attack.cpp) | 0x6C2070 | 92 | 92 | 10 | 10 | references | Allows an exception or an opposing direct attack with event 18 and the event restriction clear. |
-| [admitFlaggedDirectAttack](admit_flagged_direct_attack.cpp) | 0x6C20D0 | 127 | 122 | 10 | 10 | other | Requires attacker status bit nine even when the exception skips the direct attack test. |
+| [admitFlaggedDirectAttack](admit_flagged_direct_attack.cpp) | 0x6C20D0 | 127 | 127 | 10 | 10 | references | Requires attacker status bit nine even when the exception skips the direct attack test. |
 | [admitByBanishedCount](admit_by_banished_count.cpp) | 0x706270 | 108 | 108 | 10 | 10 | references | Allows an exception or a card-specific banished count, with no restriction on other IDs. |
 | [admitByGraveyardMinimum](admit_by_graveyard_minimum.cpp) | 0x7066C0 | 137 | 137 | 10 | 10 | references | Allows an exception or a Graveyard count at or above the source card minimum. |
-| [admitEmptyExtraMonsterZones](admit_empty_extra_monster_zones.cpp) | 0x72B5B0 | 123 | 100 | 10 | 10 | other | Allows an exception or no active card in positions five and six. |
+| [admitEmptyExtraMonsterZones](admit_empty_extra_monster_zones.cpp) | 0x72B5B0 | 123 | 123 | 10 | 10 | references | Allows an exception or no active card in positions five and six. |
 | [admitSmallOpposingHand](admit_small_opposing_hand.cpp) | 0x7300F0 | 76 | 76 | 10 | 10 | references | Allows an exception or an opposing hand of at most three. |
 | [admitLargeOpposingHand](admit_large_opposing_hand.cpp) | 0x730140 | 97 | 97 | 10 | 10 | references | Allows an exception or an opposing hand of at least eight for card 6145 or five otherwise. |
 | [admitByOpposingHandLimit](admit_by_opposing_hand_limit.cpp) | 0x7301B0 | 134 | 134 | 10 | 10 | references | Allows an exception or an opposing hand within the source card limit. |
