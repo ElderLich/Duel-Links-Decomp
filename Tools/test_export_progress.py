@@ -25,7 +25,8 @@ class ProgressTests(unittest.TestCase):
                          "record-property-bits-x64-v1",
                          "record-group-checks-x64-v1",
                          "mask-queries-x64-v1",
-                         "record-flag-checks-x64-v1"):
+                         "record-flag-checks-x64-v1",
+                         "record-flag-index-x64-v1"):
             self.assertIn(boundary, exporter.STEAM_CALLBACKS)
             self.assertIn(boundary, exporter.BOUNDARIES)
             self.assertNotIn(boundary + "-alias", exporter.BOUNDARIES)

@@ -159,6 +159,7 @@ OPTION_LINKED = "option-linked-x64-v1"
 OPTION_VALUE = "option-value-x64-v1"
 MASK = "mask-queries-x64-v1"
 PROPERTY = "record-property-bits-x64-v1"
+FLAG_INDEX = "record-flag-index-x64-v1"
 FLAG = "record-flag-checks-x64-v1"
 GROUP = "record-group-checks-x64-v1"
 FIELD_ID = "field-id-x64-v1"
@@ -171,7 +172,7 @@ STANDARD_ANCHORS = {"pe-export", "pe-unwind", "elf-function-symbol"}
 
 def validate_callbacks(root, units, targets):
     """Each reviewed table is inseparable from its target and one distinct recipe."""
-    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, TUNER_MODE, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, MASK, PROPERTY, GROUP, FLAG, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE, *STEAM_LEAVES):
+    for boundary in (ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, TUNER_MODE, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, MASK, PROPERTY, GROUP, FLAG, FLAG_INDEX, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE, *STEAM_LEAVES):
         group = [unit for unit in units if unit["boundary"] == boundary]
         if not group:
             continue
@@ -202,6 +203,7 @@ def verify_callback_group(root, callbacks, targets, boundary):
                     PROPERTY: gate.property_manifest,
                     GROUP: gate.group_manifest,
                     FLAG: gate.flag_manifest,
+                    FLAG_INDEX: gate.flag_index_manifest,
                     FIELD_ID: gate.field_id_manifest, SKILL_RANGE: gate.skill_range_manifest,
                     OPTION_SEVENTH: gate.option_seventh_manifest,
                     POSITION_SCORE: gate.position_score_manifest}[boundary]()
@@ -394,6 +396,19 @@ def verify_callback_group(root, callbacks, targets, boundary):
                 ["4cc0037815d57b8c710b9ea1dcde78dd189542d54e90f94f64a1982fb5cdf238",
                  "946797ad2a52a9d5aace73e611020a0099122cb41e923ae051876e4b2c5449aa"]):
             raise IntegrationError("Flag source, declaration or recipe differs from reviewed scope")
+    if boundary == FLAG_INDEX:
+        prefix = "config/recipes/steam_27397970_record_flag_index"
+        if (any(u["source"] != gate.FLAG_INDEX_INPUTS[0] or type(u["body_bytes"]) is not int for u in callbacks)
+                or recipes != {(prefix + ".local.json", prefix + ".example.json")}
+                or template.get("inputs") != gate.FLAG_INDEX_INPUTS
+                or any(type(f["original"]["size"]) is not int for f in template["functions"])
+                or digest(canonical(recipe_shape(template))) !=
+                "ccb7ce1e146a34e86479977ac42962e312d3c5bc45ee255c144530b1b40f0229"
+                or [file_identity(root, name)["sha256"] for name in gate.FLAG_INDEX_INPUTS] !=
+                ["c37c5605e40ffc29b5b5d1ee154f344eaa084e8b47c2b11bf2892845dd81c363",
+                 "946797ad2a52a9d5aace73e611020a0099122cb41e923ae051876e4b2c5449aa",
+                 "65342c115509b741c1d7fe79186bf5fd5c1210056a115174ec466c01412ed610"]):
+            raise IntegrationError("Indexed flag source, declaration or recipe differs from reviewed scope")
     if boundary == FIELD_ID:
         prefix = "config/recipes/steam_27397970_field_ids"
         if (any(u["source"] != gate.FIELD_ID_SOURCE or type(u["body_bytes"]) is not int for u in callbacks)
@@ -459,7 +474,7 @@ def load_scope(root, scope=None):
         seen.add(unit["id"])
         if unit["target"] not in targets or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", unit["name"]):
             raise IntegrationError("Unknown target or invalid function name")
-        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, TUNER_MODE, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, MASK, PROPERTY, GROUP, FLAG, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE, *STEAM_LEAVES}:
+        if not re.fullmatch(r"0x[0-9a-f]+", unit["original_rva"]) or unit["boundary"] not in {LEAF, ACTIVATION, POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, TUNER_MODE, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, MASK, PROPERTY, GROUP, FLAG, FLAG_INDEX, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE, *STEAM_LEAVES}:
             raise IntegrationError("Only reviewed strict boundaries can be enrolled")
         positive(unit["body_bytes"]); checked_hash(unit["body_sha256"])
         if source_name(root, unit["source"]) != unit["source"]:
@@ -635,7 +650,7 @@ def validate_snapshot(root, data):
 def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, targets):
     boundaries = {unit["boundary"] for unit in enrolled}
     if boundaries not in ({LEAF}, {ACTIVATION}, {POSITION}, {REGISTRY}, {SELECTION}, {CONTEXT}, {SELECTION_KEY},
-                          {CHAIN}, {COLUMN}, {COLUMN_HELPER}, {SCORE_COMPLEMENT}, {TUNER}, {TUNER_MODE}, {CARD_SEARCH}, {RECURSIVE_FILTER}, {SIDE_POSITION}, {OPTION_LINKED}, {OPTION_VALUE}, {MASK}, {PROPERTY}, {GROUP}, {FLAG}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}, *({k} for k in STEAM_LEAVES)):
+                          {CHAIN}, {COLUMN}, {COLUMN_HELPER}, {SCORE_COMPLEMENT}, {TUNER}, {TUNER_MODE}, {CARD_SEARCH}, {RECURSIVE_FILTER}, {SIDE_POSITION}, {OPTION_LINKED}, {OPTION_VALUE}, {MASK}, {PROPERTY}, {GROUP}, {FLAG}, {FLAG_INDEX}, {FIELD_ID}, {SKILL_RANGE}, {OPTION_SEVENTH}, {POSITION_SCORE}, *({k} for k in STEAM_LEAVES)):
         raise IntegrationError("A recipe must use one reviewed boundary")
     boundary, = boundaries
     callbacks = boundary != LEAF
@@ -662,6 +677,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                    PROPERTY: {"pe-property-calls"},
                    GROUP: {"pe-group-callers"},
                    FLAG: {"pe-flag-callers"},
+                   FLAG_INDEX: {"pe-flag-index-callers"},
                    FIELD_ID: {"pe-field-id"}, SKILL_RANGE: {"pe-skill-range"},
                    OPTION_SEVENTH: {"pe-option-seventh"},
                    POSITION_SCORE: {"pe-position-score"}}[boundary]
@@ -717,7 +733,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
         object_bytes = Path(item["path"]).read_bytes()
         if digest(object_bytes) != item["sha256"] or len(object_bytes) != item["bytes"]:
             raise IntegrationError("Compiler-produced object changed")
-    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, TUNER_MODE, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, MASK, PROPERTY, GROUP, FLAG, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE, *STEAM_LEAVES):
+    if boundary in (POSITION, REGISTRY, SELECTION, CONTEXT, SELECTION_KEY, CHAIN, COLUMN, COLUMN_HELPER, SCORE_COMPLEMENT, TUNER, TUNER_MODE, CARD_SEARCH, RECURSIVE_FILTER, SIDE_POSITION, OPTION_LINKED, OPTION_VALUE, MASK, PROPERTY, GROUP, FLAG, FLAG_INDEX, FIELD_ID, SKILL_RANGE, OPTION_SEVENTH, POSITION_SCORE, *STEAM_LEAVES):
         # Bind the enrollment and integration receipt to the exact linked output
         # and rederive every claimed row from the retained artifacts.
         linked = report.get("rebuilt", {})
@@ -749,6 +765,7 @@ def verify_receipt(root, report, recipe_path, recipe, enrolled, bindings, target
                 PROPERTY: (gate.property_originals, gate.compare_properties),
                 GROUP: (gate.group_originals, gate.compare_groups),
                 FLAG: (gate.flag_originals, gate.compare_flags),
+                FLAG_INDEX: (gate.flag_index_originals, gate.compare_flag_index),
                 FIELD_ID: (gate.field_id_originals, gate.compare_field_ids),
                 SKILL_RANGE: (gate.skill_range_originals, gate.compare_skill_range),
                 OPTION_SEVENTH: (gate.option_seventh_originals, gate.compare_option_seventh),

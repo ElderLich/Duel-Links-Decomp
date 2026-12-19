@@ -65,6 +65,8 @@ The [three mask queries](MaskQueries.md) use mask-queries-x64-v1 for 0x23EFC0, 0
 
 The [record flag classifiers](RecordFlags.md) use record-flag-checks-x64-v1 for 0xCCF620, 0xCCF760, 0xCCF800 and 0xCCF8A0. Require both record fields, the four complete bodies, the 22 direct calls and the separate intervening witness. Count 587 bytes in a 620-byte layout.
 
+The [indexed reader](IndexedFlag.md) uses record-flag-index-x64-v1 for 0xCCF6B0 only. Require its two headers, 19 selector assignments, enclosing witnesses, raw object and linked comparisons. The accepted contract covers only selectors 0 through 31.
+
 The [graveyard filter and choice output](GraveVisitAndChoice.md) each have a separate reviewed policy. `grave-visit-filter-7642-x64-v1` covers 51 bytes at `0x758BF0`. `choice-output-x64-v1` covers 229 bytes at `0x4E5A00`. Only these two joins admit the immediately preceding return with its exact independently checked function. Require the registered owners, complete bodies and all three sets of raw bytes.
 
 ## Scope and counting

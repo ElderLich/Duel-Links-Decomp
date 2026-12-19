@@ -1644,6 +1644,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:classifyFlag",
+      "name": "classifyFlag",
+      "target": "steam-27397970",
+      "original_rva": "0xccf6b0",
+      "body_bytes": 166,
+      "body_sha256": "6f10ab0ec60457305027137a499361a234f4f68de2dfd9595929e024d9c4505a",
+      "boundary": "record-flag-index-x64-v1",
+      "source": "Source/steam_27397970/record_flag_index.cpp",
+      "recipe": "config/recipes/steam_27397970_record_flag_index.local.json",
+      "recipe_template": "config/recipes/steam_27397970_record_flag_index.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "d6b6e9d15a7f35ef321553422f67e7506e7d98bb7cc03153910b5fb1f3b50530",
+        "recorded_at": "2026-12-19T12:57:26.787924Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

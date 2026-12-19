@@ -32,6 +32,7 @@ STEAM_CALLBACKS = {
     integrate.GROUP,
     integrate.MASK,
     integrate.FLAG,
+    integrate.FLAG_INDEX,
     integrate.CARD_SEARCH,
     integrate.TUNER,
     integrate.TUNER_MODE, *integrate.STEAM_LEAVES,

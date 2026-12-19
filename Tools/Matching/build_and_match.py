@@ -427,6 +427,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the four reviewed Steam flag classifiers")
         return FLAG_POLICY
+    if FLAG_INDEX_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != flag_index_manifest()
+                or recipe.get("inputs") != FLAG_INDEX_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the indexed Steam flag classifier")
+        return FLAG_INDEX_POLICY
     if GROUP_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != group_manifest()
                 or recipe.get("inputs") != GROUP_INPUTS
@@ -2541,6 +2547,101 @@ def compare_flags(originals, output, obj):
     for name in FLAG_READERS:
         require(parts[name].hex() == linked[name]["hex"], "Object and linked flags disagree")
     return [comparison_result(name, originals[name], linked[name]) for name in FLAG_READERS]
+
+
+# This rule covers only the variable-index reader between two fixed classifiers.
+FLAG_INDEX_POLICY = "record-flag-index-x64-v1"
+FLAG_INDEX_INPUTS = ["Source/steam_27397970/record_flag_index.cpp", "include/duel_property_record.h",
+                     "include/duel_flag_index.h"]
+FLAG_INDEX = {"classifyFlag": (0xCCF6B0, 166)}
+
+
+def flag_index_manifest():
+    return [{"name": "classifyFlag", "original": {"rva": "0xccf6b0", "size": 166, "boundary": FLAG_INDEX_POLICY},
+             "rebuilt": {"export": "classifyFlag", "boundary": FLAG_INDEX_POLICY}}]
+
+
+def flag_index_flow(code):
+    require(len(code) == 166 and (code[15], code[24], code[120], code[135]) == (16, 1, 1, 8),
+            "Wrong flag index field, selection or count")
+    require(struct.unpack_from("<6B", code, 19) == (0x8B, 0xCA, 0xD3, 0xE8, 0xA8, 1),
+            "Wrong indexed flag shift")
+    for pos in (6, 25):
+        op, rel = struct.unpack_from("<Hi", code, pos)
+        require(op == 0x840F and pos + 6 + rel == 163, "Wrong flag index zero path")
+    for pos, opcode, target in ((121, 0x77, 157), (130, 0x75, 151)):
+        op, rel = struct.unpack_from("<Bb", code, pos)
+        require(op == opcode and pos + 2 + rel == target, "Wrong flag index class branch")
+    masks = ((40, 46), (56, 65), (75, 84), (94, 102), (126,), (136,))
+    values = (0x55555555, 0x33333333, 0x0F0F0F0F, 0x00FF00FF, 0xFFFFFFE0, 0xFE01798A)
+    for positions, mask in zip(masks, values):
+        require(all(struct.unpack_from("<I", code, p)[0] == mask for p in positions), "Wrong indexed flag mask")
+    require([struct.unpack_from("<I", code, p)[0] for p in (141, 152, 158)] == [0, 1, 2],
+            "Wrong indexed flag result")
+    require(all(code[p] == 0xC3 for p in (150, 156, 162, 165)), "Missing indexed flag return")
+    check_leaf_edges({0: (12, 163), 12: (31, 163), 31: (123, 157), 123: (132, 151),
+                      132: (), 151: (), 157: (), 163: ()})
+    require(sha(code) == "6f10ab0ec60457305027137a499361a234f4f68de2dfd9595929e024d9c4505a",
+            "Changed indexed flag instruction")
+
+
+def flag_index_callers(image):
+    # The complete direct-call inventory and hashes of its enclosing unwind fragments
+    # are checked by flag_entries. Eighteen calls take an immediate selector in EDX.
+    flag_entries(image)
+    immediate = (
+        (0x864669, 0x864661, 16), (0xB45A1F, 0xB45A17, 13), (0xBA3B67, 0xBA3B5F, 16),
+        (0xBA72B4, 0xBA72A3, 16), (0xBA828F, 0xBA8287, 16), (0xCC078B, 0xCC0783, 16),
+        (0xCC9446, 0xCC9436, 16), (0xCC9465, 0xCC9455, 13), (0xCC9947, 0xCC993F, 16),
+        (0xCC996A, 0xCC9962, 13), (0xCC9A0F, 0xCC9A07, 13), (0xCCC81D, 0xCCC815, 16),
+        (0xCCE1F9, 0xCCE1F4, 16), (0xCCE338, 0xCCE307, 16), (0xCCE351, 0xCCE307, 16),
+        (0xCCF9F3, 0xCCF9EE, 15), (0xCFA48D, 0xCFA485, 16), (0xCFE358, 0xCFE350, 16),
+    )
+    for site, assignment, bit in immediate:
+        require_call(image, site, 0xCCF6B0)
+        require(read_instruction(image, assignment, "BI") == (0xBA, bit), "Wrong flag selector")
+    # The final call gets EDX from R14D. The sole reaching definition also supplies
+    # the upper bound of a 14-entry switch in this complete owner.
+    require_call(image, 0xD02AC9, 0xCCF6B0)
+    require(read_instruction(image, 0xD00603, "BBI") == (0x41, 0xBE, 13) and
+            read_instruction(image, 0xD02AC3, "6B") == (0x41, 0x8B, 0xD6, 0x48, 0x8B, 0xC8),
+            "Wrong saved flag selector")
+    start = image.base + 0xCFE700
+    require(image.unwind.get(start) == 20225 and sha(image.span(image.offset(start, 20225, executable=True),
+            20225)) == "9fb2533112783f18845a0a6d37b9e4f57a5d7ddd118aaf419fab641d4ed6a6f7",
+            "Wrong flag index host or switch tables")
+
+
+def flag_index_bodies(image, original):
+    if original:
+        a = image.base + 0xCCF6B0
+    else:
+        check_linked_predicates(image)
+        a = image.base + 0x1000
+        text = [s for s in image.sections if s["exec"]]
+        require(len(text) == 1 and text[0]["file_size"] == 166 and text[0]["va"] == a and
+                image.exports == {"classifyFlag": a}, "Wrong linked flag index extent or export")
+    code = read_activation_slot(image, a, 166, original=original, flow=flag_index_flow)
+    return {"classifyFlag": dict(va=hex(a), rva=hex(a - image.base), fileOffset=image.offset(a, 166), size=166,
+                                 boundary=FLAG_INDEX_POLICY, entryAnchor="pe-flag-index-callers" if original else "pe-export",
+                                 sha256=sha(code), hex=code.hex())}
+
+
+def flag_index_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam identity")
+    check_activation_image(image)
+    flag_witnesses(image)
+    flag_bodies(image, True)
+    flag_index_callers(image)
+    return flag_index_bodies(image, True)
+
+
+def compare_flag_index(originals, output, obj):
+    linked = flag_index_bodies(output, False)
+    parts = read_predicate_object(obj, FLAG_INDEX)
+    key = "classifyFlag"
+    require(parts[key].hex() == linked[key]["hex"], "Object and linked flag index disagree")
+    return [comparison_result(key, originals[key], linked[key])]
 
 
 GROUP_POLICY = "record-group-checks-x64-v1"
@@ -6214,6 +6315,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         MASK_POLICY: (mask_originals, compare_masks),
         PROPERTY_POLICY: (property_originals, compare_properties),
         FLAG_POLICY: (flag_originals, compare_flags),
+        FLAG_INDEX_POLICY: (flag_index_originals, compare_flag_index),
         GROUP_POLICY: (group_originals, compare_groups),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),

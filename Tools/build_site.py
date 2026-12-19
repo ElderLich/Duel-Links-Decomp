@@ -135,6 +135,7 @@ MATCH_FAMILIES = {
     "record-group-checks-x64-v1": "Record group check",
     "mask-queries-x64-v1": "Mask queries",
     "record-flag-checks-x64-v1": "Record flag checks",
+    "record-flag-index-x64-v1": "Indexed flag check",
     "record-property-bits-x64-v1": "Record property bit",
     "tuner-count-x64-v1": "Tuner material count",
     "tuner-mode-x64-v1": "Tuner material mode",

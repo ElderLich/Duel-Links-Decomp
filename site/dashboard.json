@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261219T124911Z-cfd221c6a707407cb7195c0d0d2e45ae",
-    "completed_at": "2026-12-19T12:50:40.740516Z",
+    "id": "20261219T125757Z-82ff3c131d2a436990ab53e35cadfe4a",
+    "completed_at": "2026-12-19T12:59:18.676249Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "09eac051bf18cfda5b4c7835236c0bad7445de65421896948898a81a27700e09"
+    "snapshot_sha256": "433f6ba6917dcecbe96453ab58ea6cd217c9cc33d62408f0cf2328f619aeb008"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 79,
-    "enrolled_body_bytes": 3785,
-    "integrated_units": 79,
-    "integrated_body_bytes": 3785,
+    "enrolled_units": 80,
+    "enrolled_body_bytes": 3951,
+    "integrated_units": 80,
+    "integrated_body_bytes": 3951,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 79,
-      "enrolled_body_bytes": 3785,
-      "integrated_units": 79,
-      "integrated_body_bytes": 3785,
+      "enrolled_units": 80,
+      "enrolled_body_bytes": 3951,
+      "integrated_units": 80,
+      "integrated_body_bytes": 3951,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -143,6 +143,18 @@
       "source": "Source/steam_27397970/classify_card.cpp",
       "original_rva": "0x22ff20",
       "body_bytes": 415,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-19",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:classifyFlag",
+      "name": "classifyFlag",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/record_flag_index.cpp",
+      "original_rva": "0xccf6b0",
+      "body_bytes": 166,
       "status": "integrated",
       "first_accepted_date": "2026-12-19",
       "contributor": null,
@@ -1025,10 +1037,10 @@
     },
     {
       "date": "2026-12-19",
-      "accepted_units": 16,
-      "accepted_body_bytes": 1989,
-      "cumulative_units": 79,
-      "cumulative_body_bytes": 3785
+      "accepted_units": 17,
+      "accepted_body_bytes": 2155,
+      "cumulative_units": 80,
+      "cumulative_body_bytes": 3951
     }
   ],
   "size_map": [
@@ -1094,6 +1106,14 @@
       "target": "steam-27397970",
       "source": "Source/steam_27397970/classify_card.cpp",
       "body_bytes": 415,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:classifyFlag",
+      "name": "classifyFlag",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/record_flag_index.cpp",
+      "body_bytes": 166,
       "status": "integrated"
     },
     {
@@ -1675,8 +1695,8 @@
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 19,
-      "body_bytes": 2295
+      "units": 20,
+      "body_bytes": 2461
     }
   ],
   "models": [
@@ -1695,8 +1715,8 @@
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 19,
-      "body_bytes": 2295
+      "units": 20,
+      "body_bytes": 2461
     }
   ],
   "milestones": [
@@ -1704,8 +1724,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-19",
       "label": "All current Steam matches verified",
-      "units": 79,
-      "body_bytes": 3785
+      "units": 80,
+      "body_bytes": 3951
     }
   ],
   "limitations": [
