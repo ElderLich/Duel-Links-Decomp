@@ -137,15 +137,16 @@ inline bool opposingDirectAttack(const Effect& effect) noexcept
 // The original checks validate the head, then trust the remaining links.
 inline const PlayerLink* findPlayerLink(const GatePlayer& player, int cardID) noexcept
 {
-    auto index = player.firstLink;
-    if (index >= 256)
+    const int first = player.firstLink;
+    if (first >= 256)
         return nullptr;
+    unsigned index = first;
     while (index)
     {
-        const auto& link = gateDuel->links[index];
-        if ((link.type & 15) < 6 && link.cardID == cardID)
-            return &link;
-        index = link.next;
+        const auto* link = &gateDuel->links[index];
+        index = link->next;
+        if ((link->type & 15) < 6 && link->cardID == cardID)
+            return link;
     }
     return nullptr;
 }

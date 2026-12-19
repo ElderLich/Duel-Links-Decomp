@@ -16,30 +16,30 @@ Steam and object sizes are in bytes. COFF and fixture columns give the first dif
 | [fieldChoiceCode](field_choice_code.cpp) | 0x6CAF40 | 75 | 75 | 12 | 12 | Look up a field test and return 2 only when its scan succeeds. |
 | [hasRequiredDeckCards](has_required_deck_cards.cpp) | 0x734150 | 91 | 91 | 19 | 19 | Require a nonzero threshold, enough cards on the chosen side and permission. |
 | [searchGraveyardByRule](search_graveyard_by_rule.cpp) | 0x7520E0 | 93 | 65 | 0 | 0 | Run the Graveyard scan with the supplied parameter and a fixed predicate. |
-| [hasEligibleHandCards](has_eligible_hand_cards.cpp) | 0x6BA750 | 142 | 141 | 10 | 11 | Check the bypass, the conditional waiver and the eligible hand count. |
+| [hasEligibleHandCards](has_eligible_hand_cards.cpp) | 0x6BA750 | 142 | 142 | 10 | 11 | Check the bypass, the conditional waiver and the eligible hand count. |
 | [resolveForRecordedPlayer](resolve_for_recorded_player.cpp) | 0x42AD10 | 9 | 9 | 5 | 5 | Pass the recorded player directly to the resolver. |
 | [chooseWithMode348](choose_with_mode348.cpp) | 0x3B6740 | 11 | 11 | 7 | 7 | Forward both inputs with choice mode 348. |
 | [resolveWithModeOne](resolve_with_mode_one.cpp) | 0x433590 | 11 | 11 | 7 | 7 | Forward both inputs with resolution mode 1. |
 | [destroySelectedPosition](destroy_selected_position.cpp) | 0x3DAED0 | 16 | 16 | 5 | 5 | Request destruction, then return 0 regardless of the helper result. |
 | [paymentChoiceCode](payment_choice_code.cpp) | 0x6C2250 | 21 | 21 | 5 | 5 | Convert a successful payment check to 2. |
 | [matchesOpposingSpellZone](matches_opposing_spell_zone.cpp) | 0x45D560 | 30 | 30 | 21 | 21 | Pass the opposing Spell, Trap or Field Zone filter to the shared test. |
-| [admitsWithException](admits_with_exception.cpp) | 0xDB55A0 | 72 | 67 | 17 | 17 | Short-circuit the card condition when the exception applies. |
+| [admitsWithException](admits_with_exception.cpp) | 0xDB55A0 | 72 | 72 | 17 | 17 | Short-circuit the card condition when the exception applies. |
 | [checkFixedHandSelection](check_fixed_hand_selection.cpp) | 0x7448D0 | 98 | 70 | 3 | 3 | Keep a signed parameter of −1 intact in mode 2. |
-| [hasAvailableSelection](has_available_selection.cpp) | 0x6BEEA0 | 108 | 106 | 27 | 27 | Save the side inputs early and read the card ID after choosing a variant. |
+| [hasAvailableSelection](has_available_selection.cpp) | 0x6BEEA0 | 108 | 108 | 27 | 27 | Save the side inputs early and read the card ID after choosing a variant. |
 | [checkSecondAdmissionRow](check_second_admission_row.cpp) | 0x6CD0E0 | 121 | 122 | 30 | 30 | Find row 1, stop at either failed check and forward the third result. |
 | [checkStoredHandSelection](check_stored_hand_selection.cpp) | 0x744F30 | 142 | 107 | 3 | 3 | Replace −1 with the active choice or zero in mode 0. |
 | [hasSpellTrapSpace](has_spell_trap_space.cpp) | 0x738470 | 167 | 139 | 9 | 9 | Require one available slot, or two for five specific card IDs. |
 | [runDefaultChoice](run_default_choice.cpp) | 0x3B66C0 | 8 | 8 | 4 | 4 | Call the choice helper in mode 0. |
 | [runDefaultPayment](run_default_payment.cpp) | 0x4F9990 | 8 | 8 | 4 | 4 | Call the payment helper in mode 0. |
 | [checkPhaseForSide](check_phase_for_side.cpp) | 0x7F3020 | 18 | 18 | 3 | 3 | Combine the full side values with XOR before checking the phase. |
-| [excludeMatchingLevel](exclude_matching_level.cpp) | 0x742D80 | 28 | 28 | 5 | 5 | Reject a candidate whose Level equals the supplied key. |
+| [excludeMatchingLevel](exclude_matching_level.cpp) | 0x742D80 | 28 | 28 | 5 | 6 | Reject a candidate whose Level equals the supplied key. |
 | [opposingMonsterZone](opposing_monster_zone.cpp) | 0x455900 | 30 | 30 | 21 | 21 | Apply the opposing Monster Zone filter. |
 | [ownMonsterZone](own_monster_zone.cpp) | 0x470C60 | 30 | 30 | 21 | 21 | Apply the own Monster Zone filter. |
-| [opposingField](opposing_field.cpp) | 0x470CF0 | 30 | 30 | 21 | 21 | Apply the opposing field filter. |
+| [opposingField](opposing_field.cpp) | 0x470CF0 | 30 | 30 | 21 | 22 | Apply the opposing field filter. |
 | [requestHandPayment](request_hand_payment.cpp) | 0x4F4C80 | 55 | 55 | 10 | 10 | Request a discard only for a positive count after the bypass check. |
-| [excludeSourceInstance](exclude_source_instance.cpp) | 0x741EB0 | 56 | 58 | 3 | 3 | Decode the candidate instance and compare it with the active source. |
-| [requireBothFields](require_both_fields.cpp) | 0x7015B0 | 62 | 60 | 21 | 21 | Check the opposite field first and return 2 only if both tests pass. |
-| [checkSourceFlags](check_source_flags.cpp) | 0x6CBC10 | 90 | 78 | 7 | 7 | Check card identity and two field position bits. |
+| [excludeSourceInstance](exclude_source_instance.cpp) | 0x741EB0 | 56 | 56 | 3 | 3 | Decode the candidate instance and compare it with the active source. |
+| [requireBothFields](require_both_fields.cpp) | 0x7015B0 | 62 | 62 | 21 | 21 | Check the opposite field first and return 2 only if both tests pass. |
+| [checkSourceFlags](check_source_flags.cpp) | 0x6CBC10 | 90 | 90 | 7 | 7 | Check card identity and two field position bits. |
 | [searchGraveyard](search_graveyard.cpp) | 0x7447F0 | 103 | 80 | 3 | 3 | Substitute the supplied value for −1 and scan the Graveyard. |
 | [searchDeck](search_deck.cpp) | 0x744940 | 103 | 80 | 3 | 3 | Substitute the supplied value for −1 and scan the Deck. |
 

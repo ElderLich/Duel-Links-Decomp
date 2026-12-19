@@ -6,7 +6,7 @@
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
 | [applyHandRule3731](apply_hand_rule3731.cpp) | 0x748390 | 101 | 73 | 3 | 3 | other | Check a hand slot with the signed row parameter. |
 | [applyGraveyardRule3753](apply_graveyard_rule3753.cpp) | 0x748400 | 103 | 80 | 3 | 3 | other | Scan the Graveyard with the row predicate and an unsigned fallback only for parameter -1. |
-| [applyDeckRule4852](apply_deck_rule4852.cpp) | 0x74AB50 | 70 | 80 | 4 | 4 | other | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
+| [applyDeckRule4852](apply_deck_rule4852.cpp) | 0x74AB50 | 70 | 70 | 61 | 61 | references | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
 | [applyGraveyardRule4923](apply_graveyard_rule4923.cpp) | 0x74AC90 | 103 | 80 | 3 | 3 | other | Scan the Graveyard with the row predicate and an unsigned fallback only for parameter -1. |
 | [applyGraveyardRule4965](apply_graveyard_rule4965.cpp) | 0x74AFF0 | 103 | 80 | 3 | 3 | other | Scan the Graveyard with the row predicate and an unsigned fallback only for parameter -1. |
 | [applyDeckRule5131](apply_deck_rule5131.cpp) | 0x74B720 | 67 | 67 | 58 | 58 | references | Scan the Deck with the incremented limit in mask bits starting at bit 17. |
@@ -21,7 +21,7 @@
 | [applyDeckRule6951](apply_deck_rule6951.cpp) | 0x755C70 | 82 | 82 | 73 | 73 | references | Scan the Deck with a limit capped at twelve after halving the input. |
 | [applyDeckRule7107](apply_deck_rule7107.cpp) | 0x756630 | 104 | 81 | 3 | 3 | other | Scan the Deck with the card ID when the row parameter is nonpositive. |
 | [applyDeckRule7282](apply_deck_rule7282.cpp) | 0x756E90 | 111 | 79 | 0 | 0 | other | Scan the Deck with a separate mode for 13491. |
-| [applyDeckRule7506](apply_deck_rule7506.cpp) | 0x7581A0 | 71 | 80 | 4 | 4 | other | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
+| [applyDeckRule7506](apply_deck_rule7506.cpp) | 0x7581A0 | 71 | 71 | 28 | 28 | references | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
 | [applyGraveyardRule7555](apply_graveyard_rule7555.cpp) | 0x7585E0 | 76 | 76 | 7 | 7 | references | Scan the Graveyard with an active effect and no key. |
 | [applyGraveyardRule7649](apply_graveyard_rule7649.cpp) | 0x758D90 | 113 | 82 | 3 | 3 | other | Scan the Graveyard with the current player as the key. |
 | [applyDeckRule8055](apply_deck_rule8055.cpp) | 0x759A00 | 100 | 74 | 3 | 3 | other | Scan the Deck with a zero-extended word key. |
@@ -171,7 +171,7 @@
 | [applyGraveyardRule18375](apply_graveyard_rule18375.cpp) | 0x7B6010 | 113 | 85 | 3 | 3 | other | Scan the Graveyard with a zero-extended word key. |
 | [applyGraveyardRule18375Alternate](apply_graveyard_rule18375_alternate.cpp) | 0x7B6090 | 113 | 85 | 3 | 3 | other | Scan the Graveyard with a zero-extended word key. |
 | [applyDeckRule18431](apply_deck_rule18431.cpp) | 0x7B6D80 | 76 | 76 | 7 | 7 | references | Scan the Deck with an active effect and no key. |
-| [applyDeckRule18494](apply_deck_rule18494.cpp) | 0x7B75F0 | 71 | 80 | 4 | 4 | other | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
+| [applyDeckRule18494](apply_deck_rule18494.cpp) | 0x7B75F0 | 71 | 71 | 28 | 28 | references | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
 | [applyGraveyardRule18511](apply_graveyard_rule18511.cpp) | 0x7B81E0 | 110 | 82 | 0 | 0 | other | Scan the Graveyard with the full input key. |
 | [applyGraveyardRule18532](apply_graveyard_rule18532.cpp) | 0x7B8B20 | 110 | 82 | 0 | 0 | other | Scan the Graveyard with the full input key. |
 | [applyGraveyardRule18619](apply_graveyard_rule18619.cpp) | 0x7B9180 | 76 | 76 | 7 | 7 | references | Scan the Graveyard with an active effect and no key. |

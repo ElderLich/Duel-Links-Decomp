@@ -8,10 +8,10 @@ extern "C" int checkSourceFlags(const Effect* effect, const EffectInput*) noexce
     if (duelState->instances[index].cardID != effect->cardID)
         return 0;
 
-    const auto& player = duelState->players[effect->player & 1];
-    const auto& position = player.positions[effect->position];
-    if ((position.flags & 0x40000000) == 0)
+    const unsigned player = effect->player & 1;
+    const unsigned slot = effect->position;
+    if (!(duelState->players[player].positions[slot].flags & 0x40000000))
         return 0;
-    return position.status & 1;
+    return duelState->players[player].positions[slot].status & 1;
 }
 }

@@ -8,7 +8,9 @@ extern "C" int matchesBattlePairInPhaseThree(const Effect* effect, int player, i
         return 0;
     if (player == battlePair->firstPlayer && position == battlePair->firstPosition)
         return 1;
-    return !battlePair->skipSecond && player == battlePair->secondPlayer
-        && position == battlePair->secondPosition;
+    if (!battlePair->skipSecond && player == battlePair->secondPlayer
+        && position == battlePair->secondPosition)
+        return 1;
+    return 0;
 }
 }
