@@ -235,15 +235,15 @@ extern "C" void recordFieldChoice(Effect* effect, unsigned player, int position,
         lifeState->turnPlayer = 1 - activeAtEntry;
 }
 
-extern "C" int ordinarySelectionCode(Effect* effect) noexcept
+extern "C" int ordinarySelectionCode(Effect* effect, EffectInput* value) noexcept
 {
-    observe(2, effect == &source);
+    observe(2, effect == &source && value == input);
     return reply;
 }
 
-extern "C" int checkAlternateMove(Effect* effect) noexcept
+extern "C" int checkAlternateMove(Effect* effect, EffectInput* value) noexcept
 {
-    observe(4, effect == &source);
+    observe(4, effect == &source && value == input);
     return reply;
 }
 

@@ -2,24 +2,38 @@
 
 namespace steam_priority
 {
-extern "C" int selectionCodeWithBypass(Effect* effect, EffectInput* input) noexcept
+static bool canBypassSelection(Effect* effect, EffectInput* input) noexcept
 {
-    if (!bypassPayment(effect))
-        return ordinarySelectionCode(effect);
-
     switch (effect->cardID)
     {
     case 8381:
     case 8889:
     case 12811:
     case 13536:
-        return monsterZoneCapacity(effect->player, 0) ? 2 : 0;
+        if (!monsterZoneCapacity(effect->player, 0))
+            return false;
+        return true;
     case 15309:
-        return checkAlternateMove(effect) ? 2 : 0;
+        if (!checkAlternateMove(effect, input))
+            return false;
+        return true;
     case 17032:
-        return checkPayment(effect, input) ? 2 : 0;
+        if (!checkPayment(effect, input))
+            return false;
+        return true;
     default:
-        return 2;
+        return true;
     }
+}
+
+extern "C" int selectionCodeWithBypass(Effect* effect, EffectInput* input) noexcept
+{
+    if (bypassPayment(effect))
+    {
+        if (canBypassSelection(effect, input))
+            return 2;
+        return 0;
+    }
+    return ordinarySelectionCode(effect, input);
 }
 }

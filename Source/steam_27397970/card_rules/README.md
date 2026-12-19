@@ -8,11 +8,11 @@ Run `python -B Tests/steam_callbacks/run.py` with the pinned Windows x64 toolcha
 
 Target SHA-256 `08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a`. Normal and strict MSVC builds yielded identical results. The tables give decimal byte lengths and the first differing offset from each start. The fixture starts at the function pointer and uses the compiler section length. This cannot prove the original linked boundary. Every comparison retains every byte, including displacements.
 
-For 778 entries the only differences fall in reference fields at the expected positions and point to the expected Steam targets in the original. The remaining 314 have further differences. The original targets, layout and caller contracts still need proof. None of the 1,092 reproduced both raw spans exactly.
+For 779 entries the only differences fall in reference fields at the expected positions and point to the expected Steam targets in the original. The remaining 313 have further differences. The original targets, layout and caller contracts still need proof. None of the 1,092 reproduced both raw spans exactly.
 
 | Group | Functions | Steam bytes | References only | Other differences |
 | --- | ---: | ---: | ---: | ---: |
-| [Field tests, choice stages and payment checks](priority/README.md) | 6 | 1,228 | 3 | 3 |
+| [Field tests, choice stages and payment checks](priority/README.md) | 6 | 1,228 | 4 | 2 |
 | [Selection callbacks](selectors/README.md) | 273 | 16,180 | 273 | 0 |
 | [Field predicates](fields/README.md) | 77 | 5,084 | 77 | 0 |
 | [Position and movement callbacks](moves/README.md) | 78 | 4,455 | 69 | 9 |

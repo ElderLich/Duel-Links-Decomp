@@ -89,8 +89,8 @@ int lifeRequirement(Effect*, int, int*) noexcept;
 int checkSelection(Effect*, EffectInput*) noexcept;
 unsigned fieldChoiceMask(Effect*, FieldTest) noexcept;
 void recordFieldChoice(Effect*, unsigned, int, int) noexcept;
-int ordinarySelectionCode(Effect*) noexcept;
-int checkAlternateMove(Effect*) noexcept;
+int ordinarySelectionCode(Effect*, EffectInput*) noexcept;
+int checkAlternateMove(Effect*, EffectInput*) noexcept;
 int selectionReachesCount(Effect*, unsigned, unsigned short, unsigned, int) noexcept;
 
 int matchesFirstFieldRow(const Effect*, int, int) noexcept;
