@@ -421,6 +421,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the three reviewed Steam property readers")
         return PROPERTY_POLICY
+    if FLAG_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != flag_manifest()
+                or recipe.get("inputs") != FLAG_INPUTS
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the four reviewed Steam flag classifiers")
+        return FLAG_POLICY
     if GROUP_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != group_manifest()
                 or recipe.get("inputs") != GROUP_INPUTS
@@ -2382,6 +2388,159 @@ def compare_properties(originals, output, obj):
     for name in PROPERTY_BITS:
         require(parts[name].hex() == linked[name]["hex"], "Object and linked properties disagree")
     return [comparison_result(name, originals[name], linked[name]) for name in PROPERTY_BITS]
+
+
+# Four fixed Steam record classifiers. The intervening variable-index reader is a witness only.
+FLAG_POLICY = "record-flag-checks-x64-v1"
+FLAG_INPUTS = ["Source/steam_27397970/record_flags.cpp", "include/duel_property_record.h"]
+FLAG_READERS = {"classifySpecialFlag": (0xCCF620, 140), "classifyFlag16": (0xCCF760, 149),
+                "classifyFlag13": (0xCCF800, 149), "classifyFlag15": (0xCCF8A0, 149)}
+FLAG_DIGESTS = {
+    "classifySpecialFlag": "ee66d5d587a52af17ef7dfcb0acd0c90fe9bd50b5d55b44ac046d34cdc33dcf0",
+    "classifyFlag16": "41845596856f67db27f7798ad5c48e54df37b22be76a0e4b41ecfaf486050cc8",
+    "classifyFlag13": "87a7ac007cf974dfee10ee5d3e6a6826b64fc0ce66c908718842db342e73b811",
+    "classifyFlag15": "827005255fa2142bd159b8db6f8810d6928fec77e69b6278b4f2a50c5171ed70",
+}
+
+
+def flag_manifest():
+    return [{"name": name, "original": {"rva": hex(rva), "size": size, "boundary": FLAG_POLICY},
+             "rebuilt": {"export": name, "boundary": FLAG_POLICY}}
+            for name, (rva, size) in FLAG_READERS.items()]
+
+
+def flag_flow(code, name):
+    """Check all terminal paths, including the low-five exception shared with the general classifier."""
+    require(name in FLAG_READERS and len(code) == FLAG_READERS[name][1], "Wrong flag body length")
+    special = name == "classifySpecialFlag"
+    offset, null = (3, 137) if special else (6, 146)
+    op, rel = struct.unpack_from("<Hi", code, offset)
+    require(op == 0x840F and offset + 6 + rel == null, "Wrong flag null path")
+    if special:
+        require((code[11], code[18], code[22], code[35]) == (16, 12, 1, 8), "Wrong flag field or selection")
+        masks = ((46, 54), (64, 73), (83, 92), (102, 110), (27,), (36,))
+        short = ((23, 0x75, 42), (31, 0x75, 137), (40, 0x74, 137))
+        returns = (136, 139)
+        edges = {0: (9, 137), 9: (25, 42), 25: (33, 137), 33: (42, 137), 42: (), 137: ()}
+    else:
+        selected = {"classifyFlag16": 16, "classifyFlag13": 13, "classifyFlag15": 15}[name]
+        require((code[15], code[20], code[112], code[127]) == (16, selected, 1, 8), "Wrong flag or group input")
+        require(struct.unpack_from("<I", code, 135)[0] == 1 and struct.unpack_from("<I", code, 141)[0] == 2,
+                "Wrong flag class")
+        masks = ((32, 38), (48, 57), (67, 76), (86, 94), (118,), (128,))
+        short = ((21, 0x73, 146), (113, 0x77, 140), (122, 0x75, 134), (132, 0x75, 140))
+        returns = (139, 145, 148)
+        edges = {0: (12, 146), 12: (23, 146), 23: (115, 140), 115: (124, 134), 124: (134, 140),
+                 134: (), 140: (), 146: ()}
+    for pos, opcode, target in short:
+        op, rel = struct.unpack_from("<Bb", code, pos)
+        require(op == opcode and pos + 2 + rel == target, "Wrong flag branch")
+    values = (0x55555555, 0x33333333, 0x0F0F0F0F, 0x00FF00FF, 0xFFFFFFE0, 0xFE01798A)
+    for positions, mask in zip(masks, values):
+        require(all(struct.unpack_from("<I", code, p)[0] == mask for p in positions), "Wrong flag reduction or mask")
+    require(all(code[p] == 0xC3 for p in returns), "Missing flag return")
+    check_leaf_edges(edges)
+    require(sha(code) == FLAG_DIGESTS[name], "Changed flag instruction")
+
+
+def flag_witnesses(image):
+    """Pin the complete predecessor, variable-index sibling, record layout and following property group."""
+    property_record_proof(image)
+    property_bodies(image, True)
+    for rva, size, lengths, digest in (
+        (0xCCF440, 475, (140, 308, 27), "47a78a96f26ca052e15468c6fb326015f994ea92ab72f45d3d23af821d796c77"),
+        (0xCCF6B0, 166, (), "6f10ab0ec60457305027137a499361a234f4f68de2dfd9595929e024d9c4505a"),
+    ):
+        a = image.base + rva
+        body = image.span(image.offset(a, size, executable=True), size)
+        actual = {x: n for x, n in image.unwind.items() if x < a + size and a < x + n}
+        expected = {}
+        for n in lengths:
+            expected[a] = n
+            a += n
+        require(actual == expected and sha(body) == digest, "Changed flag witness or unwind regions")
+    for start, n in ((0xCCF61B, 5), (0xCCF756, 10)):
+        require(read_instruction(image, start, str(n) + "B") == (204,) * n, "Wrong flag alignment")
+    lo, hi = image.base + 0xCCF620, image.base + 0xCCF940
+    require(not any(a < hi and lo < a + n for a, n in image.unwind.items()), "Flag unwind overlap")
+    require(not any(lo <= a < hi for a in image.exports.values()), "Competing flag entry")
+    require(len(image.relocations) == len({a for a, n in image.relocations if n == 8}) == 146608,
+            "Wrong flag reference inventory")
+    for a, n in image.relocations:
+        require(a >= hi or a + n <= lo, "Flag fixup overlap")
+        ptr, = image.unpack("Q", image.offset(a, n))
+        require(not lo <= ptr < hi, "Unexpected flag pointer")
+
+
+def flag_entries(image):
+    from bisect import bisect_right
+
+    # The four apparent short transfers lie inside three instructions in the checked predecessor.
+    far, near = tuner_transfers(image, ("flag readers", 0xCCF620, 800))
+    require(near == {(0xCCF5CF, 0xCCF637), (0xCCF5FD, 0xCCF623), (0xCCF5FF, 0xCCF649), (0xCCF610, 0xCCF653)},
+            "Wrong short transfers into flag readers")
+    wanted = {0xCCF620: 4, 0xCCF6B0: 19, 0xCCF760: 1, 0xCCF800: 2, 0xCCF8A0: 15}
+    require(len(far) == sum(wanted.values()) and all(sum(dest == a for _, dest in far) == n
+                                                    for a, n in wanted.items()), "Wrong flag entries")
+    starts = sorted(image.unwind)
+    inventory = bytearray()
+    for site, dest in sorted(far):
+        require_call(image, site, dest)
+        i = bisect_right(starts, image.base + site) - 1
+        require(i >= 0, "Missing flag caller")
+        start = starts[i]
+        n = image.unwind[start]
+        require(image.base + site + 5 <= start + n, "Flag call crosses owner boundary")
+        inventory.extend(struct.pack("<4I", site, dest, start - image.base, start + n - image.base))
+        inventory.extend(bytes.fromhex(sha(image.span(image.offset(start, n, executable=True), n))))
+        if dest == 0xCCF6B0:
+            continue
+        lead, op, reg = read_instruction(image, site - 3, "3B")
+        require(lead in (0x48, 0x49) and op == 0x8B and reg & 0xF8 == 0xC8, "Missing record pointer in RCX")
+        if site == 0xC917BA:
+            require(read_instruction(image, site + 5, "3B") == (0x83, 0xF8, 1), "Wrong class-one test")
+        else:
+            delta = 13 if site == 0xBA3661 else 5
+            require(read_instruction(image, site + delta, "2B") == (0x85, 0xC0), "Wrong flag return width")
+    require(sha(inventory) == "b1c381b75b158aa59aa305caa0b84e76eef9e2f6bf29aadd13f16bb9b4fbef77",
+            "Changed flag calls or enclosing unwind fragments")
+    for site, target in ((0xA53FFF, 0xCC9620), (0xBA7284, 0xCC92A0), (0xC9177C, 0xCC9620)):
+        require_call(image, site, target)
+
+
+def flag_bodies(image, original):
+    if not original:
+        check_linked_predicates(image)
+        require(set(image.exports) == set(FLAG_READERS), "Wrong linked flag exports")
+        text = [s for s in image.sections if s["exec"]]
+        require(len(text) == 1 and text[0]["file_size"] == 620 and text[0]["va"] == image.base + 0x1000,
+                "Wrong linked flag extent")
+    result = {}
+    for name, (rva, size) in FLAG_READERS.items():
+        a = image.base + (rva if original else 0x1000 + 160 * sorted(FLAG_READERS).index(name))
+        require(original or image.exports[name] == a, "Wrong flag export order")
+        code = read_activation_slot(image, a, size, original=original,
+                                    flow=lambda body, key=name: flag_flow(body, key))
+        result[name] = dict(va=hex(a), rva=hex(a - image.base), fileOffset=image.offset(a, size), size=size,
+                            boundary=FLAG_POLICY, entryAnchor="pe-flag-callers" if original else "pe-export",
+                            sha256=sha(code), hex=code.hex())
+    return result
+
+
+def flag_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam identity")
+    check_activation_image(image)
+    flag_witnesses(image)
+    flag_entries(image)
+    return flag_bodies(image, True)
+
+
+def compare_flags(originals, output, obj):
+    linked = flag_bodies(output, False)
+    parts = read_predicate_object(obj, FLAG_READERS)
+    for name in FLAG_READERS:
+        require(parts[name].hex() == linked[name]["hex"], "Object and linked flags disagree")
+    return [comparison_result(name, originals[name], linked[name]) for name in FLAG_READERS]
 
 
 GROUP_POLICY = "record-group-checks-x64-v1"
@@ -6054,6 +6213,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         OPTION_VALUE_POLICY: (option_value_originals, compare_option_values),
         MASK_POLICY: (mask_originals, compare_masks),
         PROPERTY_POLICY: (property_originals, compare_properties),
+        FLAG_POLICY: (flag_originals, compare_flags),
         GROUP_POLICY: (group_originals, compare_groups),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),
         OPTION_SEVENTH_POLICY: (option_seventh_originals, compare_option_seventh),
