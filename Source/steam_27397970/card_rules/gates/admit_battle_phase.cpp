@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitBattlePhase(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || gateDuel->phase == 3;
+    if (!hasAdmissionException(effect))
+        return gateDuel->phase == 3;
+    return 1;
 }
 }

@@ -2,7 +2,7 @@
 
 namespace steam_printed
 {
-extern "C" bool hasRace10(int cardID) noexcept
+extern "C" int hasRace10(int cardID) noexcept
 {
     return (printed(cardID).second & 0x7e00000u) == 0x1400000u;
 }

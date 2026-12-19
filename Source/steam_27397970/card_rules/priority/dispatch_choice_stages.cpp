@@ -2,41 +2,63 @@
 
 namespace steam_priority
 {
-extern "C" int dispatchChoiceStages(Effect* effect, EffectInput* input)
+using ChoiceRow = steam_dispatch::AdmissionPair;
+
+// Steam computes a signed byte offset for an index in the 158-row table.
+// The public layout fixes the stride at 24 and both callback field offsets.
+static const ChoiceRow& choiceAt(int index) noexcept
 {
-    const unsigned short cardID = effect->cardID;
-    int first = 0;
+    constexpr int stride = sizeof(ChoiceRow);
+    const auto* bytes = reinterpret_cast<const unsigned char*>(&choiceTable);
+    return *reinterpret_cast<const ChoiceRow*>(bytes + index * stride);
+}
+
+static const ChoiceRow* findChoice(unsigned short cardID) noexcept
+{
     int last = 157;
+    int first = 0;
     while (first < last)
     {
-        const int middle = (first + last) / 2;
-        if (choiceTable.rows[middle].cardID < cardID)
+        const int middle = (first + last) >> 1;
+        if (choiceAt(middle).cardID < cardID)
             first = middle + 1;
         else
             last = middle;
     }
 
-    const auto& row = choiceTable.rows[first];
-    if (row.cardID != cardID)
-        return 1;
+    const auto& row = choiceAt(first);
+    return row.cardID != cardID ? nullptr : &row;
+}
 
-    const int stage = choiceState->payment.stage;
-    if (stage == 0)
+extern "C" int dispatchChoiceStages(Effect* effect, EffectInput* input)
+{
+    const auto* row = findChoice(effect->cardID);
+    if (row)
     {
-        if (row.first(effect, input))
+        switch (choiceState->payment.stage)
         {
-            // The callback can change the active state and its current stage.
-            const unsigned next = static_cast<unsigned>(choiceState->payment.stage) + 1u;
-            choiceState->payment.stage = static_cast<int>(next);
-            choiceState->detail = 0;
+        case 0:
+            if (row->first(effect, input))
+            {
+                // Both callbacks can replace the active choice state.
+                auto& current = *choiceState;
+                const unsigned next = static_cast<unsigned>(current.payment.stage) + 1u;
+                current.payment.stage = static_cast<int>(next);
+                current.detail = 0;
+            }
+            break;
+        case 1:
+            if (row->second(effect, input))
+            {
+                auto& current = *choiceState;
+                current.payment.stage = 0;
+                current.detail = 0;
+                return 1;
+            }
+            break;
         }
+        return 0;
     }
-    else if (stage == 1 && row.second(effect, input))
-    {
-        choiceState->payment.stage = 0;
-        choiceState->detail = 0;
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 }

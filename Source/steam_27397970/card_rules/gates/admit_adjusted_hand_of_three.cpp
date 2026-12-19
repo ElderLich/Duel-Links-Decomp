@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitAdjustedHandOfThree(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || adjustedHand(*effect) >= 3;
+    if (!hasAdmissionException(effect))
+        return adjustedHand(*effect) >= 3;
+    return 1;
 }
 }

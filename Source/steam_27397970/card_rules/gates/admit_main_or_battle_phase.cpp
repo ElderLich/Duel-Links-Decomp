@@ -4,6 +4,12 @@ namespace steam_gates
 {
 extern "C" int admitMainOrBattlePhase(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || gateDuel->phase >= 2 && gateDuel->phase <= 4;
+    if (!hasAdmissionException(effect))
+    {
+        const unsigned phase = gateDuel->phase;
+        if (phase != 2 && phase != 4)
+            return phase == 3;
+    }
+    return 1;
 }
 }

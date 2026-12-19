@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitAfterTurnZero(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || gateDuel->turnNumber != 0;
+    if (!hasAdmissionException(effect))
+        return gateDuel->turnNumber != 0;
+    return 1;
 }
 }

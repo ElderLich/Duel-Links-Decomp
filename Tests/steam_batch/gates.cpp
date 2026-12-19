@@ -7,7 +7,7 @@ namespace
 GateDuel board;
 GateContext context;
 GateBattle battle;
-unsigned short key=0x8765;
+unsigned key=0x9abc8765u;
 Effect current;
 int calls, expectedSlot, expectedSkill, reply;
 bool bad;
@@ -21,7 +21,7 @@ int probe(int ordinal, int slot)
 GateDuel* gateDuel=&board;
 GateContext* gateContext=&context;
 GateBattle* gateBattle=&battle;
-const unsigned short* lifeMask=&key;
+const unsigned* lifeMask=&key;
 extern "C"
 {
 int checkSkill393And520(int slot) noexcept { return probe(0, slot); }
@@ -266,7 +266,7 @@ void prepare(int index,int n)
     for (int s=0;s<2;++s)
     {
         auto& pl=board.players[s];
-        pl.encodedLife=(4000+s*500)^key;
+        pl.encodedLife=(4000+s*500)^(key & 0xffffu);
         pl.handCount=n%11?(n+3*s)%9:0;
         pl.deckCount=(n+2*s)%5;
         pl.graveyardCount=(13*n+s*8)%32;

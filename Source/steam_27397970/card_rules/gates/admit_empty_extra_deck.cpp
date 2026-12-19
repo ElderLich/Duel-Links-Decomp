@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitEmptyExtraDeck(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || sourcePlayer(*effect).extraDeckCount == 0;
+    if (!hasAdmissionException(effect))
+        return sourcePlayer(*effect).extraDeckCount == 0;
+    return 1;
 }
 }

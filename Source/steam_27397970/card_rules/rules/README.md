@@ -16,21 +16,21 @@
 | [applyHandRule6281](apply_hand_rule6281.cpp) | 0x751060 | 86 | 86 | 7 | 7 | references | Check a hand slot with the effect choice in mask bits starting at bit 17. |
 | [applyHandRule6347](apply_hand_rule6347.cpp) | 0x752180 | 81 | 81 | 7 | 7 | references | Check a hand slot with an active effect and no key. |
 | [applyGraveyardRule6644](apply_graveyard_rule6644.cpp) | 0x753950 | 103 | 80 | 3 | 3 | other | Scan the Graveyard with the row predicate and an unsigned fallback only for parameter -1. |
-| [applyDeckRule8378](apply_deck_rule8378.cpp) | 0x754B80 | 71 | 72 | 5 | 5 | other | Scan the Deck with the limit in mask bits starting at bit 17. |
+| [applyDeckRule8378](apply_deck_rule8378.cpp) | 0x754B80 | 71 | 71 | 62 | 62 | references | Scan the Deck with the limit in mask bits starting at bit 17. |
 | [applyExtraDeckRule6901](apply_extra_deck_rule6901.cpp) | 0x7556C0 | 98 | 70 | 0 | 0 | other | Scan the Extra Deck with mask bits 0x700 set. |
-| [applyDeckRule6951](apply_deck_rule6951.cpp) | 0x755C70 | 82 | 78 | 5 | 5 | other | Scan the Deck with a limit capped at twelve after halving the input. |
+| [applyDeckRule6951](apply_deck_rule6951.cpp) | 0x755C70 | 82 | 82 | 73 | 73 | references | Scan the Deck with a limit capped at twelve after halving the input. |
 | [applyDeckRule7107](apply_deck_rule7107.cpp) | 0x756630 | 104 | 81 | 3 | 3 | other | Scan the Deck with the card ID when the row parameter is nonpositive. |
 | [applyDeckRule7282](apply_deck_rule7282.cpp) | 0x756E90 | 111 | 79 | 0 | 0 | other | Scan the Deck with a separate mode for 13491. |
 | [applyDeckRule7506](apply_deck_rule7506.cpp) | 0x7581A0 | 71 | 80 | 4 | 4 | other | Scan the Deck with a mode derived from a positive row parameter or the supplied fallback. |
 | [applyGraveyardRule7555](apply_graveyard_rule7555.cpp) | 0x7585E0 | 76 | 76 | 7 | 7 | references | Scan the Graveyard with an active effect and no key. |
 | [applyGraveyardRule7649](apply_graveyard_rule7649.cpp) | 0x758D90 | 113 | 82 | 3 | 3 | other | Scan the Graveyard with the current player as the key. |
 | [applyDeckRule8055](apply_deck_rule8055.cpp) | 0x759A00 | 100 | 74 | 3 | 3 | other | Scan the Deck with a zero-extended word key. |
-| [applyGraveyardRule8198](apply_graveyard_rule8198.cpp) | 0x75A8A0 | 77 | 75 | 7 | 7 | other | Scan the Graveyard with a limit capped at twelve. |
+| [applyGraveyardRule8198](apply_graveyard_rule8198.cpp) | 0x75A8A0 | 77 | 77 | 68 | 68 | references | Scan the Graveyard with a limit capped at twelve. |
 | [applyGraveyardRule8449](apply_graveyard_rule8449.cpp) | 0x75E640 | 96 | 68 | 3 | 3 | other | Scan the Graveyard with a fixed key of 0xffff. |
 | [applyGraveyardRule8527](apply_graveyard_rule8527.cpp) | 0x75E9F0 | 96 | 68 | 3 | 3 | other | Scan the Graveyard with the signed row parameter. |
 | [applyExtraDeckRule8576](apply_extra_deck_rule8576.cpp) | 0x75EAB0 | 103 | 80 | 3 | 3 | other | Scan the Extra Deck with the row predicate and an unsigned fallback only for parameter -1. |
-| [applyGraveyardRule8664](apply_graveyard_rule8664.cpp) | 0x75F9E0 | 79 | 78 | 7 | 7 | other | Scan the Graveyard with a limit capped at twelve. |
-| [applyGraveyardRule8943](apply_graveyard_rule8943.cpp) | 0x760A90 | 79 | 78 | 7 | 7 | other | Scan the Graveyard with a limit capped at twelve. |
+| [applyGraveyardRule8664](apply_graveyard_rule8664.cpp) | 0x75F9E0 | 79 | 79 | 70 | 70 | references | Scan the Graveyard with a limit capped at twelve. |
+| [applyGraveyardRule8943](apply_graveyard_rule8943.cpp) | 0x760A90 | 79 | 79 | 70 | 70 | references | Scan the Graveyard with a limit capped at twelve. |
 | [applyExtraDeckRule9066](apply_extra_deck_rule9066.cpp) | 0x7614F0 | 93 | 65 | 0 | 0 | other | Scan the Extra Deck with the full input key. |
 | [applyExtraDeckRule9068](apply_extra_deck_rule9068.cpp) | 0x761550 | 120 | 92 | 3 | 3 | other | Scan the Extra Deck with a packed input split into a key and a mask field. |
 | [applyExtraDeckRule9093](apply_extra_deck_rule9093.cpp) | 0x7615D0 | 103 | 80 | 3 | 3 | other | Scan the Extra Deck with the row predicate and an unsigned fallback only for parameter -1. |
@@ -39,7 +39,7 @@
 | [applyDeckRule9450](apply_deck_rule9450.cpp) | 0x762BD0 | 113 | 86 | 3 | 3 | other | Scan the Deck with all key bits except the one indexed by the low five bits. |
 | [applyGraveyardRule9583](apply_graveyard_rule9583.cpp) | 0x763D90 | 96 | 68 | 3 | 3 | other | Scan the Graveyard with the signed row parameter. |
 | [applyDeckRule9907](apply_deck_rule9907.cpp) | 0x7650D0 | 96 | 68 | 3 | 3 | other | Scan the Deck with the signed row parameter. |
-| [applyDeckRule10023](apply_deck_rule10023.cpp) | 0x765600 | 77 | 78 | 4 | 4 | other | Scan the Deck with a limit capped at twelve. |
+| [applyDeckRule10023](apply_deck_rule10023.cpp) | 0x765600 | 77 | 77 | 68 | 68 | references | Scan the Deck with a limit capped at twelve. |
 | [applyGraveyardRule10223](apply_graveyard_rule10223.cpp) | 0x7679E0 | 114 | 91 | 0 | 0 | other | Scan the Graveyard with all key bits except the one indexed by the low five bits. |
 | [applyGraveyardRule10234](apply_graveyard_rule10234.cpp) | 0x767B10 | 105 | 81 | 3 | 3 | other | Scan the Graveyard with the row parameter in the high half of a packed key. |
 | [applyExtraDeckRule10292](apply_extra_deck_rule10292.cpp) | 0x768610 | 93 | 65 | 0 | 0 | other | Scan the Extra Deck with the full input key. |
@@ -69,9 +69,9 @@
 | [applyExtraDeckRule11841](apply_extra_deck_rule11841.cpp) | 0x775310 | 98 | 70 | 0 | 0 | other | Scan the Extra Deck with mask bits 0x900 set. |
 | [applyExtraDeckRule11843](apply_extra_deck_rule11843.cpp) | 0x775560 | 101 | 73 | 3 | 3 | other | Scan the Extra Deck with the signed row parameter. |
 | [applyHandRule11885](apply_hand_rule11885.cpp) | 0x775C00 | 79 | 79 | 7 | 7 | references | Check a hand slot with the active effect choice. |
-| [applyExtraDeckRule11885](apply_extra_deck_rule11885.cpp) | 0x775DC0 | 89 | 85 | 7 | 7 | other | Scan the Extra Deck with two mask bits cleared when the first extra effect word is set. |
+| [applyExtraDeckRule11885](apply_extra_deck_rule11885.cpp) | 0x775DC0 | 89 | 89 | 7 | 7 | references | Scan the Extra Deck with two mask bits cleared when the first extra effect word is set. |
 | [applyHandRule11892](apply_hand_rule11892.cpp) | 0x775E20 | 83 | 83 | 7 | 7 | references | Check a hand slot with the active effect choice. |
-| [applyExtraDeckRule11892](apply_extra_deck_rule11892.cpp) | 0x775F80 | 89 | 85 | 7 | 7 | other | Scan the Extra Deck with two mask bits cleared when the first extra effect word is set. |
+| [applyExtraDeckRule11892](apply_extra_deck_rule11892.cpp) | 0x775F80 | 89 | 89 | 7 | 7 | references | Scan the Extra Deck with two mask bits cleared when the first extra effect word is set. |
 | [applyGraveyardRule11915](apply_graveyard_rule11915.cpp) | 0x776170 | 96 | 68 | 3 | 3 | other | Scan the Graveyard with the signed row parameter. |
 | [applyExtraDeckRule12059](apply_extra_deck_rule12059.cpp) | 0x777500 | 116 | 88 | 0 | 0 | other | Scan the Extra Deck with the mode chosen by the top four bits. |
 | [applyExtraDeckRule12088](apply_extra_deck_rule12088.cpp) | 0x777850 | 93 | 65 | 0 | 0 | other | Scan the Extra Deck with the full input key. |
@@ -80,7 +80,7 @@
 | [applyGraveyardRule12203](apply_graveyard_rule12203.cpp) | 0x7785F0 | 98 | 70 | 3 | 3 | other | Scan the Graveyard with the signed variant as the key. |
 | [applyGraveyardRule12223](apply_graveyard_rule12223.cpp) | 0x778AB0 | 60 | 60 | 46 | 46 | references | Scan the Graveyard with a side check against the player. |
 | [applyDeckRule12392](apply_deck_rule12392.cpp) | 0x77AA10 | 112 | 84 | 3 | 3 | other | Scan the Deck with a packed input split into a key and the mode. |
-| [applyGraveyardRule12412](apply_graveyard_rule12412.cpp) | 0x77AD00 | 70 | 67 | 4 | 4 | other | Scan the Graveyard with the limit in mask bits starting at bit 17. |
+| [applyGraveyardRule12412](apply_graveyard_rule12412.cpp) | 0x77AD00 | 70 | 70 | 61 | 61 | references | Scan the Graveyard with the limit in mask bits starting at bit 17. |
 | [applyBanishedRule12435](apply_banished_rule12435.cpp) | 0x77AF20 | 96 | 68 | 3 | 3 | other | Scan banished cards with a zero-extended word key. |
 | [applyBanishedRule12435Alternate](apply_banished_rule12435_alternate.cpp) | 0x77AF80 | 96 | 68 | 3 | 3 | other | Scan banished cards with a zero-extended word key. |
 | [applyGraveyardRule12440](apply_graveyard_rule12440.cpp) | 0x77AFE0 | 65 | 65 | 56 | 56 | references | Scan the Graveyard with the limit in mask bits starting at bit 17. |
@@ -88,9 +88,9 @@
 | [applyBanishedRule12590](apply_banished_rule12590.cpp) | 0x77BA50 | 96 | 68 | 3 | 3 | other | Scan banished cards with the signed row parameter. |
 | [applyHandRule12622](apply_hand_rule12622.cpp) | 0x77BEE0 | 102 | 74 | 3 | 3 | other | Check a hand slot with the original mask as key and two extra mask bits. |
 | [applyDeckRule12622](apply_deck_rule12622.cpp) | 0x77C140 | 97 | 69 | 3 | 3 | other | Scan the Deck with the original mask as key and two extra mask bits. |
-| [applyGraveyardRule12657](apply_graveyard_rule12657.cpp) | 0x77C1B0 | 72 | 70 | 5 | 5 | other | Scan the Graveyard with the limit in mask bits starting at bit 17. |
+| [applyGraveyardRule12657](apply_graveyard_rule12657.cpp) | 0x77C1B0 | 72 | 72 | 63 | 63 | references | Scan the Graveyard with the limit in mask bits starting at bit 17. |
 | [applyDeckRule12661](apply_deck_rule12661.cpp) | 0x77C200 | 113 | 86 | 3 | 3 | other | Scan the Deck with all key bits except the one indexed by the low five bits. |
-| [applyDeckRule12684](apply_deck_rule12684.cpp) | 0x77C280 | 77 | 78 | 4 | 4 | other | Scan the Deck with a limit capped at twelve. |
+| [applyDeckRule12684](apply_deck_rule12684.cpp) | 0x77C280 | 77 | 77 | 68 | 68 | references | Scan the Deck with a limit capped at twelve. |
 | [applyExtraDeckRule12715](apply_extra_deck_rule12715.cpp) | 0x77C5A0 | 93 | 65 | 0 | 0 | other | Scan the Extra Deck with the full input key. |
 | [applyHandRule12757](apply_hand_rule12757.cpp) | 0x77CC90 | 101 | 73 | 3 | 3 | other | Check a hand slot with the signed row parameter. |
 | [applyGraveyardRule12804](apply_graveyard_rule12804.cpp) | 0x77D3B0 | 92 | 64 | 3 | 3 | other | Scan the Graveyard with the current player as the key. |
@@ -126,7 +126,7 @@
 | [applyGraveyardRule14775](apply_graveyard_rule14775.cpp) | 0x793200 | 102 | 73 | 3 | 3 | other | Scan the Graveyard with a two-word key ending in zero. |
 | [applyGraveyardRule14992](apply_graveyard_rule14992.cpp) | 0x795740 | 93 | 65 | 3 | 3 | other | Scan the Graveyard with the signed variant as the key. |
 | [applyDeckRule15023](apply_deck_rule15023.cpp) | 0x7964F0 | 96 | 68 | 3 | 3 | other | Scan the Deck with a zero-extended byte key. |
-| [applyHandRule15023](apply_hand_rule15023.cpp) | 0x796610 | 105 | 96 | 0 | 0 | other | Check a hand slot with the predicate disabled when the first extra effect word is set. |
+| [applyHandRule15023](apply_hand_rule15023.cpp) | 0x796610 | 105 | 105 | 9 | 9 | references | Check a hand slot with the predicate disabled when the first extra effect word is set. |
 | [applyExtraDeckRule15286](apply_extra_deck_rule15286.cpp) | 0x7988D0 | 93 | 65 | 0 | 0 | other | Scan the Extra Deck with the full input key. |
 | [applyHandRule15309](apply_hand_rule15309.cpp) | 0x798A70 | 81 | 81 | 7 | 7 | references | Check a hand slot with an active effect and no key. |
 | [applyGraveyardRule15319](apply_graveyard_rule15319.cpp) | 0x798C40 | 100 | 72 | 3 | 3 | other | Scan the Graveyard with bit ten added to the low input byte. |
@@ -154,8 +154,8 @@
 | [applyGraveyardRule16427](apply_graveyard_rule16427.cpp) | 0x7A5E30 | 72 | 72 | 7 | 7 | references | Scan the Graveyard with an active effect and no key. |
 | [applyHandRule16477](apply_hand_rule16477.cpp) | 0x7A6130 | 81 | 81 | 7 | 7 | references | Check a hand slot with an active effect and no key. |
 | [applyHandRule16477Alternate](apply_hand_rule16477_alternate.cpp) | 0x7A6210 | 120 | 93 | 3 | 3 | other | Check a hand slot with the active effect word when present. |
-| [applyBanishedRule16514](apply_banished_rule16514.cpp) | 0x7A6C70 | 86 | 84 | 4 | 4 | other | Scan banished cards with a limit capped at twelve and zero mapped to twelve. |
-| [applyHandRule16626](apply_hand_rule16626.cpp) | 0x7A83E0 | 86 | 86 | 7 | 7 | other | Check a hand slot with the active effect choice. |
+| [applyBanishedRule16514](apply_banished_rule16514.cpp) | 0x7A6C70 | 86 | 86 | 36 | 36 | references | Scan banished cards with a limit capped at twelve and zero mapped to twelve. |
+| [applyHandRule16626](apply_hand_rule16626.cpp) | 0x7A83E0 | 86 | 86 | 7 | 7 | references | Check a hand slot with the active effect choice. |
 | [applyHandRule16999](apply_hand_rule16999.cpp) | 0x7AA960 | 81 | 81 | 7 | 7 | references | Check a hand slot with an active effect and no key. |
 | [applyExtraDeckRule17105](apply_extra_deck_rule17105.cpp) | 0x7AC4F0 | 98 | 70 | 0 | 0 | other | Scan the Extra Deck with mask bits 0x900 set. |
 | [applyGraveyardRule17134](apply_graveyard_rule17134.cpp) | 0x7AC9A0 | 96 | 68 | 3 | 3 | other | Scan the Graveyard with a fixed key of 5. |
@@ -182,10 +182,10 @@
 | [applyHandRule18813](apply_hand_rule18813.cpp) | 0x7BAA20 | 120 | 93 | 3 | 3 | other | Check a hand slot with the active effect word when present. |
 | [applyGraveyardRule18954](apply_graveyard_rule18954.cpp) | 0x7BD050 | 76 | 76 | 7 | 7 | references | Scan the Graveyard with an active effect and no key. |
 | [applyHandRule19157](apply_hand_rule19157.cpp) | 0x7BE890 | 81 | 81 | 7 | 7 | references | Check a hand slot with an active effect and no key. |
-| [applyHandRule19192](apply_hand_rule19192.cpp) | 0x7BEDB0 | 105 | 96 | 0 | 0 | other | Check a hand slot with the predicate disabled when the first extra effect word is set. |
+| [applyHandRule19192](apply_hand_rule19192.cpp) | 0x7BEDB0 | 105 | 105 | 9 | 9 | references | Check a hand slot with the predicate disabled when the first extra effect word is set. |
 | [applyHandRule19220](apply_hand_rule19220.cpp) | 0x7C04F0 | 133 | 98 | 3 | 3 | other | Check a hand slot with an inverted effect word restricted to mask 0x34. |
-| [applyDeckRule19362](apply_deck_rule19362.cpp) | 0x7C0A80 | 81 | 81 | 8 | 8 | other | Scan the Deck with a limit capped at twelve. |
-| [applyGraveyardRule19627](apply_graveyard_rule19627.cpp) | 0x7C2FE0 | 77 | 78 | 4 | 4 | other | Scan the Graveyard with a limit capped at twelve. |
+| [applyDeckRule19362](apply_deck_rule19362.cpp) | 0x7C0A80 | 81 | 81 | 37 | 37 | references | Scan the Deck with a limit capped at twelve. |
+| [applyGraveyardRule19627](apply_graveyard_rule19627.cpp) | 0x7C2FE0 | 77 | 77 | 68 | 68 | references | Scan the Graveyard with a limit capped at twelve. |
 | [applyBanishedRule19921](apply_banished_rule19921.cpp) | 0x7C6580 | 96 | 68 | 3 | 3 | other | Scan banished cards with a zero-extended word key. |
 | [applyDeckRule20289](apply_deck_rule20289.cpp) | 0x7C8F80 | 72 | 72 | 7 | 7 | references | Scan the Deck with an active effect and no key. |
 | [applyBanishedRule20290](apply_banished_rule20290.cpp) | 0x7C9040 | 96 | 68 | 3 | 3 | other | Scan banished cards with a zero-extended word key. |

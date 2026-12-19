@@ -4,6 +4,8 @@ namespace steam_state
 {
 extern "C" int admitsFirstTurn(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || duelStatus->turnNumber == 1;
+    if (!hasAdmissionException(effect))
+        return duelStatus->turnNumber == 1;
+    return 1;
 }
 }

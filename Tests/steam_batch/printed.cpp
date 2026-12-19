@@ -51,10 +51,10 @@ static bool testID(T (*fn)(int), int id, int, int)
     return fn(id) != 0;
 }
 
-static bool testID(bool (*fn)(int, int), int id, int side, int base)
+static bool testID(int (*fn)(int, int), int id, int side, int base)
 {
     players[side & 1].slots[base + 2].cardID = static_cast<unsigned short>(id);
-    return fn(side, 2);
+    return fn(side, 2) != 0;
 }
 
 template<class Function>

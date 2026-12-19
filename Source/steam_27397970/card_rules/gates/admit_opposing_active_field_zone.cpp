@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitOpposingActiveFieldZone(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || activeFieldZone(otherPlayer(*effect));
+    if (!hasAdmissionException(effect))
+        return activeFieldZone(otherPlayer(*effect));
+    return 1;
 }
 }

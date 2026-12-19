@@ -9,6 +9,8 @@ extern "C" int matchesFaceDownMonsterForCard7933(const Effect* effect, int playe
     if (effect->cardID != 7933)
         return 1;
     const int value = positionValue(nullptr, player, position, nullptr);
-    return value != 0 && value <= 7;
+    if (!value)
+        return 0;
+    return value <= 7;
 }
 }

@@ -4,6 +4,8 @@ namespace steam_state
 {
 extern "C" int isOwnStandbyPhase(Effect* effect, EffectInput*) noexcept
 {
-    return duelStatus->turnPlayer == effect->player && duelStatus->phase == 1;
+    if (duelStatus->turnPlayer == effect->player)
+        return duelStatus->phase == 1;
+    return 0;
 }
 }

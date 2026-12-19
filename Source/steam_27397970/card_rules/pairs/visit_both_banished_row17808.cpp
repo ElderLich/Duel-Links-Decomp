@@ -4,8 +4,8 @@ namespace steam_pairs
 {
 extern "C" int visitBothBanishedRow17808(const SelectionRow* row, int player, int) noexcept
 {
-    const int banishedCardID = row->cardID;
     const int banishedVariant = row->variant;
+    const int banishedCardID = row->cardID;
     const unsigned banishedMask = row->mask;
     scanBanished(player, banishedCardID, banishedVariant,
                  filterBanishedRow19827, nullptr, banishedMask, 0x40);

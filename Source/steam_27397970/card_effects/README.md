@@ -11,8 +11,8 @@ The pinned Steam x64 DLL has SHA-256 `08a49181719b3596b819a22644338b0fcb364ad940
 Normal and strict MSVC builds yielded identical comparisons. Steam and object lengths are in bytes. COFF and fixture columns show the first differing offset in decimal. The linked span starts at the tested function pointer and uses the object section length. It cannot independently establish the original link layout, entry boundary or calling convention. All comparisons retain every reference.
 
 - [Three former proposals](../../../docs/2026-12-18-pass19.md) now have separate recipes and are included in the enrolled build. Their tests still run with their original fixture groups.
-- 142 differed only in reference fields whose positions agreed with the respective Steam targets. The engine symbols and data placement still require proof.
-- 30 have additional differences. These include compiler choices and stack protection. Preserve complete original endpoints and security checks when investigating them.
+- 150 differed only in reference fields whose positions agreed with the respective Steam targets. The engine symbols and data placement still require proof.
+- 22 have additional differences. These include compiler choices and stack protection. Preserve complete original endpoints and security checks when investigating them.
 - Use only the modeled fields of live objects. Multiple views refer to shared storage across separate fixtures. Reconcile them before any combined build. The activation prefix is 52 bytes and at least one helper copies 56. The prefix alone cannot serve as full engine storage. Callback types, secondary input layouts, indirect calls and exception contracts remain open.
 
 ## Choices, payments and resolution
@@ -64,16 +64,16 @@ Normal and strict MSVC builds yielded identical comparisons. Steam and object le
 | [acceptsZeroValue](state/accepts_zero_value.cpp) | 0x73C290 | 29 | 29 | 11 | 11 | Checks the recorded player with a fixed value of zero. |
 | [matchesPropertyMask](state/matches_property_mask.cpp) | 0x743100 | 29 | 29 | 5 | 5 | Requires a nonempty intersection between the candidate properties and supplied mask. |
 | [hasCategoryZero](state/has_category_zero.cpp) | 0xDF1F70 | 29 | 29 | 11 | 11 | Checks for at least one result in category zero for the recorded player. |
-| [isOwnStandbyPhase](state/is_own_standby_phase.cpp) | 0x704390 | 35 | 37 | 7 | 7 | Requires the recorded player to be the turn player during the Standby Phase. |
+| [isOwnStandbyPhase](state/is_own_standby_phase.cpp) | 0x704390 | 35 | 35 | 7 | 7 | Requires the recorded player to be the turn player during the Standby Phase. |
 | [lacksMatchingLevel](state/lacks_matching_level.cpp) | 0x7D8290 | 37 | 37 | 9 | 9 | Requires the field check to find no match for the candidate level. |
 | [hasMatchingMaterial](state/has_matching_material.cpp) | 0xE07BF0 | 38 | 38 | 11 | 11 | Checks materials at the recorded position with the fixed group test. |
-| [isOpposingTurnEventFour](state/is_opposing_turn_event_four.cpp) | 0x72E7E0 | 40 | 45 | 2 | 2 | Requires event four on the turn of the opposing player. |
-| [hasRoomForSpellTrap](state/has_room_for_spell_trap.cpp) | 0x704460 | 43 | 39 | 9 | 9 | Checks for an open Spell or Trap Zone for a monster source and delegates other sources. |
-| [matchesLevelMask](state/matches_level_mask.cpp) | 0x742CA0 | 45 | 47 | 14 | 14 | Rejects level zero and tests the corresponding bit in the supplied mask. |
-| [admitsFirstTurn](state/admits_first_turn.cpp) | 0xDDB410 | 45 | 46 | 5 | 5 | Accepts the admission exception or turn number one. |
+| [isOpposingTurnEventFour](state/is_opposing_turn_event_four.cpp) | 0x72E7E0 | 40 | 40 | 14 | 14 | Requires event four on the turn of the opposing player. |
+| [hasRoomForSpellTrap](state/has_room_for_spell_trap.cpp) | 0x704460 | 43 | 43 | 16 | 16 | Checks for an open Spell or Trap Zone for a monster source and delegates other sources. |
+| [matchesLevelMask](state/matches_level_mask.cpp) | 0x742CA0 | 45 | 45 | 14 | 14 | Rejects level zero and tests the corresponding bit in the supplied mask. |
+| [admitsFirstTurn](state/admits_first_turn.cpp) | 0xDDB410 | 45 | 45 | 5 | 5 | Accepts the admission exception or turn number one. |
 | [isOpposingBattleEvent](state/is_opposing_battle_event.cpp) | 0x6C1FA0 | 48 | 48 | 30 | 30 | Requires event 18 with flag 8192 clear and the opposing player recorded in battle state. |
 | [checkRelativeValue](state/check_relative_value.cpp) | 0x6C02D0 | 49 | 49 | 10 | 10 | Forwards a nonzero value to the check for the relative player and preserves its result. |
-| [admitsMainPhase](state/admits_main_phase.cpp) | 0x6CB030 | 54 | 53 | 5 | 5 | Accepts the admission exception or either Main Phase. |
+| [admitsMainPhase](state/admits_main_phase.cpp) | 0x6CB030 | 54 | 54 | 5 | 5 | Accepts the admission exception or either Main Phase. |
 | [admitsFirstFieldMatch](state/admits_first_field_match.cpp) | 0x6CAF90 | 81 | 81 | 10 | 10 | Accepts the admission exception or a match in the first field row using the recorded search mode. |
 
 ## Field and selection filters
@@ -129,7 +129,7 @@ Normal and strict MSVC builds yielded identical comparisons. Steam and object le
 | [applyRelatedEffect](dispatch/apply_related_effect.cpp) | 0x3EEE10 | 22 | 22 | 11 | 11 | Process the related effect in mode one and return zero. |
 | [countDistinctSelectedNames](dispatch/count_distinct_selected_names.cpp) | 0x6EA130 | 22 | 22 | 13 | 14 | Count distinct names using the current identities of selected cards. |
 | [hasMatchingAttachment](dispatch/has_matching_attachment.cpp) | 0x2393F0 | 23 | 23 | 5 | 5 | Require a positive count of matching attachments. |
-| [availableZonesForPlayer](dispatch/available_zones_for_player.cpp) | 0x2B76C0 | 23 | 23 | 2 | 2 | Count Monster Zones on the requested field and account for a different acting player. |
+| [availableZonesForPlayer](dispatch/available_zones_for_player.cpp) | 0x2B76C0 | 23 | 23 | 19 | 19 | Count Monster Zones on the requested field and account for a different acting player. |
 | [selectedLevelMask](dispatch/selected_level_mask.cpp) | 0x6EA3B0 | 23 | 23 | 14 | 14 | Collect selected Levels as a mask without the optional per-Level counts. |
 | [readFieldStats](dispatch/read_field_stats.cpp) | 0x27D9C0 | 25 | 25 | 16 | 16 | Populate the field statistics record with both optional modes cleared. |
 | [checkCardPermission](dispatch/check_card_permission.cpp) | 0x60B500 | 25 | 25 | 16 | 16 | Check the action with no position restriction and the same card number in both roles. |

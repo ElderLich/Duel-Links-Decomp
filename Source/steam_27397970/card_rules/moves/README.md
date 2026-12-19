@@ -27,7 +27,7 @@
 | [countFilteredMonsterZones](count_filtered_monster_zones.cpp) | 0x2B8E90 | 45 | 45 | 36 | 36 | references | Counts open Monster Zones with the fixed zone filter. |
 | [countMonsterZoneSpace](count_monster_zone_space.cpp) | 0x2B8EC0 | 41 | 41 | 32 | 32 | references | Returns the basic open Monster Zone count. |
 | [countMonsterZonesWithParameter](count_monster_zones_with_parameter.cpp) | 0x2B8EF0 | 41 | 41 | 32 | 32 | references | Counts open Monster Zones with the supplied parameter. |
-| [countMonsterZonesInMask](count_monster_zones_in_mask.cpp) | 0x2B8F20 | 64 | 60 | 7 | 7 | other | Passes the complemented mask and adds the opposing flag for different players. |
+| [countMonsterZonesInMask](count_monster_zones_in_mask.cpp) | 0x2B8F20 | 64 | 64 | 55 | 55 | references | Passes the complemented mask and adds the opposing flag for different players. |
 | [monsterZoneMaskModeOne](monster_zone_mask_mode_one.cpp) | 0x2B8F60 | 82 | 54 | 3 | 3 | other | Returns the Monster Zone mask in mode one. |
 | [unrestrictedMonsterZoneMaskModeOne](unrestricted_monster_zone_mask_mode_one.cpp) | 0x2B8FC0 | 85 | 57 | 3 | 3 | other | Reads the mode one mask with the selector set to minus one. |
 | [monsterZoneMaskByToggle](monster_zone_mask_by_toggle.cpp) | 0x2B9020 | 84 | 56 | 3 | 3 | other | Selects zero or minus one from the toggle before reading the mode one mask. |
@@ -41,7 +41,7 @@
 | [fieldOrHandMaskFor4957](field_or_hand_mask_for4957.cpp) | 0x361130 | 92 | 92 | 66 | 66 | references | Uses the two-sided count for card 4957 to choose the hand mask and returns 16 for positions up to six. |
 | [handMaskFor4957](hand_mask_for4957.cpp) | 0x3626A0 | 77 | 77 | 51 | 51 | references | Uses the two-sided count for card 4957 to choose the hand mask, returning zero elsewhere. |
 | [opponentLacksCard11179](opponent_lacks_card11179.cpp) | 0x6237B0 | 69 | 69 | 52 | 52 | references | Tests for a zero count of card 11179 on the opposite side. |
-| [countFieldCardWithValidLowWord](count_field_card_with_valid_low_word.cpp) | 0x647A20 | 63 | 66 | 7 | 7 | other | Counts only positive inputs whose low word is at least 3000. |
+| [countFieldCardWithValidLowWord](count_field_card_with_valid_low_word.cpp) | 0x647A20 | 63 | 63 | 47 | 47 | references | Counts only positive inputs whose low word is at least 3000. |
 | [relativeOpponentLacksCard11179](relative_opponent_lacks_card11179.cpp) | 0x6C43E0 | 80 | 80 | 63 | 63 | references | Checks for a zero count of card 11179 opposite the side adjusted by the effect. |
 | [variantFlaggedFieldToGraveyard](variant_flagged_field_to_graveyard.cpp) | 0x7F9F20 | 46 | 46 | 37 | 37 | references | Requests the alternate field route to the Graveyard with flag 2. |
 | [variantFieldToGraveyard](variant_field_to_graveyard.cpp) | 0x7F9F50 | 46 | 46 | 37 | 37 | references | Requests the alternate field route to the Graveyard. |

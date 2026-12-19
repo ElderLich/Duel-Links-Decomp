@@ -100,7 +100,7 @@ static_assert(__builtin_offsetof(GateBattle, position) == 8);
 extern GateDuel* gateDuel;
 extern GateContext* gateContext;
 extern GateBattle* gateBattle;
-extern const unsigned short* lifeMask;
+extern const unsigned* lifeMask;
 
 inline const GatePlayer& sourcePlayer(const Effect& effect) noexcept
 {
@@ -109,7 +109,7 @@ inline const GatePlayer& sourcePlayer(const Effect& effect) noexcept
 
 inline const GatePlayer& otherPlayer(const Effect& effect) noexcept
 {
-    return gateDuel->players[1 - (effect.player & 1)];
+    return gateDuel->players[(1 - effect.player) & 1];
 }
 
 inline bool activeSlot(const GatePosition& slot) noexcept

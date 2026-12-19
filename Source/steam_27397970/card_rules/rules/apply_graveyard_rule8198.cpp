@@ -4,9 +4,9 @@ namespace steam_rules
 {
 extern "C" void applyGraveyardRule8198(const SelectionRow* row, int player, unsigned char value) noexcept
 {
-    if (!value)
+    const unsigned limit = value > 12 ? 12 : value;
+    if (!limit)
         return;
-    const unsigned limit = value < 12 ? value : 12;
     const unsigned mask = row->mask | ((limit | 0x20u) << 17);
     scanGraveyard(player, row->cardID, row->variant, nullptr,
                   nullptr, mask, 0);

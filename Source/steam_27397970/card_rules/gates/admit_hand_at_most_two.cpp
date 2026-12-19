@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitHandAtMostTwo(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || sourcePlayer(*effect).handCount <= 2;
+    if (!hasAdmissionException(effect))
+        return sourcePlayer(*effect).handCount <= 2;
+    return 1;
 }
 }

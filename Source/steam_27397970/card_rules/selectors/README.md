@@ -61,13 +61,13 @@
 | [selectExtraDeckRow10277](select_extra_deck_row10277.cpp) | 0x768240 | 64 | 64 | 10 | 10 | references | Scan the Extra Deck. Set mask bits 0x900 before the scan. |
 | [checkHandRow10286](check_hand_row10286.cpp) | 0x7683C0 | 60 | 60 | 36 | 36 | references | Check a hand slot. Use mode 0 with a fixed predicate. |
 | [selectDeckRow10318](select_deck_row10318.cpp) | 0x7687E0 | 55 | 55 | 46 | 46 | references | Scan the Deck. Use mode 0x200 with no predicate. |
-| [selectGraveyardRow10535](select_graveyard_row10535.cpp) | 0x76A1A0 | 63 | 63 | 9 | 9 | other | Scan the Graveyard. Choose the mode by comparing both players. |
+| [selectGraveyardRow10535](select_graveyard_row10535.cpp) | 0x76A1A0 | 63 | 63 | 9 | 9 | references | Scan the Graveyard. Choose the mode by comparing both players. |
 | [selectGraveyardRow10552](select_graveyard_row10552.cpp) | 0x76A2E0 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 8 with a fixed predicate. |
 | [selectBanishedRow10602](select_banished_row10602.cpp) | 0x76B640 | 59 | 59 | 10 | 10 | references | Scan banished cards. Use mode 0x40 with a fixed predicate. |
 | [checkHandRow10683](check_hand_row10683.cpp) | 0x76BAC0 | 64 | 64 | 36 | 36 | references | Check a hand slot. Use mode 0x40 with a fixed predicate. |
 | [selectGraveyardRow10693](select_graveyard_row10693.cpp) | 0x76BB00 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 0x1000 with a fixed predicate. |
 | [checkHandRow6407](check_hand_row6407.cpp) | 0x76D060 | 60 | 60 | 36 | 36 | references | Check a hand slot. Use mode 0 with a fixed predicate. |
-| [selectExtraDeckRow10958](select_extra_deck_row10958.cpp) | 0x76D410 | 89 | 87 | 4 | 4 | other | Scan the Extra Deck. Merge both packed fields with the row mask. |
+| [selectExtraDeckRow10958](select_extra_deck_row10958.cpp) | 0x76D410 | 89 | 89 | 80 | 80 | references | Scan the Extra Deck. Merge both packed fields with the row mask. |
 | [checkHandRow11036](check_hand_row11036.cpp) | 0x76D790 | 60 | 60 | 36 | 36 | references | Check a hand slot. Use mode 0 with a fixed predicate. |
 | [selectExtraDeckRow11177](select_extra_deck_row11177.cpp) | 0x76EBD0 | 59 | 59 | 10 | 10 | references | Scan the Extra Deck. Use mode 0x1002 with a fixed predicate. |
 | [selectExtraDeckRow11188](select_extra_deck_row11188.cpp) | 0x76F6D0 | 55 | 55 | 41 | 41 | references | Scan the Extra Deck. Use mode 0 with a fixed predicate. |
@@ -97,7 +97,7 @@
 | [selectDeckRow12009](select_deck_row12009.cpp) | 0x776DB0 | 55 | 55 | 41 | 42 | references | Scan the Deck. Use mode 0 with a fixed predicate. |
 | [selectGraveyardRow12092](select_graveyard_row12092.cpp) | 0x7779A0 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 8 with a fixed predicate. |
 | [selectDeckRow12093](select_deck_row12093.cpp) | 0x7779E0 | 59 | 59 | 10 | 10 | references | Scan the Deck. Use mode 4 with a fixed predicate. |
-| [selectGraveyardRow12168](select_graveyard_row12168.cpp) | 0x777E10 | 77 | 66 | 8 | 8 | other | Scan the Graveyard. Merge the supplied value into the selection mask. |
+| [selectGraveyardRow12168](select_graveyard_row12168.cpp) | 0x777E10 | 77 | 77 | 58 | 58 | references | Scan the Graveyard. Merge the supplied value into the selection mask. |
 | [selectExtraDeckRow12174](select_extra_deck_row12174.cpp) | 0x7782A0 | 55 | 55 | 41 | 41 | references | Scan the Extra Deck. Use mode 0 with a fixed predicate. |
 | [selectGraveyardRow12179](select_graveyard_row12179.cpp) | 0x778360 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 8 with a fixed predicate. |
 | [checkHandRow12208](check_hand_row12208.cpp) | 0x778880 | 60 | 60 | 36 | 36 | references | Check a hand slot. Use mode 0 with a fixed predicate. |
@@ -122,13 +122,13 @@
 | [checkHandRow12915](check_hand_row12915.cpp) | 0x77E240 | 64 | 64 | 36 | 36 | references | Check a hand slot. Use mode 0x80 with a fixed predicate. |
 | [selectGraveyardRow12929](select_graveyard_row12929.cpp) | 0x77E2B0 | 55 | 55 | 41 | 41 | references | Scan the Graveyard. Use mode 0 with a fixed predicate. |
 | [selectGraveyardRow13003](select_graveyard_row13003.cpp) | 0x77EA50 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 0x1000 with a fixed predicate. |
-| [selectGraveyardRow13082](select_graveyard_row13082.cpp) | 0x77ECF0 | 63 | 63 | 9 | 9 | other | Scan the Graveyard. Choose the mode by comparing both players. |
+| [selectGraveyardRow13082](select_graveyard_row13082.cpp) | 0x77ECF0 | 63 | 63 | 9 | 9 | references | Scan the Graveyard. Choose the mode by comparing both players. |
 | [selectDeckRow13100](select_deck_row13100.cpp) | 0x77EE00 | 55 | 55 | 41 | 42 | references | Scan the Deck. Use mode 0 with a fixed predicate. |
 | [selectExtraDeckRow13133](select_extra_deck_row13133.cpp) | 0x77F260 | 59 | 59 | 10 | 10 | references | Scan the Extra Deck. Use mode 0x40 with a fixed predicate. |
 | [selectDeckRow13232](select_deck_row13232.cpp) | 0x77FFB0 | 55 | 55 | 46 | 46 | references | Scan the Deck. Use mode 0x208 with no predicate. |
 | [selectGraveyardRow13394](select_graveyard_row13394.cpp) | 0x781400 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 8 with a fixed predicate. |
 | [selectDeckRow13429](select_deck_row13429.cpp) | 0x781750 | 59 | 59 | 10 | 11 | references | Scan the Deck. Use mode 4 with a fixed predicate. |
-| [selectGraveyardRow13438](select_graveyard_row13438.cpp) | 0x781B10 | 71 | 71 | 10 | 10 | other | Scan the Graveyard. Choose the mode by comparing both players. |
+| [selectGraveyardRow13438](select_graveyard_row13438.cpp) | 0x781B10 | 71 | 71 | 10 | 10 | references | Scan the Graveyard. Choose the mode by comparing both players. |
 | [selectExtraDeckRow13477](select_extra_deck_row13477.cpp) | 0x784080 | 55 | 55 | 41 | 41 | references | Scan the Extra Deck. Use mode 0 with a fixed predicate. |
 | [selectDeckRow13506](select_deck_row13506.cpp) | 0x784D30 | 59 | 59 | 10 | 10 | references | Scan the Deck. Use mode 0x100 with a fixed predicate. |
 | [selectDeckRow13554](select_deck_row13554.cpp) | 0x785060 | 62 | 62 | 53 | 53 | references | Scan the Deck. Merge the supplied value into the selection mask. |
@@ -137,8 +137,8 @@
 | [selectGraveyardRow13913](select_graveyard_row13913.cpp) | 0x788860 | 56 | 56 | 47 | 47 | references | Scan the Graveyard. Retain only requested mask bits between positions one and three. |
 | [selectDeckRow13967](select_deck_row13967.cpp) | 0x7890D0 | 55 | 55 | 41 | 41 | references | Scan the Deck. Use mode 0 with a fixed predicate. |
 | [selectGraveyardRow13976](select_graveyard_row13976.cpp) | 0x789400 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 0x1000 with a fixed predicate. |
-| [selectGraveyardRow13988](select_graveyard_row13988.cpp) | 0x789470 | 68 | 68 | 7 | 7 | other | Scan the Graveyard. Use the choice as the variant and select a predicate by its zero test. |
-| [selectGraveyardRow14056](select_graveyard_row14056.cpp) | 0x789820 | 64 | 64 | 9 | 9 | other | Scan the Graveyard. Choose the mode by comparing both players. |
+| [selectGraveyardRow13988](select_graveyard_row13988.cpp) | 0x789470 | 68 | 68 | 7 | 7 | references | Scan the Graveyard. Use the choice as the variant and select a predicate by its zero test. |
+| [selectGraveyardRow14056](select_graveyard_row14056.cpp) | 0x789820 | 64 | 64 | 55 | 55 | references | Scan the Graveyard. Choose the mode by comparing both players. |
 | [checkHandRow14107](check_hand_row14107.cpp) | 0x7899F0 | 64 | 64 | 36 | 36 | references | Check a hand slot. Use mode 0x40 with a fixed predicate. |
 | [checkHandRow10948](check_hand_row10948.cpp) | 0x78ABE0 | 60 | 60 | 36 | 36 | references | Check a hand slot. Use mode 0 with a fixed predicate. |
 | [selectGraveyardRow14196](select_graveyard_row14196.cpp) | 0x78B110 | 66 | 66 | 10 | 10 | references | Scan the Graveyard. Use the fixed predicate only for a zero choice. |
@@ -193,7 +193,7 @@
 | [selectDeckRow16258](select_deck_row16258.cpp) | 0x7A31A0 | 55 | 55 | 46 | 46 | references | Scan the Deck. Use mode 1 with no predicate. |
 | [checkHandRow16301](check_hand_row16301.cpp) | 0x7A43A0 | 64 | 64 | 36 | 36 | references | Check a hand slot. Use mode 1 with a fixed predicate. |
 | [selectExtraDeckRow16377](select_extra_deck_row16377.cpp) | 0x7A4B90 | 59 | 59 | 10 | 10 | references | Scan the Extra Deck. Use mode 2 with a fixed predicate. |
-| [selectDeckRow16397](select_deck_row16397.cpp) | 0x7A55C0 | 77 | 69 | 4 | 4 | other | Scan the Deck. Use mode zero for card 17111 and four otherwise. |
+| [selectDeckRow16397](select_deck_row16397.cpp) | 0x7A55C0 | 77 | 77 | 31 | 31 | references | Scan the Deck. Use mode zero for card 17111 and four otherwise. |
 | [selectGraveyardRow16406](select_graveyard_row16406.cpp) | 0x7A5A90 | 59 | 59 | 10 | 10 | references | Scan the Graveyard. Use mode 0x1000 with a fixed predicate. |
 | [selectDeckRow16482](select_deck_row16482.cpp) | 0x7A6300 | 55 | 55 | 41 | 41 | references | Scan the Deck. Use mode 0 with a fixed predicate. |
 | [checkHandRow16489](check_hand_row16489.cpp) | 0x7A6410 | 64 | 64 | 36 | 36 | references | Check a hand slot. Use mode 0x20 with a fixed predicate. |

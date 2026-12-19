@@ -20,21 +20,43 @@ inline int rowKey(const ExtendedRow& row) noexcept { return row.key; }
 inline int rowKey(unsigned short key) noexcept { return key; }
 inline int rowKey(ValueRow row) noexcept { return row.key; }
 
+// Composite rows use a signed byte stride. The search stays within the
+// array, and the original row type and its alignment are preserved.
+template<class T, int Count>
+inline const T& tableRow(const T (&rows)[Count], int index) noexcept
+{
+    constexpr int stride = sizeof(T);
+    const auto* start = reinterpret_cast<const unsigned char*>(&rows);
+    return *reinterpret_cast<const T*>(start + index * stride);
+}
+
+inline const unsigned short& tableRow(const unsigned short* rows, int index) noexcept
+{
+    return rows[index];
+}
+
 // Keep both endpoints inclusive. A duplicate key selects its first row.
 template<class T, int Count>
-inline const T* lookup(const T (&rows)[Count], int key) noexcept
+inline int lowerBound(const T (&rows)[Count], int key) noexcept
 {
-    int low = 0;
     int high = Count - 1;
+    int low = 0;
     while (low < high)
     {
-        const int middle = (low + high) / 2;
-        if (rowKey(rows[middle]) < key)
+        const int middle = (low + high) >> 1;
+        if (rowKey(tableRow(rows, middle)) < key)
             low = middle + 1;
         else
             high = middle;
     }
-    return rowKey(rows[low]) == key ? &rows[low] : nullptr;
+    return low;
+}
+
+template<class T, int Count>
+inline const T* lookup(const T (&rows)[Count], int key) noexcept
+{
+    const int low = lowerBound(rows, key);
+    return rowKey(tableRow(rows, low)) == key ? &tableRow(rows, low) : nullptr;
 }
 
 template<int Count>

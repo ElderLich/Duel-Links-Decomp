@@ -4,6 +4,13 @@ namespace steam_gates
 {
 extern "C" int admitBothOwnHighFlagsClear(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || (sourcePlayer(*effect).flags & 0x300000) == 0;
+    if (!hasAdmissionException(effect))
+    {
+        const unsigned flags = sourcePlayer(*effect).flags;
+        if (!(flags & 0x100000))
+            return !(flags & 0x200000);
+        return 0;
+    }
+    return 1;
 }
 }

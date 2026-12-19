@@ -4,6 +4,8 @@ namespace steam_gates
 {
 extern "C" int admitEmptyFieldZone(Effect* effect, EffectInput*) noexcept
 {
-    return hasAdmissionException(effect) || !sourcePlayer(*effect).positions[12].cardID;
+    if (!hasAdmissionException(effect))
+        return !sourcePlayer(*effect).positions[12].cardID;
+    return 1;
 }
 }

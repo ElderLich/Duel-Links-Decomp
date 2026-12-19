@@ -4,6 +4,6 @@ namespace steam_tables
 {
 extern "C" int containsInKeySet10A(int key) noexcept
 {
-    return lookup(keySet10A, key) != nullptr;
+    return keySet10A[lowerBound(keySet10A, key)] == key;
 }
 }

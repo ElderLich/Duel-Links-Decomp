@@ -29,11 +29,18 @@ extern unsigned short kindClass[];
 extern unsigned short kindFlag[];
 extern "C" int sameCard(int cardID, int referenceID) noexcept;
 
+inline int printedIndex(int id) noexcept
+{
+    if (id < firstID)
+        return 0;
+    if (id >= endID)
+        return 0;
+    return internalIDs[id - firstID];
+}
+
 inline const PrintedCard& printed(int id) noexcept
 {
-    if (id < firstID || id >= endID)
-        return printedCards[0];
-    return printedCards[internalIDs[id - firstID]];
+    return printedCards[printedIndex(id)];
 }
 
 // Callers supply a valid slot relative to the selected list.
@@ -75,48 +82,48 @@ extern "C"
     int checkDeckIdentity15209(int side, int slot) noexcept;
     int checkDeckIdentity15908(int side, int slot) noexcept;
     int checkHandIdentity16808(int side, int slot) noexcept;
-    bool hasRace10(int cardID) noexcept;
-    bool hasIcon2(int cardID) noexcept;
-    bool hasRace15(int cardID) noexcept;
-    bool hasRace18(int cardID) noexcept;
-    bool hasRace6(int cardID) noexcept;
-    bool hasRace2(int cardID) noexcept;
-    bool hasRace4(int cardID) noexcept;
-    bool hasRace1(int cardID) noexcept;
-    bool hasRace23(int cardID) noexcept;
-    bool hasRace32(int cardID) noexcept;
-    bool hasRace29(int cardID) noexcept;
-    bool hasRace7(int cardID) noexcept;
-    bool hasRace21(int cardID) noexcept;
-    bool hasRace3(int cardID) noexcept;
-    bool hasIcon6(int cardID) noexcept;
-    bool hasRace8(int cardID) noexcept;
-    bool hasRace22(int cardID) noexcept;
-    bool hasDeckRace18(int side, int slot) noexcept;
-    bool hasDeckRace15(int side, int slot) noexcept;
-    bool hasDeckRace10(int side, int slot) noexcept;
-    bool hasDeckRace9(int side, int slot) noexcept;
-    bool hasDeckRace7(int side, int slot) noexcept;
-    bool hasDeckRace23(int side, int slot) noexcept;
-    bool hasDeckRace16(int side, int slot) noexcept;
-    bool hasDeckRace12(int side, int slot) noexcept;
-    bool hasDeckIcon2(int side, int slot) noexcept;
-    bool hasDeckRace2(int side, int slot) noexcept;
-    bool hasHandIcon3(int side, int slot) noexcept;
-    bool hasHandIcon2(int side, int slot) noexcept;
-    bool hasGraveyardIcon3(int side, int slot) noexcept;
-    bool hasGraveyardIcon2(int side, int slot) noexcept;
-    bool hasDeckAttribute2(int side, int slot) noexcept;
-    bool hasDeckAttribute1(int side, int slot) noexcept;
-    bool hasDeckAttribute5(int side, int slot) noexcept;
-    bool hasDeckAttribute3(int side, int slot) noexcept;
-    bool hasDeckAttribute4(int side, int slot) noexcept;
-    bool hasDeckAttribute6(int side, int slot) noexcept;
-    bool hasDeckAttribute7(int side, int slot) noexcept;
-    bool hasHandAttribute2(int side, int slot) noexcept;
-    bool hasHandAttribute1(int side, int slot) noexcept;
-    bool hasGraveyardKind14(int side, int slot) noexcept;
-    bool hasGraveyardKind13(int side, int slot) noexcept;
+    int hasRace10(int cardID) noexcept;
+    int hasIcon2(int cardID) noexcept;
+    int hasRace15(int cardID) noexcept;
+    int hasRace18(int cardID) noexcept;
+    int hasRace6(int cardID) noexcept;
+    int hasRace2(int cardID) noexcept;
+    int hasRace4(int cardID) noexcept;
+    int hasRace1(int cardID) noexcept;
+    int hasRace23(int cardID) noexcept;
+    int hasRace32(int cardID) noexcept;
+    int hasRace29(int cardID) noexcept;
+    int hasRace7(int cardID) noexcept;
+    int hasRace21(int cardID) noexcept;
+    int hasRace3(int cardID) noexcept;
+    int hasIcon6(int cardID) noexcept;
+    int hasRace8(int cardID) noexcept;
+    int hasRace22(int cardID) noexcept;
+    int hasDeckRace18(int side, int slot) noexcept;
+    int hasDeckRace15(int side, int slot) noexcept;
+    int hasDeckRace10(int side, int slot) noexcept;
+    int hasDeckRace9(int side, int slot) noexcept;
+    int hasDeckRace7(int side, int slot) noexcept;
+    int hasDeckRace23(int side, int slot) noexcept;
+    int hasDeckRace16(int side, int slot) noexcept;
+    int hasDeckRace12(int side, int slot) noexcept;
+    int hasDeckIcon2(int side, int slot) noexcept;
+    int hasDeckRace2(int side, int slot) noexcept;
+    int hasHandIcon3(int side, int slot) noexcept;
+    int hasHandIcon2(int side, int slot) noexcept;
+    int hasGraveyardIcon3(int side, int slot) noexcept;
+    int hasGraveyardIcon2(int side, int slot) noexcept;
+    int hasDeckAttribute2(int side, int slot) noexcept;
+    int hasDeckAttribute1(int side, int slot) noexcept;
+    int hasDeckAttribute5(int side, int slot) noexcept;
+    int hasDeckAttribute3(int side, int slot) noexcept;
+    int hasDeckAttribute4(int side, int slot) noexcept;
+    int hasDeckAttribute6(int side, int slot) noexcept;
+    int hasDeckAttribute7(int side, int slot) noexcept;
+    int hasHandAttribute2(int side, int slot) noexcept;
+    int hasHandAttribute1(int side, int slot) noexcept;
+    int hasGraveyardKind14(int side, int slot) noexcept;
+    int hasGraveyardKind13(int side, int slot) noexcept;
     int hasAttribute1Race17(int cardID) noexcept;
     int hasAttribute2Race7(int cardID) noexcept;
     int hasAttribute5Race3(int cardID) noexcept;
