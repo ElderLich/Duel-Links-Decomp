@@ -33,9 +33,9 @@
 | [admitByBanishedCount](admit_by_banished_count.cpp) | 0x706270 | 108 | 108 | 10 | 10 | references | Allows an exception or a card-specific banished count, with no restriction on other IDs. |
 | [admitByGraveyardMinimum](admit_by_graveyard_minimum.cpp) | 0x7066C0 | 137 | 137 | 10 | 10 | references | Allows an exception or a Graveyard count at or above the source card minimum. |
 | [admitEmptyExtraMonsterZones](admit_empty_extra_monster_zones.cpp) | 0x72B5B0 | 123 | 100 | 10 | 10 | other | Allows an exception or no active card in positions five and six. |
-| [admitSmallOpposingHand](admit_small_opposing_hand.cpp) | 0x7300F0 | 76 | 76 | 10 | 11 | references | Allows an exception or an opposing hand of at most three. |
-| [admitLargeOpposingHand](admit_large_opposing_hand.cpp) | 0x730140 | 97 | 97 | 10 | 11 | references | Allows an exception or an opposing hand of at least eight for card 6145 or five otherwise. |
-| [admitByOpposingHandLimit](admit_by_opposing_hand_limit.cpp) | 0x7301B0 | 134 | 134 | 10 | 11 | references | Allows an exception or an opposing hand within the source card limit. |
+| [admitSmallOpposingHand](admit_small_opposing_hand.cpp) | 0x7300F0 | 76 | 76 | 10 | 10 | references | Allows an exception or an opposing hand of at most three. |
+| [admitLargeOpposingHand](admit_large_opposing_hand.cpp) | 0x730140 | 97 | 97 | 10 | 10 | references | Allows an exception or an opposing hand of at least eight for card 6145 or five otherwise. |
+| [admitByOpposingHandLimit](admit_by_opposing_hand_limit.cpp) | 0x7301B0 | 134 | 134 | 10 | 10 | references | Allows an exception or an opposing hand within the source card limit. |
 | [admitEmptyHandOutsideHand](admit_empty_hand_outside_hand.cpp) | 0x732570 | 89 | 89 | 10 | 10 | references | Allows an exception or an empty hand when the current location is outside the hand. |
 | [admitFirstMainPhase](admit_first_main_phase.cpp) | 0x738660 | 45 | 45 | 5 | 5 | references | Allows an exception or the first Main Phase. |
 | [admitBattlePhase](admit_battle_phase.cpp) | 0x7388E0 | 45 | 45 | 5 | 5 | references | Allows an exception or the Battle Phase. |
@@ -52,7 +52,7 @@
 | [admitMainOrOpposingBattlePhase](admit_main_or_opposing_battle_phase.cpp) | 0xDD7010 | 87 | 87 | 10 | 10 | references | Allows an exception or either Main Phase or the opposing Battle Phase. |
 | [admitOwnFlag21Clear](admit_own_flag21_clear.cpp) | 0xDD7ED0 | 71 | 71 | 10 | 10 | references | Allows an exception or the source player flag 21 clear. |
 | [admitLargerOpposingGraveyard](admit_larger_opposing_graveyard.cpp) | 0xDDA2E0 | 90 | 90 | 10 | 10 | references | Allows an exception or a larger opposing Graveyard. |
-| [admitFirstPlayerLink16882](admit_first_player_link16882.cpp) | 0xDDA4D0 | 118 | 117 | 5 | 5 | other | Allows an exception or a matching link for card 16882 on player zero. |
+| [admitFirstPlayerLink16882](admit_first_player_link16882.cpp) | 0xDDA4D0 | 118 | 118 | 5 | 5 | references | Allows an exception or a matching link for card 16882 on player zero. |
 | [admitEitherOpposingHighFlag](admit_either_opposing_high_flag.cpp) | 0xDDB550 | 85 | 85 | 10 | 10 | references | Allows an exception or either opposing player flag 20 or 21. |
 | [admitOpponentFlag21Set](admit_opponent_flag21_set.cpp) | 0xDDC910 | 79 | 79 | 10 | 10 | references | Allows an exception or the other player flag 21 set. |
 | [admitOwnFlag4Set](admit_own_flag4_set.cpp) | 0xDDD2F0 | 69 | 69 | 10 | 10 | references | Allows an exception or the source player flag 4 set. |
@@ -67,14 +67,14 @@
 | [admitAnyOccupiedFieldZone](admit_any_occupied_field_zone.cpp) | 0xE08F80 | 54 | 54 | 5 | 5 | references | Allows an exception or an occupied Field Zone on either side. |
 | [admitBothFieldZonesEmpty](admit_both_field_zones_empty.cpp) | 0xE08FC0 | 54 | 54 | 5 | 5 | references | Allows an exception or two empty Field Zones. |
 | [admitHandAtMostTwo](admit_hand_at_most_two.cpp) | 0xE091E0 | 66 | 66 | 10 | 10 | references | Allows an exception or a source hand with at most two cards. |
-| [admitSecondMainByRules](admit_second_main_by_rules.cpp) | 0xE0A260 | 132 | 132 | 10 | 11 | references | Allows an exception or the card and turn checks followed by a rule-dependent phase or event condition. |
-| [admitAdjustedHandOfThree](admit_adjusted_hand_of_three.cpp) | 0xE0C5F0 | 91 | 91 | 10 | 11 | references | Allows an exception or an adjusted source hand of at least three. |
+| [admitSecondMainByRules](admit_second_main_by_rules.cpp) | 0xE0A260 | 132 | 132 | 10 | 10 | references | Allows an exception or the card and turn checks followed by a rule-dependent phase or event condition. |
+| [admitAdjustedHandOfThree](admit_adjusted_hand_of_three.cpp) | 0xE0C5F0 | 91 | 91 | 10 | 10 | references | Allows an exception or an adjusted source hand of at least three. |
 | [admitAfterTurnZero](admit_after_turn_zero.cpp) | 0xE0E610 | 44 | 44 | 5 | 5 | references | Allows an exception or a nonzero turn number. |
 | [admitBothOwnHighFlagsClear](admit_both_own_high_flags_clear.cpp) | 0xE0EF30 | 85 | 85 | 10 | 10 | references | Allows an exception or both source player flags 20 and 21 clear. |
-| [admitEmptyDeck](admit_empty_deck.cpp) | 0xE0F3E0 | 65 | 65 | 10 | 11 | references | Allows an exception or an empty source Deck. |
-| [admitSourceLink19904](admit_source_link19904.cpp) | 0xE0FB80 | 153 | 152 | 10 | 10 | other | Allows an exception or a matching source player link for card 19904. |
+| [admitEmptyDeck](admit_empty_deck.cpp) | 0xE0F3E0 | 65 | 65 | 10 | 10 | references | Allows an exception or an empty source Deck. |
+| [admitSourceLink19904](admit_source_link19904.cpp) | 0xE0FB80 | 153 | 153 | 10 | 10 | references | Allows an exception or a matching source player link for card 19904. |
 | [admitOwnFlag30Clear](admit_own_flag30_clear.cpp) | 0xE10350 | 71 | 71 | 10 | 10 | references | Allows an exception or the source player flag 30 clear. |
-| [admitWithoutLink20334](admit_without_link20334.cpp) | 0xE103A0 | 145 | 144 | 10 | 10 | other | Allows an exception or no matching source player link for card 20334. |
+| [admitWithoutLink20334](admit_without_link20334.cpp) | 0xE103A0 | 145 | 145 | 10 | 10 | references | Allows an exception or no matching source player link for card 20334. |
 | [admitEitherPlayerFlag19](admit_either_player_flag19.cpp) | 0xE10510 | 59 | 59 | 5 | 5 | references | Allows an exception or player flag 19 on either side. |
 | [admitSourceStatus25Set](admit_source_status25_set.cpp) | 0xE10700 | 80 | 80 | 10 | 10 | references | Allows an exception or source position status bit 25 set. |
 | [admitSourceStatus25Clear](admit_source_status25_clear.cpp) | 0xE10750 | 82 | 82 | 10 | 10 | references | Allows an exception or source position status bit 25 clear. |
