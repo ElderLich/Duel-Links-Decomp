@@ -80,7 +80,7 @@ static_assert(__builtin_offsetof(Effect, eventData) == 48);
 extern const ChoiceTable choiceTable;
 extern ChoiceState* choiceState;
 extern LifeState* lifeState;
-extern const unsigned short* lifeMask;
+extern const unsigned* lifeMask;
 
 extern "C"
 {

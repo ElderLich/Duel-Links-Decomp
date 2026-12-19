@@ -14,8 +14,8 @@ LifeState board{};
 LifeState replacement{};
 FieldRule field{};
 RegistryRow registry{};
-unsigned short maskKey;
-unsigned short secondKey;
+unsigned maskKey;
+unsigned secondKey;
 int calls;
 int reply;
 int firstReply;
@@ -172,7 +172,7 @@ namespace steam_priority
 const ChoiceTable choiceTable = sampleChoices();
 ChoiceState* choiceState = &initial;
 LifeState* lifeState = &board;
-const unsigned short* lifeMask = &maskKey;
+const unsigned* lifeMask = &maskKey;
 
 extern "C" int checkFieldMasks(const Effect* effect, int player, int position, unsigned additional,
                                unsigned primary, int parameter, unsigned flags) noexcept
@@ -194,7 +194,7 @@ extern "C" int lifeRequirement(Effect* effect, int mode, int* optional) noexcept
 extern "C" int checkSelection(Effect* effect, EffectInput* value) noexcept
 {
     observe(2, effect == &source && value == input &&
-               (lifeState->players[expectedSide].encodedLife ^ *lifeMask) == lifeDuringTest);
+               (lifeState->players[expectedSide].encodedLife ^ static_cast<unsigned short>(*lifeMask)) == lifeDuringTest);
     if (changes == 1)
     {
         effect->player ^= 1;
@@ -336,9 +336,9 @@ int testLife()
                         source.unknown[2] = static_cast<unsigned short>(waived);
                         expectedSide = change == 2 && !waived ? 1 - side : side;
                         required = cost;
-                        maskKey = 0xb761;
-                        secondKey = 0x9413;
-                        board.players[expectedSide].encodedLife = static_cast<unsigned>(life) ^ maskKey;
+                        maskKey = 0xf177b761u;
+                        secondKey = 0x9eb69413u;
+                        board.players[expectedSide].encodedLife = static_cast<unsigned>(life) ^ static_cast<unsigned short>(maskKey);
                         board.players[1 - expectedSide].encodedLife = 7;
                         replacement.players[1 - expectedSide].encodedLife = 5;
                         const int charge = waived ? 0 : cost;
@@ -349,17 +349,17 @@ int testLife()
                         if (result != (rejected ? 0 : reply) || !observed(waived ? 2 : rejected ? 1 : 12))
                             return 3;
                         const int restored = change == 1 && !rejected ? 1 - expectedSide : expectedSide;
-                        if ((lifeState->players[restored].encodedLife ^ *lifeMask) != static_cast<unsigned>(life))
+                        if ((lifeState->players[restored].encodedLife ^ static_cast<unsigned short>(*lifeMask)) != static_cast<unsigned>(life))
                             return 3;
                     }
     reset();
-    board.players[0].encodedLife = 0x80000000u ^ maskKey;
+    board.players[0].encodedLife = 0x80000000u ^ static_cast<unsigned short>(maskKey);
     source.unknown[2] = 1;
     expectedSide = 0;
     lifeDuringTest = 0;
     reply = 0;
     if (checkSelectionAfterLifeCost(&source, input) || !observed(2) ||
-        board.players[0].encodedLife != (0x80000000u ^ maskKey))
+        board.players[0].encodedLife != (0x80000000u ^ static_cast<unsigned short>(maskKey)))
         return 3;
     return 0;
 }

@@ -5,19 +5,24 @@ namespace steam_priority
 extern "C" int checkSelectionAfterLifeCost(Effect* effect, EffectInput* input) noexcept
 {
     const int cost = effect->unknown[2] ? 0 : lifeRequirement(effect, 0, nullptr);
+    if (cost)
+    {
+        const unsigned encoded = lifeState->players[effect->player & 1].encodedLife;
+        if (static_cast<int>(encoded ^ static_cast<unsigned short>(*lifeMask)) <= cost)
+            return 0;
+    }
+
+    // The mask is reduced to its low word. Evaluate the selection with the temporary life total.
+    const unsigned key = *lifeMask & 65535;
     auto& player = lifeState->players[effect->player & 1];
-    const unsigned key = *lifeMask;
     const unsigned original = player.encodedLife ^ key;
-    if (cost && static_cast<int>(original) <= cost)
-        return 0;
-
-    // The engine clamps a negative 32-bit difference before testing the selection.
-    const unsigned remaining = original - static_cast<unsigned>(cost);
-    player.encodedLife = key ^ ((remaining & 0x80000000u) ? 0u : remaining);
+    unsigned remaining = original - static_cast<unsigned>(cost);
+    if (static_cast<int>(remaining) < 0)
+        remaining = 0;
+    player.encodedLife = key ^ remaining;
     const int result = checkSelection(effect, input);
-
-    // Both the active player and the encoding key can change during the test.
-    lifeState->players[effect->player & 1].encodedLife = original ^ *lifeMask;
+    // Both the side and the mask may have changed during selection.
+    lifeState->players[effect->player & 1].encodedLife = original ^ static_cast<unsigned short>(*lifeMask);
     return result;
 }
 }

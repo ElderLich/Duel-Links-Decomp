@@ -7,7 +7,7 @@
 | [requestMode342](request_mode342.cpp) | 0x3B6780 | 11 | 11 | 7 | 7 | references | Forwards both effect inputs to the mode 342 prompt. |
 | [requestMode101InMonsterZone](request_mode101_in_monster_zone.cpp) | 0x3CC490 | 24 | 24 | 14 | 14 | references | Prompts in mode 101 for source positions 0 through 6 and returns one otherwise. |
 | [advanceTwoStageChoice](advance_two_stage_choice.cpp) | 0x3CDF40 | 128 | 128 | 7 | 7 | references | Handles the conditional mode 281 prompt and advances to an optional second choice before resetting the stage. |
-| [promptForCurrentFieldInstance](prompt_for_current_field_instance.cpp) | 0x3CDFC0 | 119 | 108 | 7 | 7 | other | Skips mode 101 for event two, invalid positions, a changed source instance or a set status bit. |
+| [promptForCurrentFieldInstance](prompt_for_current_field_instance.cpp) | 0x3CDFC0 | 119 | 119 | 30 | 30 | references | Skips mode 101 for event two, invalid positions, a changed source instance or a set status bit. |
 | [ownMonsterWithSearchCheck](own_monster_with_search_check.cpp) | 0x450EB0 | 30 | 30 | 21 | 21 | references | Applies the search mask to the acting side's Monster Zones. |
 | [matchesFaceDownCardLinkedToSource](matches_face_down_card_linked_to_source.cpp) | 0x4552D0 | 104 | 104 | 45 | 45 | references | Requires a link to the source from a face-down card in the acting back row. |
 | [testMonsterForSideChoice](test_monster_for_side_choice.cpp) | 0x455340 | 73 | 73 | 38 | 38 | references | Uses different Monster Zone filters for choices one and two and rejects any other choice. |
@@ -25,7 +25,7 @@
 | [matchesMonsterWithFlagFour](matches_monster_with_flag_four.cpp) | 0x46BE30 | 98 | 98 | 35 | 35 | references | Tests bit four of the field flags after the standard Monster Zone check. |
 | [opposingFaceUpMonsterWithExtraRestrictions](opposing_face_up_monster_with_extra_restrictions.cpp) | 0x46BEA0 | 30 | 30 | 21 | 21 | references | Uses the restricted face-up opposing Monster Zone mask with the extra eligibility check. |
 | [matchesOwnMonsterOutsideSecondBattleSlot](matches_own_monster_outside_second_battle_slot.cpp) | 0x46BEC0 | 126 | 126 | 37 | 38 | references | Excludes the second recorded battle position after the acting-side Monster Zone check. |
-| [matchesRecordedMonsterLevel](matches_recorded_monster_level.cpp) | 0x46BF40 | 110 | 121 | 7 | 7 | other | Requires a nonzero recorded level and compares it with the resolved level after the face-up monster check. |
+| [matchesRecordedMonsterLevel](matches_recorded_monster_level.cpp) | 0x46BF40 | 110 | 110 | 45 | 45 | references | Requires a nonzero recorded level and compares it with the resolved level after the face-up monster check. |
 | [matchesFaceDownMonsterOutsideSearch](matches_face_down_monster_outside_search.cpp) | 0x46F630 | 122 | 122 | 45 | 45 | references | Adds the source and card restriction check outside search mode after the initial field filter. |
 | [faceDownOpposingBackRow](face_down_opposing_back_row.cpp) | 0x46F6B0 | 30 | 30 | 21 | 21 | references | Tests a face-down card in the opposing back row. |
 | [standardCheckedFaceUpBackRow](standard_checked_face_up_back_row.cpp) | 0x46FEB0 | 30 | 30 | 21 | 21 | references | Combines standard and extra checks for a face-up back row card. |
@@ -37,7 +37,7 @@
 | [fieldOnEitherSide](field_on_either_side.cpp) | 0x471140 | 30 | 30 | 21 | 21 | references | Applies the basic whole-field mask without restricting either side. |
 | [testZoneForRecordedCard](test_zone_for_recorded_card.cpp) | 0x471230 | 85 | 85 | 29 | 29 | references | Tests Monster Zones for key 5894 and the back row for 5897, otherwise delegating to the general field rule. |
 | [matchesSourceAttachmentOfTypeFour](matches_source_attachment_of_type_four.cpp) | 0x471290 | 133 | 133 | 48 | 48 | references | Looks for a type four attachment with the source card ID in a qualifying Monster Zone. |
-| [canChangeCheckedOpponentPosition](can_change_checked_opponent_position.cpp) | 0x471580 | 110 | 110 | 45 | 45 | references | Checks the position change for a face-up opposing monster after the additional eligibility filter. |
+| [canChangeCheckedOpponentPosition](can_change_checked_opponent_position.cpp) | 0x471580 | 110 | 110 | 45 | 46 | references | Checks the position change for a face-up opposing monster after the additional eligibility filter. |
 | [matchesFirstLinkedMonster](matches_first_linked_monster.cpp) | 0x4715F0 | 119 | 119 | 45 | 45 | references | Checks the first linked player and position after the face-up filter and rejects the missing link sentinel. |
 | [matchesEventMonsterPosition](matches_event_monster_position.cpp) | 0x472330 | 113 | 113 | 45 | 45 | references | Compares a Monster Zone with the player and position packed in event 15. |
 | [opposingFieldWithCombinedChecks](opposing_field_with_combined_checks.cpp) | 0x473840 | 30 | 30 | 21 | 21 | references | Combines paired restrictions with an extra eligibility check on the opposing field. |
@@ -73,9 +73,9 @@
 | [matchesOtherFaceUpCardWithoutExclusion](matches_other_face_up_card_without_exclusion.cpp) | 0x49EA20 | 115 | 115 | 37 | 37 | references | Rejects excluded positions after the other face-up field test, passing whether the context count is positive. |
 | [opposingMonsterWithOverlayCheck](opposing_monster_with_overlay_check.cpp) | 0x49F930 | 30 | 30 | 21 | 21 | references | Uses the relaxed opposing Monster Zone mask with an overlay check. |
 | [matchesFaceUpOpponentWithoutExclusion](matches_face_up_opponent_without_exclusion.cpp) | 0x4A1C80 | 115 | 115 | 37 | 37 | references | Rejects excluded positions after the opposing face-up field test, passing whether the context count is positive. |
-| [canChangeFaceUpOpponentPosition](can_change_face_up_opponent_position.cpp) | 0x4A4CF0 | 110 | 110 | 45 | 45 | references | Checks the position change for a face-up opposing monster after the basic filter. |
-| [matchesFaceUpBackRowOutsideSearch](matches_face_up_back_row_outside_search.cpp) | 0x4A73A0 | 120 | 120 | 45 | 45 | other | Adds the face-up back row check outside search mode after the initial field filter. |
-| [matchesSpecialZoneOutsideSearch](matches_special_zone_outside_search.cpp) | 0x4A7D50 | 120 | 120 | 45 | 45 | other | Adds the special zone check outside search mode after the initial field filter. |
+| [canChangeFaceUpOpponentPosition](can_change_face_up_opponent_position.cpp) | 0x4A4CF0 | 110 | 110 | 45 | 46 | references | Checks the position change for a face-up opposing monster after the basic filter. |
+| [matchesFaceUpBackRowOutsideSearch](matches_face_up_back_row_outside_search.cpp) | 0x4A73A0 | 120 | 120 | 45 | 45 | references | Adds the face-up back row check outside search mode after the initial field filter. |
+| [matchesSpecialZoneOutsideSearch](matches_special_zone_outside_search.cpp) | 0x4A7D50 | 120 | 120 | 45 | 45 | references | Adds the special zone check outside search mode after the initial field filter. |
 | [ownSpecialZoneWithStandardCheck](own_special_zone_with_standard_check.cpp) | 0x4AAA60 | 30 | 30 | 21 | 21 | references | Uses the special zone class and the standard check on the acting side. |
 | [canChangeRelaxedOpponentPosition](can_change_relaxed_opponent_position.cpp) | 0x4ADAC0 | 110 | 110 | 45 | 45 | references | Checks the position change for a face-up opposing monster after the relaxed filter. |
 | [relaxedFaceUpOpponentWithTypeCheck](relaxed_face_up_opponent_with_type_check.cpp) | 0x4B3AD0 | 30 | 30 | 21 | 21 | references | Applies the relaxed opposing face-up Monster Zone mask with a card type check. |
