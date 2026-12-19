@@ -1,5 +1,7 @@
 # Continue native C++ reconstruction and feed verified findings into the Card Atlas
 
+Start with [pass 20](../2026-12-19-pass20.md) and check Git for newer work. Steam 27397970 still has 63 accepted functions and 1,796 bytes. All 1,298 implementations were rebuilt and compared byte by byte in both profiles. Keep the 1,294 differences and the three folded pairs separate from acceptance. Recheck the linked-only payment wrapper against its differing callee and COFF object. Continue the 319-byte deferred-payment dispatcher with all three unwind regions. The pending host descriptor and seven readers remain open. No new rule or recipe has approval. Treat earlier queues and releases as historical.
+
 Use the existing local Duel Links offline workspace. This repository is `DLL Research/Decomp`. Its sibling `../Compare` holds comparison tools and local inputs. The private catalogue is `../../Card Datamines`. Ask the new session to carry out this prompt. Reviewing or editing the prompt alone starts no reconstruction.
 
 ---
