@@ -1504,6 +1504,66 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:countSetBits",
+      "name": "countSetBits",
+      "target": "steam-27397970",
+      "original_rva": "0x23efc0",
+      "body_bytes": 84,
+      "body_sha256": "11cd634699d84de44a3867f238444d9496d7a6f83548326397a475706c63e8bd",
+      "boundary": "mask-queries-x64-v1",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "recipe": "config/recipes/steam_27397970_mask_queries.local.json",
+      "recipe_template": "config/recipes/steam_27397970_mask_queries.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "4a9a6aa434fc94b55e14233cb0dbc78df0e8a620ebe6ff0a5ea85033ab1d107c",
+        "recorded_at": "2026-12-19T12:31:47.276195Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:countSetBits64",
+      "name": "countSetBits64",
+      "target": "steam-27397970",
+      "original_rva": "0x23f020",
+      "body_bytes": 197,
+      "body_sha256": "12ecacf4fdb47ca67d9651681b3c6ded5ee3e490dabadb7caac14efae77271e3",
+      "boundary": "mask-queries-x64-v1",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "recipe": "config/recipes/steam_27397970_mask_queries.local.json",
+      "recipe_template": "config/recipes/steam_27397970_mask_queries.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "4a9a6aa434fc94b55e14233cb0dbc78df0e8a620ebe6ff0a5ea85033ab1d107c",
+        "recorded_at": "2026-12-19T12:31:47.276195Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:firstMarkedPosition",
+      "name": "firstMarkedPosition",
+      "target": "steam-27397970",
+      "original_rva": "0x23f0f0",
+      "body_bytes": 70,
+      "body_sha256": "eca3a4eb3d7557c0e9d58ff1c1f2333b2bb089013ff9e13d0f225c8687578496",
+      "boundary": "mask-queries-x64-v1",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "recipe": "config/recipes/steam_27397970_mask_queries.local.json",
+      "recipe_template": "config/recipes/steam_27397970_mask_queries.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "4a9a6aa434fc94b55e14233cb0dbc78df0e8a620ebe6ff0a5ea85033ab1d107c",
+        "recorded_at": "2026-12-19T12:31:47.276195Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }

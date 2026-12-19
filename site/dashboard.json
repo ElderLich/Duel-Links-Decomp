@@ -6,19 +6,19 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261219T122321Z-3c21a3e781254d3583df30868c44407d",
-    "completed_at": "2026-12-19T12:24:30.317301Z",
+    "id": "20261219T123747Z-5c1b86199f894c23a244c9c916f591ff",
+    "completed_at": "2026-12-19T12:39:52.829288Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "a730ad35c056c0d2a00b85eb51f42b5bc7f7a5a06c781838fd1d038645f1b649"
+    "snapshot_sha256": "ae5d682a83299e6f81f7d811aefd41374f9a7c269b5908dc7d867f79956a447a"
   },
   "scope": {
     "inventory_complete": false,
-    "enrolled_units": 72,
-    "enrolled_body_bytes": 2847,
-    "integrated_units": 72,
-    "integrated_body_bytes": 2847,
+    "enrolled_units": 75,
+    "enrolled_body_bytes": 3198,
+    "integrated_units": 75,
+    "integrated_body_bytes": 3198,
     "pending_units": 0,
     "pending_body_bytes": 0,
     "engine_total_units": null,
@@ -43,10 +43,10 @@
       "label": "Steam / 27397970",
       "platform": "steam",
       "sha256": "08a49181719b3596b819a22644338b0fcb364ad940ea9d8a2aaaff84b040ee1a",
-      "enrolled_units": 72,
-      "enrolled_body_bytes": 2847,
-      "integrated_units": 72,
-      "integrated_body_bytes": 2847,
+      "enrolled_units": 75,
+      "enrolled_body_bytes": 3198,
+      "integrated_units": 75,
+      "integrated_body_bytes": 3198,
       "pending_units": 0,
       "pending_body_bytes": 0
     }
@@ -193,6 +193,30 @@
       "body_bytes": 95,
       "status": "integrated",
       "first_accepted_date": "2026-12-17",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:countSetBits",
+      "name": "countSetBits",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "original_rva": "0x23efc0",
+      "body_bytes": 84,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-19",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:countSetBits64",
+      "name": "countSetBits64",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "original_rva": "0x23f020",
+      "body_bytes": 197,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-19",
       "contributor": null,
       "model": null
     },
@@ -469,6 +493,18 @@
       "body_bytes": 107,
       "status": "integrated",
       "first_accepted_date": "2026-12-17",
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:firstMarkedPosition",
+      "name": "firstMarkedPosition",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "original_rva": "0x23f0f0",
+      "body_bytes": 70,
+      "status": "integrated",
+      "first_accepted_date": "2026-12-19",
       "contributor": null,
       "model": null
     },
@@ -941,10 +977,10 @@
     },
     {
       "date": "2026-12-19",
-      "accepted_units": 9,
-      "accepted_body_bytes": 1051,
-      "cumulative_units": 72,
-      "cumulative_body_bytes": 2847
+      "accepted_units": 12,
+      "accepted_body_bytes": 1402,
+      "cumulative_units": 75,
+      "cumulative_body_bytes": 3198
     }
   ],
   "size_map": [
@@ -1042,6 +1078,22 @@
       "target": "steam-27397970",
       "source": "Source/steam_27397970/card_search.cpp",
       "body_bytes": 95,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:countSetBits",
+      "name": "countSetBits",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "body_bytes": 84,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:countSetBits64",
+      "name": "countSetBits64",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "body_bytes": 197,
       "status": "integrated"
     },
     {
@@ -1226,6 +1278,14 @@
       "target": "steam-27397970",
       "source": "Source/steam_27397970/card_search.cpp",
       "body_bytes": 107,
+      "status": "integrated"
+    },
+    {
+      "id": "steam-27397970:firstMarkedPosition",
+      "name": "firstMarkedPosition",
+      "target": "steam-27397970",
+      "source": "Source/steam_27397970/mask_queries.cpp",
+      "body_bytes": 70,
       "status": "integrated"
     },
     {
@@ -1535,8 +1595,8 @@
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 12,
-      "body_bytes": 1357
+      "units": 15,
+      "body_bytes": 1708
     }
   ],
   "models": [
@@ -1555,8 +1615,8 @@
     {
       "id": "unknown",
       "label": "Unknown / unrecorded",
-      "units": 12,
-      "body_bytes": 1357
+      "units": 15,
+      "body_bytes": 1708
     }
   ],
   "milestones": [
@@ -1564,8 +1624,8 @@
       "id": "full-enrolled-integration",
       "date": "2026-12-19",
       "label": "All current Steam matches verified",
-      "units": 72,
-      "body_bytes": 2847
+      "units": 75,
+      "body_bytes": 3198
     }
   ],
   "limitations": [

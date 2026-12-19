@@ -409,6 +409,12 @@ def recipe_policy(recipe: dict) -> str:
                 or any(type(item["original"]["size"]) is not int for item in functions)):
             raise GateError("Expected the complete linked option for Steam 27397970")
         return OPTION_LINKED_POLICY
+    if MASK_POLICY in sides:
+        if (recipe.get("target") != ACTIVATION_TARGET or functions != mask_manifest()
+                or recipe.get("inputs") != [MASK_SOURCE]
+                or any(type(item["original"]["size"]) is not int for item in functions)):
+            raise GateError("Expected the three reviewed Steam mask queries")
+        return MASK_POLICY
     if PROPERTY_POLICY in sides:
         if (recipe.get("target") != ACTIVATION_TARGET or functions != property_manifest()
                 or recipe.get("inputs") != PROPERTY_INPUTS
@@ -2108,6 +2114,162 @@ FIELD_ID_VISITS = (
     (0x2B289D, 0x2B28A2, 0x2B28E0, 0x2B28EC, 0x2B28F0),
     (0x2B2900, 0x2B294F, 0x2B293F, 0x2B294B, 0x2B2951),
 )
+
+
+# Three consecutive Steam mask queries. The first entry follows an unpadded return.
+MASK_POLICY = "mask-queries-x64-v1"
+MASK_SOURCE = "Source/steam_27397970/mask_queries.cpp"
+MASK_UNITS = {"countSetBits": (0x23EFC0, 84), "countSetBits64": (0x23F020, 197),
+              "firstMarkedPosition": (0x23F0F0, 70)}
+MASK_BODIES = {
+    "countSetBits": "11cd634699d84de44a3867f238444d9496d7a6f83548326397a475706c63e8bd",
+    "countSetBits64": "12ecacf4fdb47ca67d9651681b3c6ded5ee3e490dabadb7caac14efae77271e3",
+    "firstMarkedPosition": "eca3a4eb3d7557c0e9d58ff1c1f2333b2bb089013ff9e13d0f225c8687578496",
+}
+
+
+def mask_manifest():
+    return [{"name": name, "original": {"rva": hex(rva), "size": size, "boundary": MASK_POLICY},
+             "rebuilt": {"export": name, "boundary": MASK_POLICY}}
+            for name, (rva, size) in MASK_UNITS.items()]
+
+
+def mask_flow(code, name):
+    require(name in MASK_UNITS and len(code) == MASK_UNITS[name][1], "Wrong mask body length")
+    require(code[-1] == 0xC3, "Missing final mask return")
+    if name == "firstMarkedPosition":
+        # Exit on a set bit, advance through positions 0..12, then advance by one player.
+        for at, op, dest in ((29, 0x72, 57), (36, 0x7E, 18), (49, 0x7C, 16)):
+            opcode, step = struct.unpack_from("<Bb", code, at)
+            require(opcode == op and at + 2 + step == dest, "Wrong position scan branch")
+        require((code[35], code[44], code[48], code[62]) == (12, 16, 32, 8), "Wrong position scan bounds")
+        require(struct.unpack_from("<i", code, 52)[0] == -1 and code[56] == 0xC3, "Wrong empty position")
+    else:
+        if name == "countSetBits":
+            positions = ((4, 11), (21, 30), (40, 49), (59, 67))
+        else:
+            require(code[21] == 32, "Wrong upper half shift")
+            positions = ((14, 23, 81, 98), (36, 45, 119, 128),
+                         (56, 65, 138, 147), (91, 108, 157, 166))
+        for value, offsets in zip((0x55555555, 0x33333333, 0x0F0F0F0F, 0x00FF00FF), positions):
+            require(all(struct.unpack_from("<I", code, x)[0] == value for x in offsets),
+                    "Wrong population count mask")
+    require(sha(code) == MASK_BODIES[name], "Changed mask instruction")
+
+
+def mask_bounds(image):
+    lo, hi = image.base + 0x23EFC0, image.base + 0x23F140
+    for start, n, digest in (
+        (lo - 32, 32, "40f024c042834c8e5fcfe46fdd9c4c7a27c12a10cf1e3a77846f7b4ed5dcee62"),
+        (hi, 369, "cb857a484dd8eb3553d3457aa1d5d0fdec90ce5d143f29cf27e0f3fd3601cca8"),
+    ):
+        require(image.unwind.get(start) == n and
+                sha(image.span(image.offset(start, n, executable=True), n)) == digest, "Changed mask neighbour")
+    require(read_instruction(image, 0x23EFBF, "B") == (0xC3,), "Missing preceding mask return")
+    require(not any(a < hi and lo < a + n for a, n in image.unwind.items()), "Mask unwind overlap")
+    require(not any(lo <= a < hi for a in image.exports.values()), "Mask export or alias")
+    require(len(image.relocations) == len({a for a, n in image.relocations if n == 8}) == 146608,
+            "Wrong mask reference inventory")
+    for a, n in image.relocations:
+        require(a >= hi or a + n <= lo, "Mask fixup overlap")
+        target, = image.unpack("Q", image.offset(a, n))
+        require(not lo <= target < hi, "Relocated mask entry, interior or tail pointer")
+
+
+def mask_entries(image):
+    from bisect import bisect_right
+
+    # Scan all executable sections, including transfers to alignment gaps. The sole
+    # apparent short branch is the final displacement byte of a verified word load.
+    far, near = tuner_transfers(image, ("mask queries", 0x23EFC0, 374))
+    require(near == {(0x23F186, 0x23F10B)} and
+            read_instruction(image, 0x23F181, "6B") == (0x43, 0x0F, 0xB7, 0x4C, 0x19, 122),
+            "Wrong short transfer near mask queries")
+    owners = {
+        0x23EFC0: (311, 42, "cb86f12bf9bda9925b2ecdac9581bb061fa4dd3f1bc6bf2e3943c47be9821f7c"),
+        0x23F020: (101, 71, "de151eb021ec08545c2342472feb02d7341ca12e01ff61a67a7bb9c26482ca7b"),
+        0x23F0F0: (10, 8, "a90a534384cb6be3aeb6b9ca11e8c401c74d77f65ce6695df5f879c2937667d4"),
+    }
+    require(len(far) == 422 and {dest for _, dest in far} == set(owners), "Wrong mask entries or interior target")
+    # Keep the whole caller span and the logical owner of each chained x64 unwind fragment.
+    opt = image.unpack("I", 60)[0] + 24
+    rva, size = image.unpack("II", opt + 112 + 8 * 3)
+    require(size == 33693 * 12, "Wrong mask caller table length")
+    table = image.span(image.offset(image.base + rva, size), size)
+    records = {a: (b, h) for a, b, h in struct.iter_unpack("<III", table)}
+    starts = list(records)
+    require(len(starts) == 33693 and starts == sorted(starts) and
+            all(a < records[a][0] <= b for a, b in zip(starts, starts[1:])) and
+            {image.base + a: b - a for a, (b, _) in records.items()} == image.unwind,
+            "Unordered, overlapping or incomplete mask owners")
+    for dest, (count, distinct, digest) in owners.items():
+        rows = []
+        for site, target in sorted(far):
+            if target != dest:
+                continue
+            require_call(image, site, target)
+            index = bisect_right(starts, site) - 1
+            require(index >= 0, "Missing mask caller")
+            begin = starts[index]
+            end = records[begin][0]
+            require(site + 5 <= end, "Mask transfer crosses caller boundary")
+            owner, seen = begin, set()
+            while True:
+                require(owner not in seen and len(seen) < 8, "Cyclic mask caller chain")
+                seen.add(owner)
+                info = image.base + records[owner][1]
+                flags, _, codes, _ = image.unpack("4B", image.offset(info, 4))
+                if not flags & 0x20:
+                    break
+                chain = info + 4 + 2 * ((codes + 1) & ~1)
+                owner, stop, header = image.unpack("III", image.offset(chain, 12))
+                require(records.get(owner) == (stop, header), "Wrong chained mask owner")
+            rows.append((site, begin, end, owner))
+        require(len(rows) == count and len({row[3] for row in rows}) == distinct and
+                sha(b"".join(struct.pack("<4I", *row) for row in rows)) == digest, "Changed mask caller set")
+
+
+def mask_bodies(image, original):
+    base = image.base + 0x23EFC0
+    if not original:
+        check_linked_predicates(image)
+        require(set(image.exports) == set(MASK_UNITS), "Wrong linked mask exports")
+        text = [s for s in image.sections if s["exec"]]
+        require(len(text) == 1 and text[0]["file_size"] == 374, "Wrong linked mask extent")
+        base = text[0]["va"]
+        require(base == image.base + 0x1000, "Wrong linked mask start")
+    result = {}
+    for name, (rva, size) in MASK_UNITS.items():
+        start = base + (rva - 0x23EFC0)
+        if original and rva == 0x23EFC0:
+            # mask_bounds checks the unpadded return, complete slot and both neighbours.
+            off = image.offset(start, 96, executable=True)
+            require(image.span(off + size, 96 - size) == bytes([0xCC]) * 12, "Wrong first mask tail")
+            body = image.span(off, size)
+            mask_flow(body, name)
+            result[name] = dict(va=hex(start), rva=hex(rva), fileOffset=off, size=size, boundary=MASK_POLICY,
+                                entryAnchor="pe-mask-calls", sha256=sha(body), hex=body.hex())
+        else:
+            require(original or image.exports[name] == start, "Changed mask export order")
+            result[name] = singleton_body(image, start, (name, rva, size), MASK_POLICY, "pe-mask-calls",
+                                          lambda code: mask_flow(code, name), original=original)
+    return result
+
+
+def mask_originals(image):
+    require(len(image.data) == ACTIVATION_BYTES and sha(image.data) == ACTIVATION_SHA256, "Steam target identity")
+    check_activation_image(image)
+    mask_bounds(image)
+    mask_entries(image)
+    return mask_bodies(image, True)
+
+
+def compare_masks(originals, output, obj):
+    linked = mask_bodies(output, False)
+    parts = read_predicate_object(obj, MASK_UNITS)
+    for name in MASK_UNITS:
+        require(parts[name].hex() == linked[name]["hex"], "Object and linked mask bodies disagree")
+    return [comparison_result(name, originals[name], linked[name]) for name in MASK_UNITS]
 
 
 # One translation unit for the three adjacent Steam property readers.
@@ -5843,6 +6005,9 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
     if policy in REVIEWED_LEAVES:
         require(tuple(item["sha256"] for item in inputs) == REVIEWED_LEAVES[policy]["digests"],
                 "Changed Steam leaf source or prefix")
+    if policy == MASK_POLICY:
+        require(inputs[0]["sha256"] == "f38dd95d1d610376d8cfa63473645890e673a5d4a831284d5e7f0fbde48f73ec",
+                "Changed Steam mask query source")
     if policy == TUNER_MODE_POLICY:
         require(inputs[0]["sha256"] == TUNER_MODE_SOURCE_SHA256, "Changed tuner mode source")
     if policy == TUNER_POLICY:
@@ -5887,6 +6052,7 @@ def run_recipe(recipe_path: Path, targets: dict) -> dict:
         SIDE_POSITION_POLICY: (side_position_originals, compare_side_positions),
         OPTION_LINKED_POLICY: (option_linked_originals, compare_linked_options),
         OPTION_VALUE_POLICY: (option_value_originals, compare_option_values),
+        MASK_POLICY: (mask_originals, compare_masks),
         PROPERTY_POLICY: (property_originals, compare_properties),
         GROUP_POLICY: (group_originals, compare_groups),
         FIELD_ID_POLICY: (field_id_originals, compare_field_ids),

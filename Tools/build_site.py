@@ -133,6 +133,7 @@ MATCH_FAMILIES = {
     "position-column-x64-v1": "Column check",
     "field-id-x64-v1": "Field ID check",
     "record-group-checks-x64-v1": "Record group check",
+    "mask-queries-x64-v1": "Mask queries",
     "record-property-bits-x64-v1": "Record property bit",
     "tuner-count-x64-v1": "Tuner material count",
     "tuner-mode-x64-v1": "Tuner material mode",

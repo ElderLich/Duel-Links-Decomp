@@ -61,6 +61,8 @@ The [three property readers](RecordProperties.md) share the record-property-bits
 
 The [two group readers](RecordGroups.md) use record-group-checks-x64-v1 at 0xCCF9A0 and 0xCCFA20. Require the revised shared record, both callers, both complete bodies and the isolated 94-byte layout. Count 38 and 46 bytes. Exclude the separate intervening function.
 
+The [three mask queries](MaskQueries.md) use mask-queries-x64-v1 for 0x23EFC0, 0x23F020 and 0x23F0F0. Require the exact three functions, both neighbours, all 422 direct callers and the verified source and recipe. Count 351 body bytes in the 374-byte isolated layout.
+
 The [graveyard filter and choice output](GraveVisitAndChoice.md) each have a separate reviewed policy. `grave-visit-filter-7642-x64-v1` covers 51 bytes at `0x758BF0`. `choice-output-x64-v1` covers 229 bytes at `0x4E5A00`. Only these two joins admit the immediately preceding return with its exact independently checked function. Require the registered owners, complete bodies and all three sets of raw bytes.
 
 ## Scope and counting
