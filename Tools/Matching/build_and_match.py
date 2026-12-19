@@ -4644,6 +4644,172 @@ def card_class_entries(image):
                 "Wrong classifier branch type")
 
 
+# Two separately reviewed Steam 27397970 leaves immediately follow returns.
+GRAVE_VISIT_UNIT = ("filterVisitRow7642", 0x758BF0, 51)
+CHOICE_OUTPUT_UNIT = ("initializeChoiceOutput", 0x4E5A00, 229)
+
+
+def grave_visit_flow(code):
+    """Check all five rejection paths and the two return values."""
+    require(len(code) == 51, "Graveyard filter length")
+    require(code[4] == 40, "Wrong fifth argument offset")
+    keys = []
+    total = 0
+    edges = {}
+    for previous, end in zip((0, 16, 21, 26, 34), (16, 21, 26, 34, 42)):
+        wide = end in (16, 34, 42)
+        total += struct.unpack_from("<i" if wide else "<b", code, end - (6 if wide else 3))[0]
+        keys.append(total)
+        op, disp = struct.unpack_from("<Bb", code, end - 2)
+        require(op == 0x74 and end + disp == 48, "Changed card exclusion")
+        edges[previous] = (end, 48)
+    require(keys == [20743, 20744, 20771, 23143, 23431], "Wrong card exclusion")
+    edges[42] = edges[48] = ()
+    check_leaf_edges(edges)
+    require(code[47] == code[50] == 0xC3 and struct.unpack_from("<I", code, 43)[0] == 1,
+            "Wrong graveyard filter result")
+    require(sha(code) == "cc59440e43fce6c411b43d11bcea39f14e676e9032d70398286da950b5c97475",
+            "Changed filter instruction")
+
+
+def choice_output_flow(code):
+    """Check the decision tree, including the conditional choice copy."""
+    require(len(code) == 229, "Choice output length")
+    edges = {}
+    start = 0
+    special = {17: (0x77, 125), 132: (0x77, 169), 176: (0x74, 212), 203: (0x75, 226)}
+    for at in (17, 19, 32, 45, 58, 71, 84, 93, 102, 111, 120, 132, 134, 143, 152, 158, 164, 176, 185, 194, 203):
+        if at == 132:
+            start = 125
+        if at == 176:
+            start = 169
+        opcode, dest = special.get(at, (0x74, 205))
+        if at in (19, 32, 45, 58, 71):
+            op, disp = struct.unpack_from("<Hi", code, at)
+            end = at + 6
+            opcode = 0x840F
+        else:
+            op, disp = struct.unpack_from("<Bb", code, at)
+            end = at + 2
+        require(op == opcode and end + disp == dest, "Changed choice decision")
+        edges[start] = (end, dest)
+        start = end
+    for start, last in ((122, 124), (166, 168), (205, 211), (226, 228)):
+        require(code[last] == 0xC3, "Missing choice return")
+        edges[start] = ()
+    edges[212] = (226,)
+    check_leaf_edges(edges)
+    require((code[3], code[4], code[210], code[217], code[221], code[225]) == (26, 1, 28, 28, 38, 32),
+            "Changed choice field")
+    require(sha(code) == "3047b2610185831b471107eeb378ea440e1045735c54a1b0187a80218fe85268",
+            "Changed choice instruction")
+
+
+def checked_unwind_range(image, rva, size, digest):
+    address = image.base + rva
+    data = image.span(image.offset(address, size, executable=True), size)
+    require(image.unwind.get(address) == size and sha(data) == digest, "Changed anchored function or unwind record")
+    return data
+
+
+def grave_visit_neighbours(image):
+    prior = checked_unwind_range(image, 0x758B60, 144,
+                                 "37c4c3402b7d7984207426eaea13d8aaca2d5bdd2ec2cef33b705e77b12f2bf3")
+    require(prior[-1] == 0xC3, "Missing return before graveyard filter")
+    checked_unwind_range(image, 0x758C30, 133, "3443c424efb9673679fceceeef5dffb7509200c03811aca12d5e5514a6c93cff")
+    checked_unwind_range(image, 0x740BC0, 1814, "2f4aff7841a1dd806d5be0c5a4101bce3f04d059e95ac30a54f8a2c328fc1d5a")
+
+
+def leaf_and_wrapper_slots(image, start, limit, wrapper):
+    sites = {a for a, n in image.relocations if n == 8}
+    require(len(sites) == len(image.relocations) == 146608, "Missing or duplicate DIR64 entry")
+    rows = set()
+    calls = set()
+    for a in sites:
+        value = image.unpack("Q", image.offset(a, 8))[0] - image.base
+        if start <= value < limit:
+            require(value == start, "Interior or tail pointer")
+            rows.add(a - image.base)
+        if value == wrapper:
+            calls.add(a - image.base)
+    return rows, calls
+
+
+def grave_visit_owners(image):
+    require(leaf_and_wrapper_slots(image, 0x758BF0, 0x758C30, 0x758C30) == (set(), {0x11F58A8}),
+            "Changed filter owners")
+    address = image.base + 0x11F58A0
+    off = image.offset(address, 32)
+    require(not any(s["exec"] and s["va"] < address + 32 and address < s["va"] + s["file_size"]
+                    for s in image.sections), "Executable filter record")
+    require(sha(image.span(off, 32)) == "d87b084a0f49af96296d022c29f7fdd9cd68a6d3e7b7e34e2b23172b77dab12d"
+            and sha(image.span(off, 24)) == "d16126646639341d259f7dc27b69677f7e6207b433df88667dda428c9f9fa876"
+            and image.unpack("Hh", off) == (7642, 42) and image.unpack("I", off + 16)[0] == 0x8002,
+            "Wrong filter owner row")
+    far, near = tuner_transfers(image, GRAVE_VISIT_UNIT)
+    # The conservative scan starts at the 8D after each REX prefix. All three
+    # apparent short transfers lie inside the prior function's two stack moves.
+    require(far == {(0x758C49, 0x758BF0), (0x758C81, 0x758BF0)}
+            and near == {(0x758BCF, 0x758BF5), (0x758BE3, 0x758C09), (0x758BE5, 0x758C2F)},
+            "Unexpected filter transfer")
+    for start, call, mode, flag in ((0x758C48, 0x758C73, 0x758C5A, 0x1001), (0x758C80, 0x758C9B, 0x758C78, 0x1000)):
+        rex, lea, reg, disp = read_instruction(image, start, "3Bi")
+        require((rex, lea, reg) == (0x4C, 0x8D, 0x0D) and start + 7 + disp == 0x758BF0, "Wrong filter address")
+        op, disp = read_instruction(image, call, "Bi")
+        require(op == 0xE8 and call + 5 + disp == 0x740BC0 and read_instruction(image, mode + 4, "I")[0] == flag,
+                "Changed graveyard scan mode or target")
+    require(read_instruction(image, 0x741200, "H")[0] == 0xD0FF, "Missing scan predicate call")
+
+
+def choice_output_neighbours(image):
+    prior = checked_unwind_range(image, 0x4E4610, 5104,
+                                 "2ece0fdf0cb7fa92e3772bba3610305184c831fd42aa8c59fe1416c2d2c61114")
+    require(prior[-1] == 0xC3, "Missing return before choice output")
+    checked_unwind_range(image, 0x4E5AF0, 118, "137d940018ed909605c16d35f979f851942f61e58c9af1178ccbc03570ecd40f")
+    checked_unwind_range(image, 0x676480, 429, "3f708c7b9d6df2878876d3a7a59ad3ae5219634ea17431788ab0d4c59be292ec")
+    off = image.offset(image.base + 0x58DFE0, 136, executable=True)
+    records = {a - image.base: n for a, n in image.unwind.items() if 0x58DFE0 <= a - image.base < 0x58E068}
+    require(sha(image.span(off, 136)) == "0290bdb4c5859605c2bde8a9c9366e566567f2287d521eeb5dbfdc1f3119257b"
+            and records == {0x58DFE0: 47, 0x58E00F: 71, 0x58E056: 18}, "Changed three-part choice dispatch")
+    expected = set()
+    for rva, size, site, digest in (
+        (0x367A40, 2364, 0x3682E6, "42d9c70c62f71cd6bf60ad0874a81cd1718d680bb4eb9312b2ec5c3a8ac38e9d"),
+        (0x4E3740, 3757, 0x4E3DCE, "e7a1589ce1616821ab5650fbddd9e3c7806bb2d96d395300837fa95a439836a1"),
+        (0x575890, 4353, 0x575EA9, "834d174723a98300475c6241d7f07e8a6ecccb020689154537780104c644719c"),
+        (0x67AFA0, 4571, 0x67B523, "308b7ac0257bc990180f178f5d96b972dc979c701fee325865abd8c73b24ab36"),
+        (0xDCBBB0, 156, 0xDCBC40, "b3b7322153fc249a561aea497868b6d65ec05a30f639760dd629890383b77f97"),
+    ):
+        checked_unwind_range(image, rva, size, digest)
+        op, disp = read_instruction(image, site, "Bi")
+        require(op == 0xE8 and site + 5 + disp == 0x4E5A00, "Changed output call")
+        expected.add((site, 0x4E5A00))
+    require(tuner_transfers(image, CHOICE_OUTPUT_UNIT) == (expected, set()), "Unexpected output entry")
+
+
+def choice_output_owners(image):
+    expected = {4826, 5486, 5543, 5547, 6517, 6543, 7324, 8216, 10665, 12665, 13791, 17639, 21490, 24063,
+                8935, 12114, 13475, 13564, 14816, 16556, 11078, 12625, 13825, 14781, 17988, 19458, 20037,
+                20492, 21444, 21600, 24365, 25646}
+    rows = {}
+    for base, count, first, digest in EVENT_FOUR_REGISTRIES:
+        addr = image.base + base
+        require(not any(s["exec"] and s["va"] < addr + count * 48 and addr < s["va"] + s["file_size"]
+                        for s in image.sections), "Executable choice table")
+        off = image.offset(addr, count * 48)
+        require(sha(image.span(off, count * 48)) == digest, "Wrong choice table")
+        for i in range(first, count):
+            key, = image.unpack("H", off + 48 * i)
+            value = image.unpack("Q", off + 48 * i + 8)[0] - image.base
+            if value == 0x4E5A00:
+                require(key not in rows, "Duplicate choice owner")
+                rows[key] = base + 48 * i + 8
+            if value == 0xDCBBB0:
+                require(key == 22352 and base + 48 * i + 8 == 0x13618D8, "Wrong choice wrapper")
+    require(set(rows) == expected
+            and leaf_and_wrapper_slots(image, 0x4E5A00, 0x4E5AF0, 0xDCBBB0) == (set(rows.values()), {0x13618D8}),
+            "Wrong choice ownership")
+
+
 def reviewed_leaf_flow(unit, code):
     """Recognize each complete predicate and its exact operand widths."""
     name, _, size = unit
@@ -4653,6 +4819,12 @@ def reviewed_leaf_flow(unit, code):
         return
     if unit == CARD_CLASS_UNIT:
         card_class_flow(code)
+        return
+    if unit == GRAVE_VISIT_UNIT:
+        grave_visit_flow(code)
+        return
+    if unit == CHOICE_OUTPUT_UNIT:
+        choice_output_flow(code)
         return
     if name == "differentSelectionKey":
         check_selection_key_flow(code)
@@ -4739,22 +4911,26 @@ def reviewed_leaf_readers(policy):
             event_seven_neighbours(image)
         elif unit == CARD_CLASS_UNIT:
             card_class_bounds(image)
+        elif unit == GRAVE_VISIT_UNIT:
+            grave_visit_neighbours(image)
+        elif unit == CHOICE_OUTPUT_UNIT:
+            choice_output_neighbours(image)
         else:
             reviewed_leaf_neighbours(image, unit, proof)
         proof["validate_owners"](image)
         name, rva, size = unit
         start = image.base + rva
-        if name != "matchesEventFour":
+        if name != "matchesEventFour" and unit not in (GRAVE_VISIT_UNIT, CHOICE_OUTPUT_UNIT):
             return {name: singleton_body(image, start, unit, policy, proof["anchor"], flow, original=True)}
-        # A proven terminal jump immediately precedes this one unpadded join.
-        # Keep the general padding requirement intact for every other rule.
+        # Only these three entries have a separately checked unpadded join.
+        # Event four follows a terminal jump. The other two follow returns.
         limit = (start + size + 15) & ~15
         offset = image.offset(start, limit - start, executable=True)
-        require(not any(a < limit and start < a + w for a, w in image.unwind.items()), "Event unwind overlap")
-        require(not any(a < limit and start < a + w for a, w in image.relocations), "Event fixup overlap")
-        require(not any(start <= a < limit for a in image.exports.values()), "Competing event entry")
+        require(not any(a < limit and start < a + w for a, w in image.unwind.items()), "Unpadded leaf unwind overlap")
+        require(not any(a < limit and start < a + w for a, w in image.relocations), "Unpadded leaf fixup overlap")
+        require(not any(start <= a < limit for a in image.exports.values()), "Competing unpadded leaf entry")
         require(image.span(offset + size, limit - start - size) == bytes([0xCC]) * (limit - start - size),
-                "Unexpected event tail")
+                "Unexpected unpadded leaf tail")
         body = image.span(offset, size)
         flow(body)
         return {name: {"va": hex(start), "rva": hex(rva), "fileOffset": offset, "size": size,
@@ -4767,8 +4943,26 @@ def reviewed_leaf_readers(policy):
 
 
 # Fixed Steam x64 leaves with independent registry or selection ownership.
-# The two digests bind the translation unit and the shared prefix header.
+# The digests bind each translation unit and every shared header.
 REVIEWED_LEAVES = {
+    "grave-visit-filter-7642-x64-v1": {
+        "unit": GRAVE_VISIT_UNIT,
+        "anchor": "pe-visit-row-7642", "validate_owners": grave_visit_owners,
+        "inputs": ["Source/steam_27397970/filter_visit_row7642.cpp",
+                   "include/duel_selection.h"],
+        "digests": ("574bf5a10605c907baa79a8454083137c2ed6194961d317553fa47fa86d30c7e",
+                    "8810b5dc492305a640a9acd850a5233fcdbf2977d86c99af7dee6eabe4e4baed"),
+    },
+    "choice-output-x64-v1": {
+        "unit": CHOICE_OUTPUT_UNIT,
+        "anchor": "pe-choice-output", "validate_owners": choice_output_owners,
+        "inputs": ["Source/steam_27397970/initialize_choice_output.cpp",
+                   "include/duel_activation.h",
+                   "include/duel_choice_output.h"],
+        "digests": ("b0337b084bd7bfa4d0e5e0edcbaaa3a33af8af52dca75a7c2c202bef513dfb48",
+                    "c8ff6fd19895ab34e9b46e579cd5cddf6adebd887a072d7344b35d2c305b2573",
+                    "bfb07043e90b0d661c9647afc2678b7f7f84970d0388665710c7cdbfcdab614c"),
+    },
     "card-class-x64-v1": {
         "unit": CARD_CLASS_UNIT,
         "anchor": "pe-card-class", "validate_owners": card_class_entries,

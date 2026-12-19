@@ -139,6 +139,8 @@ MATCH_FAMILIES = {
     "matches-event-four-x64-v1": "Event four",
     "opponent-event-seven-x64-v1": "Opponent event seven",
     "card-class-x64-v1": "Card classification",
+    "grave-visit-filter-7642-x64-v1": "Graveyard filter 7642",
+    "choice-output-x64-v1": "Choice output",
     "different-selection-key-x64-v1": "Instance exclusion",
     "card-search-x64-v1": "Card identifier lookup",
     "skill-range-x64-v1": "Skill range check",

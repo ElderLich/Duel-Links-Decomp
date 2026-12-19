@@ -135,6 +135,10 @@ TUNER = "tuner-count-x64-v1"
 TUNER_MODE = "tuner-mode-x64-v1"
 # Each accepted profile binds both the recipe stem and the normalized toolchain shape.
 STEAM_LEAVES = {
+    "grave-visit-filter-7642-x64-v1": ("filter_visit_row7642",
+        "aa6a0d7c90a6f0cdc6b9206b4dd4f7aafc32cacde0f8361eb19a3b896586a5b4"),
+    "choice-output-x64-v1": ("initialize_choice_output",
+        "22c561ecbd105082b7b276fa4ac52cab0c9eaee54232c69f49940bdac3e6bba4"),
     "card-class-x64-v1": ("classify_card",
         "647df233398a77871ae834ef8ba1e4fe3ad198b80dff82917aada4cc536b8b2a"),
     "opponent-event-seven-x64-v1": ("accepts_opponent_event_seven",

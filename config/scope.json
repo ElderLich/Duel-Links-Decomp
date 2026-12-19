@@ -1364,6 +1364,46 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:filterVisitRow7642",
+      "name": "filterVisitRow7642",
+      "target": "steam-27397970",
+      "original_rva": "0x758bf0",
+      "body_bytes": 51,
+      "body_sha256": "cc59440e43fce6c411b43d11bcea39f14e676e9032d70398286da950b5c97475",
+      "boundary": "grave-visit-filter-7642-x64-v1",
+      "source": "Source/steam_27397970/filter_visit_row7642.cpp",
+      "recipe": "config/recipes/steam_27397970_filter_visit_row7642.local.json",
+      "recipe_template": "config/recipes/steam_27397970_filter_visit_row7642.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "c6011cdf4b35dca4057fdd11c3dd0f7b4f2c72a2b65ccf7870d19522e6fc9ade",
+        "recorded_at": "2026-12-19T11:22:12.760822Z"
+      },
+      "contributor": null,
+      "model": null
+    },
+    {
+      "id": "steam-27397970:initializeChoiceOutput",
+      "name": "initializeChoiceOutput",
+      "target": "steam-27397970",
+      "original_rva": "0x4e5a00",
+      "body_bytes": 229,
+      "body_sha256": "3047b2610185831b471107eeb378ea440e1045735c54a1b0187a80218fe85268",
+      "boundary": "choice-output-x64-v1",
+      "source": "Source/steam_27397970/initialize_choice_output.cpp",
+      "recipe": "config/recipes/steam_27397970_initialize_choice_output.local.json",
+      "recipe_template": "config/recipes/steam_27397970_initialize_choice_output.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "fbfce3e93e66f3c8b02b261237cd153508cd61668571d7a718813b877cdcea44",
+        "recorded_at": "2026-12-19T11:22:20.436315Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
