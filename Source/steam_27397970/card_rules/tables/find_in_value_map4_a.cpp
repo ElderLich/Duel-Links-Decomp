@@ -4,6 +4,9 @@ namespace steam_tables
 {
 extern "C" int findInValueMap4A(int key) noexcept
 {
-    return readValue(valueMap4A, key);
+    const auto* row = lookup(valueMap4A, key);
+    if (row)
+        return row->value;
+    return 0;
 }
 }

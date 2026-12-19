@@ -4,6 +4,9 @@ namespace steam_tables
 {
 extern "C" int containsInKeySet38A(int key) noexcept
 {
-    return keySet38A[lowerBound(keySet38A, key)] == key;
+    const int low = lowerBound(keySet38A, key);
+    if (keySet38A[low] == key)
+        return 1;
+    return 0;
 }
 }
