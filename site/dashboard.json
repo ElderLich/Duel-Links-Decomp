@@ -6,12 +6,12 @@
     "branch": "main"
   },
   "integration": {
-    "id": "20261218T085813Z-8ab5446a9515466190ac72523c91f288",
-    "completed_at": "2026-12-18T08:59:07.063606Z",
+    "id": "20261219T090929Z-1ec3f2f8250e499e8598149e4e723eef",
+    "completed_at": "2026-12-19T09:10:33.688634Z",
     "status": "passed",
     "verification": "local-native-full-enrolled-scope",
     "ci_verification": "consistency-only-no-native-binaries",
-    "snapshot_sha256": "2d517016b2605003bd496ca49c5074e81d5d8b64f26fc1cbeff5fce8425f7493"
+    "snapshot_sha256": "50f77b3c0e54c50fdb8d678341a5e32fbe7280c8e8074beb132ad7d46b93b920"
   },
   "scope": {
     "inventory_complete": false,
@@ -1375,7 +1375,7 @@
   "milestones": [
     {
       "id": "full-enrolled-integration",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "label": "All current Steam matches verified",
       "units": 63,
       "body_bytes": 1796
