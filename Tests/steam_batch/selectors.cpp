@@ -1323,6 +1323,40 @@ constexpr unsigned masks[] = {0x0u, 0x60u, 0xffffffffu, 0x80808080u, 0xfu, 0x512
 constexpr int answers[] = {-77, 0, 1, 91, -77, 0, 1, 91, -77, 0, 1, 91, -77, 0, 1, 91};
 }
 
+static int checkChoiceWidth() noexcept
+{
+    constexpr int highParts[] = {0, 65536, -65536, 2147418112};
+    constexpr unsigned originalMasks[] = {0x800eu, 0xffffffffu};
+    row.cardID = 15738;
+    row.variant = 0;
+    row.parameter = -1;
+    row.predicate = nullptr;
+    for (int player = 0; player <= 1; ++player)
+        for (int high : highParts)
+            for (unsigned initial : originalMasks)
+                for (int low = 0; low < 65536; ++low)
+                {
+                    unsigned expected = initial;
+                    switch (low)
+                    {
+                    case 1: expected &= ~12u; break;
+                    case 7: expected &= ~10u; break;
+                    case 8: expected &= ~6u; break;
+                    }
+                    row.mask = initial;
+                    calls = unexpectedPredicates = 0;
+                    beforeScan.cardID = 991;
+                    afterScan.cardID = 992;
+                    state.activeEffect = &beforeScan;
+                    returned = player ? -9 : 5;
+                    const int actual = selectGraveyardRow15738(&row, player, high + low);
+                    if (row.mask != initial || !observed(actual, 1, player, 15738, 0, 0,
+                            filterBanishedRow10602, nullptr, expected, 0u))
+                        return 17;
+                }
+    return 0;
+}
+
 extern "C" __declspec(dllexport) int runSelectorsTests()
 {
     using namespace steam_selectors;
@@ -1838,7 +1872,7 @@ extern "C" __declspec(dllexport) int runSelectorsTests()
         if (!observed(selectGraveyardRow15528(&row, player, static_cast<int>(input)), 1,
                       player, ids[trial], 0, variants[trial], filterGraveyardRow15528, nullptr, masks[trial], 0x1000u)) ++failures;
         static constexpr unsigned selectGraveyardRow15738Mask[] = {0x0u, 0x60u, 0xfffffff5u, 0x80808080u, 0xfu, 0x51230060u, 0x0u, 0x60u, 0xffffffffu, 0x80808080u, 0xfu, 0x51230060u, 0x0u, 0x60u, 0xffffffffu, 0x80808080u};
-        if (!observed(selectGraveyardRow15738(&row, player, static_cast<unsigned short>(input)), 1,
+        if (!observed(selectGraveyardRow15738(&row, player, static_cast<int>(input)), 1,
                       player, ids[trial], 0, variants[trial], filterBanishedRow10602, nullptr, selectGraveyardRow15738Mask[trial], 0x0u)) ++failures;
         if (!observed(selectGraveyardRow15886(&row, player, static_cast<int>(input)), 1,
                       player, ids[trial], 0, variants[trial], filterGraveyardRow15886, nullptr, masks[trial], 0x8u)) ++failures;
@@ -1919,5 +1953,5 @@ extern "C" __declspec(dllexport) int runSelectorsTests()
         if (!observed(selectGraveyardRow23371(&row, player, static_cast<int>(input)), 1,
                       player, ids[trial], 0, variants[trial], filterGraveyardRow23371, nullptr, masks[trial], 0x0u)) ++failures;
     }
-    return failures;
+    return failures + checkChoiceWidth();
 }

@@ -2,14 +2,15 @@
 
 namespace steam_selectors
 {
-extern "C" int selectGraveyardRow15738(const SelectionRow* row, int player, unsigned short choice) noexcept
+extern "C" int selectGraveyardRow15738(const SelectionRow* row, int player, int choice) noexcept
 {
+    const auto kind = static_cast<unsigned short>(choice);
     unsigned mask = row->mask;
-    if (choice == 1)
+    if (kind == 1)
         mask &= ~12u;
-    else if (choice == 7)
+    if (kind == 7)
         mask &= ~10u;
-    else if (choice == 8)
+    if (kind == 8)
         mask &= ~6u;
     return scanGraveyard(player, row->cardID, row->variant,
                          filterBanishedRow10602, nullptr, mask, 0);

@@ -456,7 +456,7 @@ int selectGraveyardRow15243(const SelectionRow* row, int player, int) noexcept;
 int selectGraveyardRow15312(const SelectionRow* row, int player, int) noexcept;
 int selectGraveyardRow15370(const SelectionRow* row, int player, int) noexcept;
 int selectGraveyardRow15528(const SelectionRow* row, int player, int) noexcept;
-int selectGraveyardRow15738(const SelectionRow* row, int player, unsigned short choice) noexcept;
+int selectGraveyardRow15738(const SelectionRow* row, int player, int choice) noexcept;
 int selectGraveyardRow15886(const SelectionRow* row, int player, int) noexcept;
 int selectGraveyardRow16038(const SelectionRow* row, int player, int) noexcept;
 int selectGraveyardRow16233(const SelectionRow* row, int player, int) noexcept;
