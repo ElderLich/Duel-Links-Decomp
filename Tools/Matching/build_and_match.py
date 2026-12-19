@@ -4555,12 +4555,104 @@ def event_seven_owners(image):
     require(actual == owners and wrappers == {0x11C2698}, "Unexpected event seven owner or alias")
 
 
+# Steam 27397970. The adjacent default-mode wrapper remains outside this rule.
+CARD_CLASS_UNIT = ("classifyCard", 0x22FF20, 415)
+
+
+def card_class_flow(code):
+    """Check all arithmetic, local edges and return blocks in the observed decision tree."""
+    require(len(code) == CARD_CLASS_UNIT[2], "Wrong card class length")
+    pos = 0
+    edges = {}
+
+    def take(fmt):
+        nonlocal pos
+        size = struct.calcsize("<" + fmt)
+        require(pos + size <= len(code), "Incomplete card class instruction")
+        value, = struct.unpack_from("<" + fmt, code, pos)
+        pos += size
+        return value
+
+    while pos < len(code):
+        at = pos
+        op = take("B")
+        if op in (0x81, 0x83):
+            require(take("B") in (0xF9, 0xE9), "Expected compare or subtract on ECX")
+            take("i" if op == 0x81 else "b")
+        elif op in (0x0F, 0x74, 0x7F, 0xEB, 0xE9):
+            if op == 0x0F:
+                require(take("B") in (0x84, 0x85, 0x8F), "Unexpected long conditional branch")
+            disp = take("i" if op in (0x0F, 0xE9) else "b")
+            edges[at] = (pos + disp,) if op in (0xEB, 0xE9) else (pos, pos + disp)
+            continue
+        elif op == 0x85:
+            require(at == 0x119 and take("B") == 0xD2, "Expected full EDX test")
+        elif op == 0xB8:
+            require((at, take("I")) in ((0x7C, 1), (0x199, 2)), "Changed card class")
+        elif op == 0x33:
+            require(at == 0x196 and take("B") == 0xC0, "Unexpected default value")
+        elif op == 0xC3:
+            require(at in (0x81, 0x198, 0x19E), "Unexpected card class return")
+            edges[at] = ()
+            continue
+        else:
+            require(False, "Unexpected card class instruction")
+        edges[at] = (pos,)
+    require(len(edges) == 95, "Wrong card class instruction count")
+    check_leaf_edges(edges)
+    require(sha(code) == "ceb2e2652d3ca832232c1127d83471711fa3dc9ca342d89ff92d00232b841eca",
+            "Changed card class operand or condition")
+
+
+def card_class_bounds(image):
+    lo = image.base + 0x22FF10
+    hi = image.base + 0x2300C0
+
+    def read(addr, n):
+        return image.span(image.offset(addr, n, executable=True), n)
+
+    require(sha(read(lo, 7)) == "6a2a5ddf44985fec0059be379d89cc135c7e43f569ffc1a7672dcfd45206199e" and
+            read(lo + 7, 9) == bytes([0xCC]) * 9 and read(hi - 1, 1) == bytes([0xCC]),
+            "Wrong classifier wrapper or gaps")
+    require(image.unwind.get(hi) == 93 and
+            sha(read(hi, 93)) == "22f48fe75ac70ee1f391520415e30132e4a494593b754dd8f77eee24291c40e0",
+            "Wrong next classifier neighbour")
+    require(not any(a < hi and a + n > lo for a, n in image.unwind.items()), "Overlapping classifier function")
+    require(not any(lo <= v < hi for v in image.exports.values()), "Exported classifier or alias")
+    require(len(image.relocations) == len({a for a, n in image.relocations if n == 8}) == 146608,
+            "Missing, duplicate or unrecognized classifier relocation")
+    for a, n in image.relocations:
+        require(a >= hi or a + n <= lo, "Relocation in classifier")
+        dest, = image.unpack("Q", image.offset(a, n))
+        require(not lo <= dest < hi, "Relocated classifier entry or interior pointer")
+
+
+def card_class_entries(image):
+    wrapper = ("defaultCardClass", 0x22FF10, 7)
+    sites = (0x59411E, 0x5A334F, 0xB7FA22)
+    require(tuner_transfers(image, wrapper) == ({(site, wrapper[1]) for site in sites}, set()),
+            "Changed classifier wrapper entries")
+    far, near = tuner_transfers(image, CARD_CLASS_UNIT)
+    require(not near and len(far) == 264 and all(dest == 0x22FF20 for _, dest in far),
+            "Unexpected classifier target")
+    require(sha(b"".join(struct.pack("<I", site) for site, _ in sorted(far))) ==
+            "25b447430dd6726fa6722c97e2a4b58821a0b772ff04d76a981cf8fc6cc7fd7f",
+            "Changed classifier incoming transfers")
+    for site, dest in far | {(a, wrapper[1]) for a in sites}:
+        op, disp = read_instruction(image, site, "Bi")
+        require(op == (0xE9 if site == 0x22FF12 else 0xE8) and site + 5 + disp == dest,
+                "Wrong classifier branch type")
+
+
 def reviewed_leaf_flow(unit, code):
     """Recognize each complete predicate and its exact operand widths."""
     name, _, size = unit
     require(len(code) == size, "Changed callback extent")
     if unit == EVENT_SEVEN_UNIT:
         event_seven_flow(code)
+        return
+    if unit == CARD_CLASS_UNIT:
+        card_class_flow(code)
         return
     if name == "differentSelectionKey":
         check_selection_key_flow(code)
@@ -4645,6 +4737,8 @@ def reviewed_leaf_readers(policy):
         check_activation_image(image)
         if unit == EVENT_SEVEN_UNIT:
             event_seven_neighbours(image)
+        elif unit == CARD_CLASS_UNIT:
+            card_class_bounds(image)
         else:
             reviewed_leaf_neighbours(image, unit, proof)
         proof["validate_owners"](image)
@@ -4675,6 +4769,13 @@ def reviewed_leaf_readers(policy):
 # Fixed Steam x64 leaves with independent registry or selection ownership.
 # The two digests bind the translation unit and the shared prefix header.
 REVIEWED_LEAVES = {
+    "card-class-x64-v1": {
+        "unit": CARD_CLASS_UNIT,
+        "anchor": "pe-card-class", "validate_owners": card_class_entries,
+        "inputs": ["Source/steam_27397970/classify_card.cpp", "include/duel_card_class.h"],
+        "digests": ("28b763c58229cdd82f693c304a509306658ff6e019de7074aac62dc6caf4d472",
+                    "7bbdf987c687b86400ea3384b96ec3b98d37a36f2361f6f2fd4fda9c4638f11e"),
+    },
     "opponent-event-seven-x64-v1": {
         "unit": EVENT_SEVEN_UNIT,
         "anchor": "pe-opponent-event-seven", "validate_owners": event_seven_owners,

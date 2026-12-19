@@ -138,6 +138,7 @@ MATCH_FAMILIES = {
     "zero-admission-x64-v1": "Zero admission",
     "matches-event-four-x64-v1": "Event four",
     "opponent-event-seven-x64-v1": "Opponent event seven",
+    "card-class-x64-v1": "Card classification",
     "different-selection-key-x64-v1": "Instance exclusion",
     "card-search-x64-v1": "Card identifier lookup",
     "skill-range-x64-v1": "Skill range check",

@@ -55,6 +55,8 @@ The [four Steam callback rules](2026-12-18-pass19.md) each bind a single entry t
 
 The [opponent event seven check](OpponentEventSeven.md) uses `opponent-event-seven-x64-v1` only at `0x7035E0` on Steam 27397970. Validate both adjacent unwind bodies, all 13 blocks, the sole direct caller, 40 stored pointers and 40 keyed paths. Require the exact 200 bytes in Steam, the COFF object and the single linked export. The auxiliary table and the wrapper have different roles.
 
+The [card classification rule](CardClassification.md) covers only the 415-byte leaf at `0x22FF20` on Steam 27397970. Verify the three calls to its preceding wrapper, the 264 transfers to this function, both gaps, the next unwind entry and the complete 95-instruction tree. The wrapper remains outside the rule.
+
 ## Scope and counting
 
 Scope is a reviewed list of target-specific native units, not a count inferred from the largest card ID, exports, Wasm imports or `.pdata` entries. Accepted entries cannot quietly disappear or shrink during integration. Aliases and overlapping ranges cannot inflate the totals.

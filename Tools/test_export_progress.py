@@ -20,7 +20,7 @@ class ProgressTests(unittest.TestCase):
         for boundary in ("card-search-x64-v1", "tuner-count-x64-v1", "tuner-mode-x64-v1",
                          "admission-code-x64-v1", "zero-admission-x64-v1",
                          "matches-event-four-x64-v1", "different-selection-key-x64-v1",
-                         "opponent-event-seven-x64-v1"):
+                         "opponent-event-seven-x64-v1", "card-class-x64-v1"):
             self.assertIn(boundary, exporter.STEAM_CALLBACKS)
             self.assertIn(boundary, exporter.BOUNDARIES)
             self.assertNotIn(boundary + "-alias", exporter.BOUNDARIES)

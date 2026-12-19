@@ -1,6 +1,7 @@
 #pragma once
 
 #include "steam_callbacks.hpp"
+#include "duel_card_class.h"
 
 namespace steam_queries
 {
@@ -16,7 +17,6 @@ extern "C"
 // Inferred external interfaces for the Steam helpers.
 void readBasicValues(unsigned, int, int, BasicValues*) noexcept;
 int readCardFace(unsigned, int, int) noexcept;
-int classifyCard(int, int) noexcept;
 int updateFieldEffects(int) noexcept;
 int matchInstancePair(unsigned, unsigned, int) noexcept;
 int lookupSelectionInstance(unsigned, unsigned, int) noexcept;

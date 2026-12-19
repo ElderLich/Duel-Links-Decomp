@@ -1344,6 +1344,26 @@
       },
       "contributor": null,
       "model": null
+    },
+    {
+      "id": "steam-27397970:classifyCard",
+      "name": "classifyCard",
+      "target": "steam-27397970",
+      "original_rva": "0x22ff20",
+      "body_bytes": 415,
+      "body_sha256": "ceb2e2652d3ca832232c1127d83471711fa3dc9ca342d89ff92d00232b841eca",
+      "boundary": "card-class-x64-v1",
+      "source": "Source/steam_27397970/classify_card.cpp",
+      "recipe": "config/recipes/steam_27397970_classify_card.local.json",
+      "recipe_template": "config/recipes/steam_27397970_classify_card.example.json",
+      "first_recorded_date": "2026-12-19",
+      "date_basis": "verified-local-enrollment-date",
+      "acceptance_evidence": {
+        "receipt_sha256": "5ace3c7a6d4d8f3c40908253ce12a7c5c213d877dbd4c97208378ca064f90c7a",
+        "recorded_at": "2026-12-19T10:58:00.082886Z"
+      },
+      "contributor": null,
+      "model": null
     }
   ]
 }
